@@ -1,10 +1,12 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createHash, randomUUID } from 'crypto';
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'crypto';
 import { supabase } from './client.js';
 import { DBEvent, DBOption, DBVote, DBComment, DBUser, DatabaseSchema } from './types.js';
 import { verifyPinToken } from '../utils/jwt.js';
+import { runMigration } from './migration.js';
+import { EventDetailPayload } from './adapters/StorageAdapter.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -268,8 +270,6 @@ function saveLocalDB(): void {
 
 // ================= HÀM KHỞI TẠO VÀ DI CƯ =================
 
-import { runMigration } from './migration.js';
-
 export async function initDB() {
   if (supabase) {
     console.log('🌐 Đang tải dữ liệu quan hệ từ Supabase Cloud DB...');
@@ -414,17 +414,35 @@ export async function insertUser(user: DBUser): Promise<void> {
   }
 }
 
-export async function updateUser(userId: string, fields: Partial<DBUser>): Promise<void> {
+export async function upsertUser(user: DBUser): Promise<void> {
   if (!cacheDB.users) cacheDB.users = [];
-  const index = cacheDB.users.findIndex((u) => u.id === userId);
+  const index = cacheDB.users.findIndex((u) => u.id === user.id);
   if (index !== -1) {
-    cacheDB.users[index] = { ...cacheDB.users[index], ...fields };
+    cacheDB.users[index] = { ...cacheDB.users[index], ...user };
   } else {
-    cacheDB.users.push(fields as DBUser);
+    cacheDB.users.push(user);
   }
 
   if (supabase) {
-    const dbUser = toDbUser(cacheDB.users.find((u) => u.id === userId) || (fields as DBUser));
+    const dbUser = toDbUser(cacheDB.users.find((u) => u.id === user.id) || user);
+    const { error } = await supabase.from('users').upsert(dbUser);
+    if (error) console.error('❌ Lỗi upsert user lên Supabase:', error.message);
+  } else {
+    saveLocalDB();
+  }
+}
+
+export async function updateUser(userId: string, fields: Partial<DBUser>): Promise<void> {
+  if (!cacheDB.users) cacheDB.users = [];
+  const index = cacheDB.users.findIndex((u) => u.id === userId);
+  if (index === -1) {
+    console.warn(`[updateUser] User ${userId} not found for update`);
+    return;
+  }
+  cacheDB.users[index] = { ...cacheDB.users[index], ...fields };
+
+  if (supabase) {
+    const dbUser = toDbUser(cacheDB.users[index]);
     const { error } = await supabase.from('users').upsert(dbUser);
     if (error) console.error('❌ Lỗi upsert user lên Supabase:', error.message);
   } else {
@@ -462,8 +480,10 @@ export async function updateEventStatus(
 
 // ================= TIỆN ÍCH DỮ LIỆU KÈO & MÃ PIN =================
 
-export function sanitizeEvent(event: DBEvent): Omit<DBEvent, 'partyPinHash'> & { hasPin: boolean } {
-  const { partyPinHash: _p, ...rest } = event;
+export function sanitizeEvent(
+  event: DBEvent
+): Omit<DBEvent, 'partyPinHash' | 'partyPin'> & { hasPin: boolean } {
+  const { partyPinHash: _p, partyPin: _pin, ...rest } = event;
   return { ...rest, hasPin: !!event.partyPinHash };
 }
 
@@ -476,13 +496,51 @@ export function hashPin(pin: string): string {
   return createHash('sha256').update(String(pin)).digest('hex');
 }
 
+/**
+ * Hàm so sánh chuỗi bảo mật chống tấn công theo thời gian (timing attacks)
+ */
+function safeEqualHex(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, 'hex');
+  const bufB = Buffer.from(b, 'hex');
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
+/**
+ * Băm mật khẩu người dùng với salt ngẫu nhiên sử dụng scrypt
+ */
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString('hex');
+  const hash = scryptSync(password, salt, 64).toString('hex');
+  return `scrypt:${salt}:${hash}`;
+}
+
+/**
+ * Xác thực mật khẩu người dùng (hỗ trợ hash scrypt mới và hash sha256 cũ)
+ */
+export function verifyPassword(password: string, storedHash: string): boolean {
+  if (!storedHash) return false;
+
+  if (storedHash.startsWith('scrypt:')) {
+    const parts = storedHash.split(':');
+    if (parts.length !== 3) return false;
+    const [, salt, expectedHash] = parts;
+    const computedHash = scryptSync(password, salt, 64).toString('hex');
+    return safeEqualHex(computedHash, expectedHash);
+  }
+
+  // Tương thích ngược với định dạng sha256 cũ
+  const legacyHash = createHash('sha256').update(String(password)).digest('hex');
+  return safeEqualHex(legacyHash, storedHash);
+}
+
 export function isPinAuthorized(event: DBEvent | undefined, pinToken: string | undefined): boolean {
   if (!event || !event.partyPinHash) return true;
   if (!pinToken) return false;
   return verifyPinToken(pinToken, event.id);
 }
 
-export function getEventDetail(db: DatabaseSchema, eventId: string) {
+export function getEventDetail(db: DatabaseSchema, eventId: string): EventDetailPayload | null {
   const event = db.events.find((e) => e.id === eventId);
   if (!event) return null;
   return {

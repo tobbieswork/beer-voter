@@ -10,7 +10,7 @@ import {
   updateEventStatus,
 } from '../db/store.js';
 import { DBEvent, DBOption } from '../db/types.js';
-import { ClientInfo, clients } from './server.js';
+import { clients } from './server.js';
 import { publishEventUpdate, publishDashboardUpdate } from '../redis.js';
 import { verifyAuthToken, AuthTokenPayload } from '../utils/jwt.js';
 

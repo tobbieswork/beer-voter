@@ -7,13 +7,8 @@ import {
   toDbVote,
   toDbComment,
   toDbUser,
-  RowEvent,
-  RowOption,
-  RowVote,
-  RowComment,
-  RowUser,
 } from './store.js';
-import { DatabaseSchema, DBUser, DBEvent, DBOption, DBVote, DBComment } from './types.js';
+import { DBEvent, DBOption, DBVote, DBComment } from './types.js';
 
 interface LegacyDBGuest {
   id: string;
@@ -40,7 +35,7 @@ export async function runMigration(): Promise<void> {
     const db = readDB();
     if (!db.users) db.users = [];
 
-    const legacyDb = db as unknown as LegacySchema;
+    const legacyDb = db;
 
     if (legacyDb.guests && legacyDb.guests.length > 0) {
       console.log(`Migrating ${legacyDb.guests.length} legacy guests...`);
@@ -96,7 +91,7 @@ export async function runMigration(): Promise<void> {
     console.log(
       '🔄 Phát hiện dữ liệu cũ (JSON Blob). Bắt đầu quá trình di cư tự động sang cơ sở dữ liệu quan hệ...'
     );
-    const oldSchema = oldDataRow.value as unknown as LegacySchema;
+    const oldSchema = oldDataRow.value as LegacySchema;
 
     // 3. Tiến hành chèn dữ liệu theo thứ tự quan hệ (events -> options -> votes / comments)
 

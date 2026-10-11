@@ -110,8 +110,8 @@ export function useWebSocket({
   const handleVoteToggle = (
     eventId: string,
     optionId: string,
-    userId?: string,
-    userName?: string
+    _userId?: string,
+    _userName?: string
   ) => {
     if (!currentUser) {
       setIsJoinModalOpen(true);

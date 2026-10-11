@@ -105,5 +105,24 @@
     "minutes": "phút",
     "seconds": "giây",
     "ended": "Tiệc đã bắt đầu! 🍻"
+  },
+  "nav": {
+    "lounge": "Lounge",
+    "my_events": "Kèo Của Tôi",
+    "new_party": "Tạo Kèo"
+  },
+  "pub_meter": {
+    "hosted_stat": "{{count}} đã tạo",
+    "joined_stat": "{{count}} đã tham gia",
+    "votes_stat": "{{count}} lượt vote",
+    "rank_prefix": "Cấp bậc: ",
+    "ranks": {
+      "starter": "Tân Binh Nhập Môn",
+      "bronze": "Bợm Nhậu Đồng",
+      "silver": "Bợm Nhậu Bạc",
+      "gold": "Bợm Nhậu Vàng",
+      "diamond": "Bợm Nhậu Kim Cương"
+    },
+    "no_parties_my_events": "Bạn chưa tham gia hoặc tạo kèo nào."
   }
 }

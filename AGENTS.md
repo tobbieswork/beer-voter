@@ -18,30 +18,40 @@ No `typecheck` script — always run `npx tsc --noEmit` after changes (type erro
 No automated tests — `tests/` directory exists but is empty.
 Verify in order: `npm run lint` then `npx tsc --noEmit` then `npm run format:check`.
 
+## Golden Rules for Agents
+
+All AI agents working on this project must strictly adhere to [docs/GOLDEN_RULES.md](file:///Users/tobbiesng/Code/beer-voter/docs/GOLDEN_RULES.md):
+
+- **Zero Tolerance for `any`**: Explicit types only.
+- **Never Disable Linter Rules**: No `/* eslint-disable ... */` or `@ts-ignore`.
+- **No Synchronous `setState` in `useEffect`**: Derive state or use async cleanup patterns.
+- **Verification Pipeline**: Always run `npm run lint` -> `npx tsc --noEmit` -> `npm run format:check`.
+
 ## Architecture
 
 Single-repo full-stack TypeScript. Vanilla CSS, no framework.
 
-### Server (`server/index.ts`) — ~747 lines, entire backend
+### Server (`server/`) — Modular Backend
 
-One Express process on port 3001 serves three things:
+One Express process on port 3001 bootstrapped in `server/index.ts` with submodules:
 
-- REST API at `/api/*`
-- WebSocket server (same port, via `http.Server` + `ws`)
+- `server/routes/` — REST controllers (`auth.ts`, `events.ts`)
+- `server/db/` — Database layer, cache, relational Supabase sync & migrations (`store.ts`, `types.ts`, `migration.ts`)
+- `server/websocket/` — Real-time WS connection manager and event handlers (`server.ts`, `handlers.ts`)
+- `server/utils/` — JWT token helpers and Google auth verification (`jwt.ts`, `auth.ts`)
 - Static files from `dist/` with SPA fallback — ONLY when `dist/` exists (production)
 
-**Important:** `server/index.ts` requires `/* global process */` directive for TS to recognize `process.env`. Always keep it on line 1.
+**Important:** `server/index.ts` requires `/* global process */` directive for TS to recognize `process.env`. Always keep it on line 1. All imports must remain at top of files.
 
-### Database: dual-mode, single-process cache
+### Database: dual-mode, in-memory cache
 
-- **Supabase**: If `SUPABASE_URL` + `SUPABASE_KEY` are set, entire DB is one JSON blob in `beer_voter_data` table (key=`main_db`). Not relational.
+- **Supabase**: If `SUPABASE_URL` + `SUPABASE_KEY` are set, syncs with relational Postgres tables (`users`, `events`, `options`, `votes`, `comments`).
 - **Local**: Falls back to `server/db.json`.
-- **Cache**: In-memory `cacheDB` front. Writes update cache, then `syncDB()` persists async with pending write coalescing.
-- No connection pooling, no migrations, no multi-process consistency.
+- **Cache**: In-memory `cacheDB` front. Writes update cache, then persist async.
 
 ### Frontend (`src/`)
 
-React 19. No router library — navigation is URL-parameter based (`?eventId=...`) with manual `history.pushState`. Global state (user, events, WS) lives in `App.tsx`.
+React 19 with `react-router-dom`. State management encapsulated in custom hooks (`useUser`, `useWebSocket`). Global UI layout and providers in `App.tsx`.
 
 ### Cross-cutting: types in src/types/
 
@@ -157,12 +167,12 @@ These are high-impact changes that would improve developer experience. Not all a
 
 4. **CSS framework or modules**: `App.css` at ~1819 lines is hard to maintain. Consider CSS Modules (`*.module.css`) per component, or migrate to Tailwind for utility-first styling. Would eliminate class name collisions and collocate styles with components.
 
-5. **Split server into modules**: `server/index.ts` at ~747 lines could be split into `routes/`, `handlers/`, and `db/` directories for better maintainability.
+5. ~~**Split server into modules**: ~~Done. Modularized into `server/routes/`, `server/websocket/`, `server/db/`, and `server/utils/`.
 
-6. **Add AI agent rules**: `opencode.json` present with reviewer agent. Could add more specialized agents or integrate with `.cursor/rules/`.
+6. ~~**Add AI agent rules**: ~~Done. Created `docs/GOLDEN_RULES.md` and updated `AGENTS.md`.
 
 7. ✅ **GitHub Actions CI**: `.github/workflows/ci.yml` added. Runs on push/PR to `main`: lint, typecheck, format check, build. Enable branch protection in GitHub settings to require CI passes.
 
-8. **Any Type Cleanliness**: Completed clean-up of `any` types in database, REST handlers, and Websocket event loops. Fully typed row mapping structures to ensure standard compliance.
+8. ~~**Any Type Cleanliness**: ~~Done. Zero `any` types, zero linter disables, strict typing across backend and frontend.
 
-9. **Database Architecture (Users Table)**: Currently, Google OAuth users are stateless (only stored in browser localStorage) while Guest users are saved to the `guests` table. For better data integrity and centralized management, the `guests` table should be renamed/migrated to a unified `users` table. The backend should UPSERT Google users into this table during the `/api/auth/google/callback` flow so all votes, comments, and events can be tied to a real database row.
+9. ~~**Database Architecture (Users Table)**: ~~Done. Unified `users` table with UPSERT flow for Google and guest accounts.

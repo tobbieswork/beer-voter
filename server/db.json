@@ -1,174 +1,83 @@
 {
   "events": [
     {
-      "id": "3cb00ced-104b-41ca-a590-1b28f04639ff",
-      "title": "Mừng lương về 🎉",
-      "creatorId": "usr_1779966663530_7kq",
-      "creatorName": "Beer Thủ Vô Song 🍺 (sss Tester sss)",
-      "creatorNickname": "Beer Thủ Vô Song 🍺",
-      "creatorRealName": "sss Tester sss",
-      "creatorUsername": "tester101",
-      "creatorToken": "ba3fb14b-8585-43f1-be3d-36a1126e8e2b",
-      "status": "voting",
-      "createdAt": "2026-05-28T11:11:09.519Z",
-      "lockedAt": null,
-      "finalDateTime": null,
-      "finalLocation": null,
-      "finalBeerStyle": null
+      "id": "752865a8-553b-480b-8ad1-991a08286c17",
+      "title": "Họp mặt cuối tuần 🍻",
+      "creatorId": "usr_1791644854252_1ij",
+      "creatorName": "Lão Đại Hớp Cạn 👴 (Phast)",
+      "creatorNickname": "Lão Đại Hớp Cạn 👴",
+      "creatorRealName": "Phast",
+      "creatorUsername": "tobbies@gmail.com",
+      "partyPin": "123123",
+      "partyPinHash": "96cae35ce8a9b0244178bf28e4966c2ce1b8385723a96a6b838858cdd6ca0a1e",
+      "status": "locked",
+      "createdAt": "2026-10-10T15:08:05.414Z",
+      "lockedAt": "2026-10-10T15:33:57.150Z",
+      "finalDateTime": "2026-10-10T19:30",
+      "finalLocation": "Bia Hơi Vỉa Hè Bờ Sông 🌊",
+      "finalBeerStyle": "Bia hơi Hà Nội mát lạnh cổ điển 🍺"
     }
   ],
   "options": [
     {
-      "id": "ecc23bfa-4e97-4694-81dd-ecf8e4a54e77",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
+      "id": "faa4ec58-f82a-485c-9376-54376335e4e2",
+      "eventId": "752865a8-553b-480b-8ad1-991a08286c17",
       "type": "datetime",
-      "value": "2026-05-29T19:30",
-      "creatorId": "usr_1779966663530_7kq",
-      "creatorName": "Beer Thủ Vô Song 🍺 (sss Tester sss)",
-      "creatorNickname": "Beer Thủ Vô Song 🍺",
-      "creatorRealName": "sss Tester sss",
-      "creatorUsername": "tester101",
-      "createdAt": "2026-05-28T11:11:09.519Z"
+      "value": "2026-10-10T19:30",
+      "creatorId": "usr_1791644854252_1ij",
+      "creatorName": "Lão Đại Hớp Cạn 👴 (Phast)",
+      "creatorNickname": "Lão Đại Hớp Cạn 👴",
+      "creatorRealName": "Phast",
+      "creatorUsername": "tobbies@gmail.com",
+      "createdAt": "2026-10-10T15:08:05.414Z"
     },
     {
-      "id": "12842518-9b83-41cb-ac08-fd1f1e1629d1",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
+      "id": "b2c691cc-36f7-4604-b2dc-4b0feefdcc28",
+      "eventId": "752865a8-553b-480b-8ad1-991a08286c17",
       "type": "location",
-      "value": "Quán Lẩu Dê Đồng Quê 🐐",
-      "creatorId": "usr_1779966663530_7kq",
-      "creatorName": "Beer Thủ Vô Song 🍺 (sss Tester sss)",
-      "creatorNickname": "Beer Thủ Vô Song 🍺",
-      "creatorRealName": "sss Tester sss",
-      "creatorUsername": "tester101",
-      "createdAt": "2026-05-28T11:11:09.519Z"
+      "value": "Bia Hơi Vỉa Hè Bờ Sông 🌊",
+      "creatorId": "usr_1791644854252_1ij",
+      "creatorName": "Lão Đại Hớp Cạn 👴 (Phast)",
+      "creatorNickname": "Lão Đại Hớp Cạn 👴",
+      "creatorRealName": "Phast",
+      "creatorUsername": "tobbies@gmail.com",
+      "createdAt": "2026-10-10T15:08:05.415Z"
     },
     {
-      "id": "29c64155-4438-448d-b15c-5315977a65c8",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
+      "id": "2728e2af-3c2b-4ecc-94c6-f3dd6fffcf8a",
+      "eventId": "752865a8-553b-480b-8ad1-991a08286c17",
       "type": "beer",
-      "value": "Bia úp ngược đa sắc màu 🍹",
-      "creatorId": "usr_1779966663530_7kq",
-      "creatorName": "Beer Thủ Vô Song 🍺 (sss Tester sss)",
-      "creatorNickname": "Beer Thủ Vô Song 🍺",
-      "creatorRealName": "sss Tester sss",
-      "creatorUsername": "tester101",
-      "createdAt": "2026-05-28T11:11:09.519Z"
-    },
-    {
-      "id": "26bccbce-511f-4c3a-afef-eb488f5ee4e0",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
-      "type": "beer",
-      "value": "Bia úp ngược đa sắc màu 🍹",
-      "creatorId": "usr_1779966663530_7kq",
-      "creatorName": "Beer Thủ Vô Song 🍺 (sss Tester sss)",
-      "creatorNickname": "Beer Thủ Vô Song 🍺",
-      "creatorRealName": "sss Tester sss",
-      "creatorUsername": "tester101",
-      "createdAt": "2026-05-28T11:11:09.519Z"
-    },
-    {
-      "id": "9f873524-9918-4f8e-ad5e-06fa0d1ab572",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
-      "type": "datetime",
-      "value": "2026-05-29T23:44",
-      "creatorId": "usr_1780073022568_y03",
-      "creatorName": "Thánh Trôi Mồi 🌭 (Nguyễn Đăng Phát)",
-      "creatorNickname": "Thánh Trôi Mồi 🌭",
-      "creatorRealName": "Nguyễn Đăng Phát",
-      "creatorUsername": "phatnd12",
-      "createdAt": "2026-05-29T16:44:07.687Z"
-    },
-    {
-      "id": "12db7e46-49e7-47e5-a615-a96962ebec2d",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
-      "type": "beer",
-      "value": "Tiger Bạc 🐯",
-      "creatorId": "usr_1780073022568_y03",
-      "creatorName": "Thánh Trôi Mồi 🌭 (Nguyễn Đăng Phát)",
-      "creatorNickname": "Thánh Trôi Mồi 🌭",
-      "creatorRealName": "Nguyễn Đăng Phát",
-      "creatorUsername": "phatnd12",
-      "createdAt": "2026-05-29T16:44:24.533Z"
+      "value": "Bia hơi Hà Nội mát lạnh cổ điển 🍺",
+      "creatorId": "usr_1791644854252_1ij",
+      "creatorName": "Lão Đại Hớp Cạn 👴 (Phast)",
+      "creatorNickname": "Lão Đại Hớp Cạn 👴",
+      "creatorRealName": "Phast",
+      "creatorUsername": "tobbies@gmail.com",
+      "createdAt": "2026-10-10T15:08:05.415Z"
     }
   ],
-  "votes": [
-    {
-      "id": "497bf113-4c05-4895-8e64-c05b05d2da15",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
-      "optionId": "9f873524-9918-4f8e-ad5e-06fa0d1ab572",
-      "userId": "usr_1780073022568_y03",
-      "userName": "Thánh Trôi Mồi 🌭 (Nguyễn Đăng Phát)",
-      "userNickname": "Thánh Trôi Mồi 🌭",
-      "userRealName": "Nguyễn Đăng Phát",
-      "userEmail": "phatnd12",
-      "createdAt": "2026-05-29T16:44:07.687Z"
-    },
-    {
-      "id": "75cae8f5-ca3c-4117-97ec-347adbe79c98",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
-      "optionId": "ecc23bfa-4e97-4694-81dd-ecf8e4a54e77",
-      "userId": "usr_1780073022568_y03",
-      "userName": "Thánh Trôi Mồi 🌭 (Nguyễn Đăng Phát)",
-      "userNickname": "Thánh Trôi Mồi 🌭",
-      "userRealName": "Nguyễn Đăng Phát",
-      "userEmail": "phatnd12",
-      "createdAt": "2026-05-29T16:44:19.847Z"
-    },
-    {
-      "id": "4a11edc2-902a-400a-8b74-e462eedf4af1",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
-      "optionId": "12db7e46-49e7-47e5-a615-a96962ebec2d",
-      "userId": "usr_1780073022568_y03",
-      "userName": "Thánh Trôi Mồi 🌭 (Nguyễn Đăng Phát)",
-      "userNickname": "Thánh Trôi Mồi 🌭",
-      "userRealName": "Nguyễn Đăng Phát",
-      "userEmail": "phatnd12",
-      "createdAt": "2026-05-29T16:44:24.533Z"
-    }
-  ],
+  "votes": [],
   "comments": [
     {
-      "id": "b3fec1e5-f65b-489e-a9f2-cefbe086bb08",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
-      "userId": "usr_1779966663530_7kq",
-      "userName": "Beer Thủ Vô Song 🍺 (sss Tester sss)",
-      "content": "💸 Kèo này tao bao... ly đầu tiên! 😂",
-      "userNickname": "Beer Thủ Vô Song 🍺",
-      "userRealName": "sss Tester sss",
-      "userEmail": "tester101",
-      "createdAt": "2026-05-28T11:11:39.993Z"
-    },
-    {
-      "id": "b79a978c-1b40-4fd7-a8f3-2ca8f22bfc3f",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
-      "userId": "usr_1779966663530_7kq",
-      "userName": "Beer Thủ Vô Song 🍺 (sss Tester sss)",
-      "content": "🚗 Uống không lái, bắt Grab nha! 🚕",
-      "userNickname": "Beer Thủ Vô Song 🍺",
-      "userRealName": "sss Tester sss",
-      "userEmail": "tester101",
-      "createdAt": "2026-05-28T11:11:43.569Z"
-    },
-    {
-      "id": "fbd03696-8632-414b-9eae-aec56aeff4ff",
-      "eventId": "3cb00ced-104b-41ca-a590-1b28f04639ff",
-      "userId": "usr_1780073022568_y03",
-      "userName": "Thánh Trôi Mồi 🌭 (Nguyễn Đăng Phát)",
-      "content": "💸 Kèo này tao bao... ly đầu tiên! 😂",
-      "userNickname": "Thánh Trôi Mồi 🌭",
-      "userRealName": "Nguyễn Đăng Phát",
-      "userEmail": "phatnd12",
-      "createdAt": "2026-05-29T16:43:53.167Z"
+      "id": "9ad945f3-82c1-4e03-a3a9-76cffe21d309",
+      "eventId": "752865a8-553b-480b-8ad1-991a08286c17",
+      "userId": "usr_1791644854252_1ij",
+      "userName": "tobbies@gmail.com",
+      "content": "🍺 Kèo này tới bến luôn nha anh em!",
+      "userNickname": "Lão Đại Hớp Cạn 👴",
+      "userRealName": "Phast",
+      "createdAt": "2026-10-10T15:34:03.693Z"
     }
   ],
-  "guests": [
+  "users": [
     {
-      "id": "usr_1780073022568_y03",
-      "nickname": "Thánh Trôi Mồi 🌭",
-      "realName": "Nguyễn Đăng Phát",
-      "username": "phatnd12",
-      "passwordHash": "42b84e337e66c51633df3f2a18fb245b66a01772a1aae71a26175fc1fd33cbe9",
-      "createdAt": "2026-05-29T16:43:42.569Z"
+      "id": "usr_1791644854252_1ij",
+      "authMethod": "guest",
+      "nickname": "Lão Đại Hớp Cạn 👴",
+      "realName": "Phast",
+      "username": "tobbies@gmail.com",
+      "passwordHash": "scrypt:ea4df4beb5c4446ba5636e80e9a7fdda:d74d23fad7e0d98d9a47f49c872e933c88417b01197d6a1f29940c7640fdb377f8e569b4c61a96abdaab0cdcf3f95269307300df36e076a717136cac290b85d4",
+      "createdAt": "2026-10-10T15:07:34.298Z"
     }
   ]
 }

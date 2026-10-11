@@ -77,4 +77,13 @@ export interface DatabaseSchema {
   votes: DBVote[];
   comments: DBComment[];
   users?: DBUser[];
+  guests?: {
+    id: string;
+    nickname: string;
+    realName?: string;
+    username?: string;
+    avatar?: string;
+    createdAt: string;
+    passwordHash?: string;
+  }[];
 }

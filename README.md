@@ -1,12 +1,12 @@
 # 🍻 BeerVote - Kèo Nhậu Tới Bến 🚀
 
-**BeerVote** là một ứng dụng Web Fullstack tuyệt đẹp và chuyên nghiệp được thiết kế theo phong cách **Glassmorphism Pub** ấm cúng, giúp bạn và nhóm bạn bè dễ dàng lên lịch trình, bình chọn địa điểm, loại bia và thống nhất các buổi đi nhậu cùng nhau theo thời gian thực (Real-time WebSockets).
+**BeerVote** là một ứng dụng Web Fullstack tuyệt đẹp và chuyên nghiệp được thiết kế theo phong cách **Craft Pollen (Material Design 3)** ấm cúng, giúp bạn và nhóm bạn bè dễ dàng lên lịch trình, bình chọn địa điểm, loại bia và thống nhất các buổi đi nhậu cùng nhau theo thời gian thực (Real-time WebSockets).
 
 ---
 
 ## ✨ Các Tính Năng Nổi Bật
 
-1. **Giao Diện Chill Pub & Craft Beer**: Tone màu Amber/Gold sủi bọt, dark mode sâu thẳm, các hiệu ứng bong bóng bia bay lên mượt mà sinh động.
+1. **Giao Diện Craft Pollen & Chill Pub**: Tone màu Amber/Cream ấm áp (Material Design 3), thiết kế bo tròn công thái học, hiệu ứng bong bóng bia bay lên mượt mà sinh động.
 2. **Tham Gia Nhanh Không Cần Đăng Ký**: Bạn bè khi nhận link chia sẻ chỉ cần nhập biệt danh hài hước (ví dụ: _Chiến Thần Diệt Mồi, Beer Thủ Vô Song_) là tham gia sòng nhậu ngay lập tức.
 3. **Đồng Bộ Thời Gian Thực (Live WebSockets)**: Mọi thao tác Vote, đề xuất quán ngon mới hay nhắn tin chat chit sẽ tự động cập nhật ngay trên màn hình của tất cả mọi người trong vài mili-giây mà không cần F5.
 4. **Quyền Năng "Chốt Kèo" Cho Admin**: Chủ sòng nhậu (Admin) bấm chốt kèo sẽ tự động đóng băng dữ liệu, khóa vote và kích hoạt đồng hồ **Countdown** đếm ngược vui nhộn nhắc nhở anh em không đến trễ.

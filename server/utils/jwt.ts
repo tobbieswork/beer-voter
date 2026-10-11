@@ -1,9 +1,15 @@
+/* global process */
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { DBUser } from '../db/types.js';
 
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  console.warn(
+    '⚠️ [SECURITY WARNING] Biến môi trường JWT_SECRET chưa được thiết lập trong production! Vui lòng cung cấp JWT_SECRET để đảm bảo bảo mật và phiên người dùng ổn định.'
+  );
+}
+
 // Use environment variable, fallback to random string for dev if not set
-// In production, MUST set JWT_SECRET
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 
 export interface AuthTokenPayload {
@@ -32,7 +38,7 @@ export function signAuthToken(user: DBUser): string {
 export function verifyAuthToken(token: string): AuthTokenPayload | null {
   try {
     return jwt.verify(token, JWT_SECRET) as AuthTokenPayload;
-  } catch (err) {
+  } catch {
     return null;
   }
 }
@@ -54,7 +60,7 @@ export function verifyPinToken(token: string, eventId: string): boolean {
   try {
     const payload = jwt.verify(token, JWT_SECRET) as PinTokenPayload;
     return payload.purpose === 'pin' && payload.eventId === eventId;
-  } catch (err) {
+  } catch {
     return false;
   }
 }

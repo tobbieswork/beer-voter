@@ -1,7 +1,8 @@
 /* global process */
+import { randomBytes } from 'crypto';
 import { Router, Request, Response } from 'express';
 import { OAuth2Client } from 'google-auth-library';
-import { readDB, insertUser, updateUser, hashPin } from '../db/store.js';
+import { readDB, insertUser, upsertUser, hashPassword, verifyPassword } from '../db/store.js';
 import { DBUser } from '../db/types.js';
 import { verifyGoogleToken } from '../utils/auth.js';
 import { signAuthToken } from '../utils/jwt.js';
@@ -85,7 +86,7 @@ router.get('/session', async (req: Request, res: Response) => {
         avatar: sessionData.picture || '',
         createdAt: new Date().toISOString(),
       };
-      await updateUser(dbUser.id, dbUser);
+      await upsertUser(dbUser);
       const token = signAuthToken(dbUser);
 
       return res.json({ ...sessionData, authMethod: 'google', token });
@@ -104,7 +105,7 @@ router.get('/session', async (req: Request, res: Response) => {
         avatar: sessionData.picture || '',
         createdAt: new Date().toISOString(),
       };
-      await updateUser(dbUser.id, dbUser);
+      await upsertUser(dbUser);
       const token = signAuthToken(dbUser);
 
       return res.json({ ...sessionData, authMethod: 'github', token });
@@ -122,19 +123,45 @@ router.get('/github/login', (req: Request, res: Response) => {
     return res.status(500).send('GitHub OAuth is not configured on this server.');
   }
   const eventId = (req.query.eventId as string) || '';
-  const state = eventId ? encodeURIComponent(eventId) : '';
+  const nonce = randomBytes(16).toString('hex');
+  const state = `${nonce}:${eventId ? encodeURIComponent(eventId) : ''}`;
+
+  res.cookie('beervote_github_oauth_state', nonce, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 10 * 60 * 1000, // 10 minutes
+  });
+
   const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/github/callback`;
   const githubUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(
     redirectUri
-  )}&scope=read:user,user:email&state=${state}`;
+  )}&scope=read:user,user:email&state=${encodeURIComponent(state)}`;
   res.redirect(githubUrl);
 });
 
 // GitHub OAuth Callback Handler
 router.get('/github/callback', async (req: Request, res: Response) => {
   const { code, state } = req.query;
-  if (!code) {
-    return res.status(400).send('Không nhận được code từ GitHub.');
+  if (!code || typeof state !== 'string') {
+    return res.status(400).send('Không nhận được thông tin hợp lệ từ GitHub.');
+  }
+
+  const cookieHeader = req.headers.cookie;
+  const cookies = cookieHeader
+    ? Object.fromEntries(
+        cookieHeader.split(';').map((c) => {
+          const parts = c.split('=');
+          return [parts[0].trim(), parts.slice(1).join('=').trim()];
+        })
+      )
+    : {};
+  const storedNonce = cookies['beervote_github_oauth_state'];
+  res.clearCookie('beervote_github_oauth_state');
+
+  const [receivedNonce, rawEventId] = state.split(':');
+  if (!storedNonce || !receivedNonce || storedNonce !== receivedNonce) {
+    return res.status(403).send('Xác thực trạng thái OAuth thất bại (CSRF protection).');
   }
 
   const clientId = process.env.GITHUB_CLIENT_ID;
@@ -219,7 +246,7 @@ router.get('/github/callback', async (req: Request, res: Response) => {
       maxAge: 5 * 60 * 1000,
     });
 
-    const eventId = state ? decodeURIComponent(state as string) : '';
+    const eventId = rawEventId ? decodeURIComponent(rawEventId) : '';
     const redirectPath = eventId ? `/?eventId=${eventId}&githubLogin=true` : `/?githubLogin=true`;
     res.redirect(redirectPath);
   } catch (err) {
@@ -254,7 +281,7 @@ router.post('/google', async (req: Request, res: Response) => {
       createdAt: new Date().toISOString(),
     };
 
-    await updateUser(dbUser.id, dbUser);
+    await upsertUser(dbUser);
     const token = signAuthToken(dbUser);
 
     res.json({
@@ -291,7 +318,7 @@ router.post('/register-guest', async (req: Request, res: Response) => {
   }
 
   const id = 'usr_' + Date.now() + '_' + Math.random().toString(36).substring(2, 5);
-  const passwordHash = hashPin(password);
+  const passwordHash = hashPassword(password);
 
   const newUser: DBUser = {
     id,
@@ -334,9 +361,14 @@ router.post('/guest', (req: Request, res: Response) => {
     return res.status(404).json({ message: 'Không tìm thấy tài khoản Khách này!' });
   }
 
-  const passwordHash = hashPin(password);
-  if (user.passwordHash !== passwordHash) {
+  if (!user.passwordHash || !verifyPassword(password, user.passwordHash)) {
     return res.status(401).json({ message: 'Mật khẩu không chính xác!' });
+  }
+
+  // Tự động nâng cấp sang định dạng scrypt nếu đang dùng định dạng cũ
+  if (!user.passwordHash.startsWith('scrypt:')) {
+    user.passwordHash = hashPassword(password);
+    void upsertUser(user);
   }
 
   const token = signAuthToken(user);

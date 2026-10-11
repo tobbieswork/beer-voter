@@ -105,5 +105,24 @@
     "minutes": "mins",
     "seconds": "secs",
     "ended": "Gathering started! 🍻"
+  },
+  "nav": {
+    "lounge": "Lounge",
+    "my_events": "My Parties",
+    "new_party": "New Party"
+  },
+  "pub_meter": {
+    "hosted_stat": "{{count}} hosted",
+    "joined_stat": "{{count}} joined",
+    "votes_stat": "{{count}} votes",
+    "rank_prefix": "Rank: ",
+    "ranks": {
+      "starter": "Rookie Drinker",
+      "bronze": "Bronze Drinker",
+      "silver": "Silver Drinker",
+      "gold": "Gold Drinker",
+      "diamond": "Diamond Drinker"
+    },
+    "no_parties_my_events": "You haven't joined or created any parties yet."
   }
 }

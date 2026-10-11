@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -12,15 +11,9 @@ import CreateEvent from './components/CreateEvent';
 import PartyPinModal from './components/PartyPinModal';
 
 import { User, EventData } from './types';
-import { useUser } from './hooks/useUser';
+import { useUser, getInitialUser } from './hooks/useUser';
 import { useWebSocket } from './hooks/useWebSocket';
-import {
-  getVisitedEvents,
-  addVisitedEvent,
-  getPinToken,
-  savePinToken,
-  clearPinToken,
-} from './utils/storage';
+import { addVisitedEvent, getPinToken, savePinToken, clearPinToken } from './utils/storage';
 
 function AppContent() {
   const { t } = useTranslation();
@@ -28,7 +21,6 @@ function AppContent() {
   const location = useLocation();
 
   const [events, setEvents] = useState<EventData[]>([]);
-  const [_visitedEventIds, setVisitedEventIds] = useState<string[]>(() => getVisitedEvents());
 
   const currentEventId = useMemo(() => {
     const match = location.pathname.match(/^\/events\/([^/]+)/);
@@ -38,9 +30,11 @@ function AppContent() {
   }, [location.pathname, location.search]);
 
   const [currentEventData, setCurrentEventData] = useState<EventData | null>(null);
-  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
+  const [isJoinModalOpen, setIsJoinModalOpen] = useState(() =>
+    Boolean(currentEventId && !getInitialUser())
+  );
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [showPinModal, setShowPinModal] = useState(false);
+  const [needsPinModal, setNeedsPinModal] = useState(false);
   const [triggerCreateAfterJoin, setTriggerCreateAfterJoin] = useState(false);
 
   // Toast notification state
@@ -53,13 +47,20 @@ function AppContent() {
   // Encapsulate user state & logic inside custom hook
   const { currentUser, loginUser, logoutUser } = useUser(showToast, setIsJoinModalOpen);
 
+  const isCreator = Boolean(
+    currentUser && currentEventData && currentUser.id === currentEventData.creatorId
+  );
+  const hasPinToken = Boolean(currentEventId && getPinToken(currentEventId));
+  const isPinProtected = Boolean(currentEventData?.hasPin);
+  const showPinModal = Boolean(
+    currentEventId && (needsPinModal || (isPinProtected && !hasPinToken && !isCreator))
+  );
+
   useEffect(() => {
     const urlParams = new URLSearchParams(location.search);
     const authDataParam = urlParams.get('authData');
     const syncUserParam = urlParams.get('syncUser');
     const targetUserParam = authDataParam || syncUserParam;
-    const creatorTokenParam = urlParams.get('creatorToken');
-    const eventIdParam = urlParams.get('eventId') || currentEventId;
 
     if (targetUserParam) {
       let decodedUser: User | null = null;
@@ -135,13 +136,6 @@ function AppContent() {
     setIsJoinModalOpen,
   });
 
-  // Lắng nghe nút Back/Forward của trình duyệt (React Router tự xử lý)
-  useEffect(() => {
-    if (currentEventId && !currentUser) {
-      setIsJoinModalOpen(true);
-    }
-  }, [currentEventId, currentUser]);
-
   // 2. Gọi API lấy dữ liệu ban đầu
   const fetchEvents = useCallback(async () => {
     try {
@@ -184,7 +178,7 @@ function AppContent() {
           }
         } else if (response.status === 403) {
           clearPinToken(id);
-          setShowPinModal(true);
+          setNeedsPinModal(true);
         }
       } catch (error) {
         console.error(`Không thể gọi API lấy chi tiết kèo ${id}:`, error);
@@ -195,50 +189,79 @@ function AppContent() {
 
   // Tải dữ liệu khi chuyển trang
   useEffect(() => {
+    let isCancelled = false;
+
     if (currentEventId) {
       addVisitedEvent(currentEventId);
-      setVisitedEventIds(getVisitedEvents());
       const pinToken = getPinToken(currentEventId);
-      fetchEventDetail(currentEventId);
-      // Only send JOIN_EVENT immediately if we already have a valid PIN token or are the creator.
-      // Otherwise, defer to PIN gating effect or ws.onopen handler.
-      const isCreator =
-        currentUser && currentEventData && currentUser.id === currentEventData.creatorId;
-      if ((pinToken || isCreator) && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+
+      const loadEventDetail = async () => {
+        try {
+          const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+          if (pinToken) headers['X-Pin-Token'] = pinToken;
+          if (currentUser?.token) headers['Authorization'] = `Bearer ${currentUser.token}`;
+          const response = await fetch(`/api/events/${currentEventId}`, { headers });
+          if (isCancelled) return;
+          if (response.ok) {
+            const data = await response.json();
+            setCurrentEventData(data);
+            const isCreator = currentUser && currentUser.id === data.creatorId;
+            if (isCreator && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+              wsRef.current.send(
+                JSON.stringify({
+                  type: 'JOIN_EVENT',
+                  eventId: currentEventId,
+                  pinToken: pinToken || undefined,
+                  authToken: currentUser?.token || undefined,
+                })
+              );
+            }
+          } else if (response.status === 403) {
+            clearPinToken(currentEventId);
+            setNeedsPinModal(true);
+          }
+        } catch (error) {
+          console.error(`Không thể gọi API lấy chi tiết kèo ${currentEventId}:`, error);
+        }
+      };
+
+      loadEventDetail();
+
+      if (pinToken && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
         wsRef.current.send(
           JSON.stringify({
             type: 'JOIN_EVENT',
             eventId: currentEventId,
-            pinToken: pinToken || undefined,
+            pinToken,
             authToken: currentUser?.token || undefined,
           })
         );
       }
     } else {
-      setVisitedEventIds(getVisitedEvents());
-      fetchEvents();
-      setCurrentEventData(null);
+      const loadEvents = async () => {
+        try {
+          const response = await fetch('/api/events');
+          if (isCancelled) return;
+          if (response.ok) {
+            const data = await response.json();
+            setEvents(data);
+          }
+        } catch (error) {
+          console.error('Không thể gọi API lấy danh sách kèo:', error);
+        }
+      };
+      loadEvents();
+
       // Đăng ký WebSocket JOIN_DASHBOARD
       if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
         wsRef.current.send(JSON.stringify({ type: 'JOIN_DASHBOARD' }));
       }
     }
-  }, [currentEventId, fetchEventDetail, fetchEvents, currentUser, wsRef]);
 
-  // PIN gating: show PIN modal if event is protected and token not present
-  useEffect(() => {
-    if (!currentEventId || !currentEventData) {
-      setShowPinModal(false);
-      return;
-    }
-    if (currentEventData.hasPin) {
-      const isCreator = currentUser && currentUser.id === currentEventData.creatorId;
-      const token = getPinToken(currentEventId);
-      setShowPinModal(!token && !isCreator);
-    } else {
-      setShowPinModal(false);
-    }
-  }, [currentEventId, currentEventData, currentUser]);
+    return () => {
+      isCancelled = true;
+    };
+  }, [currentEventId, currentUser, wsRef]);
 
   // Xử lý mở Modal tạo kèo nhậu (kiểm tra hồ sơ)
   const handleCreateEventClick = () => {
@@ -287,7 +310,7 @@ function AppContent() {
     name,
     given_name,
     picture,
-    credential,
+    credential: _credential,
     token,
   }: {
     sub: string;
@@ -396,7 +419,7 @@ function AppContent() {
                   onSuccess={(pinToken) => {
                     if (!currentEventId) return;
                     savePinToken(currentEventId, pinToken);
-                    setShowPinModal(false);
+                    setNeedsPinModal(false);
                     fetchEventDetail(currentEventId);
                     // Send JOIN_EVENT with pinToken now that we have it
                     if (wsRef.current?.readyState === WebSocket.OPEN) {

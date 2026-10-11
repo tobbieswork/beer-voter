@@ -1,13 +1,20 @@
 import { DBEvent, DBOption, DBVote, DBComment, DBUser } from '../types.js';
 
-export interface EventDetailPayload extends Omit<DBEvent, 'creatorToken' | 'partyPinHash'> {
+export interface EventDetailPayload extends Omit<
+  DBEvent,
+  'creatorToken' | 'partyPinHash' | 'partyPin'
+> {
   hasPin: boolean;
+  partyPin?: string;
   options: DBOption[];
   votes: DBVote[];
   comments: DBComment[];
 }
 
-export interface DashboardEventPayload extends Omit<DBEvent, 'creatorToken' | 'partyPinHash'> {
+export interface DashboardEventPayload extends Omit<
+  DBEvent,
+  'creatorToken' | 'partyPinHash' | 'partyPin'
+> {
   hasPin: boolean;
   votesCount: number;
   commentsCount: number;

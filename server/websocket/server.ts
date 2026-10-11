@@ -1,3 +1,4 @@
+/* global process */
 import { WebSocketServer, WebSocket } from 'ws';
 import { Server as HttpServer } from 'http';
 import { EventDetailPayload, DashboardEventPayload } from '../db/adapters/StorageAdapter.js';
@@ -12,8 +13,54 @@ export interface ClientInfo {
 export const clients = new Map<WebSocket, ClientInfo>();
 let wss: WebSocketServer;
 
+function isOriginAllowed(
+  originHeader: string | undefined,
+  hostHeader: string | undefined
+): boolean {
+  if (!originHeader) {
+    return true;
+  }
+
+  const allowedOrigins = process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
+    : null;
+
+  if (allowedOrigins) {
+    return allowedOrigins.includes(originHeader);
+  }
+
+  try {
+    const originUrl = new URL(originHeader);
+    if (originUrl.hostname === 'localhost' || originUrl.hostname === '127.0.0.1') {
+      return true;
+    }
+    if (hostHeader && originUrl.host === hostHeader) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    return false;
+  }
+
+  return true;
+}
+
 export function initWebSocketServer(server: HttpServer): WebSocketServer {
-  wss = new WebSocketServer({ server, maxPayload: 16384 });
+  wss = new WebSocketServer({
+    server,
+    maxPayload: 16384,
+    verifyClient: (info, callback) => {
+      const allowed = isOriginAllowed(info.origin, info.req.headers.host);
+      if (!allowed) {
+        console.warn(`[WebSocket] Từ chối kết nối từ Origin không được phép: ${info.origin}`);
+        return callback(false, 403, 'Forbidden: Origin not allowed');
+      }
+      return callback(true);
+    },
+  });
 
   wss.on('connection', (ws: WebSocket, req) => {
     const clientIp = req.socket.remoteAddress || '';

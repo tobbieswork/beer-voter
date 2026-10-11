@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { randomUUID } from 'crypto';
 import {
   readDB,
+  writeDB,
   insertEvent,
   insertOptions,
   sanitizeEvent,
@@ -216,7 +217,5 @@ router.delete('/:id', async (req: Request, res: Response) => {
   publishDashboardUpdate();
   res.json({ message: 'Kèo nhậu đã được xóa!' });
 });
-
-import { writeDB } from '../db/store.js';
 
 export default router;

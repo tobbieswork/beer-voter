@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Timer, Beer, Rocket } from 'lucide-react';
+import { Card } from './ui';
 
 const VI_SLOGANS = [
   'Gan của bạn đã sẵn sàng chưa? 🔥',
@@ -19,7 +21,7 @@ const EN_SLOGANS = [
   'Party fully assembled, cheers! 🥂',
 ];
 
-const SLOGANS_COUNT = 6; // Độ dài cố định của cả 2 mảng slogans
+const SLOGANS_COUNT = 6;
 
 interface TimeLeft {
   days?: number;
@@ -54,22 +56,18 @@ export default function Countdown({ targetDate }: CountdownProps) {
 
   const getSlogans = () => (i18n.language === 'en' ? EN_SLOGANS : VI_SLOGANS);
 
-  // Chỉ lưu trữ index trong state
   const [sloganIndex, setSloganIndex] = useState(() => {
     return Math.floor(Math.random() * SLOGANS_COUNT);
   });
 
   useEffect(() => {
-    // Cập nhật đếm ngược mỗi giây
     const timer = setInterval(() => {
       setTimeLeft(calculateTimeLeft(targetDate));
     }, 1000);
 
-    // Thay đổi slogan index mỗi 10 giây
     const sloganTimer = setInterval(() => {
       setSloganIndex((prevIndex) => {
         let nextIndex = Math.floor(Math.random() * SLOGANS_COUNT);
-        // Đảm bảo không trùng lặp ngay lập tức
         if (nextIndex === prevIndex) {
           nextIndex = (nextIndex + 1) % SLOGANS_COUNT;
         }
@@ -87,74 +85,62 @@ export default function Countdown({ targetDate }: CountdownProps) {
     return String(num).padStart(2, '0');
   };
 
-  // Tính toán slogan động dựa trên ngôn ngữ hiện tại và index
   const slogans = getSlogans();
   const slogan = slogans[sloganIndex] || slogans[0];
 
   if (timeLeft.isOver) {
     return (
-      <div className="card-pub border-gold">
-        <div className="mb-4 text-center text-gold uppercase tracking-wider text-sm font-bold">
-          🍻 {i18n.language === 'en' ? 'IT IS PARTY TIME! 🍻' : 'ĐÃ ĐẾN GIỜ NHẬU! 🍻'}
+      <Card elevation="default" className="border-gold">
+        <div className="mb-4 text-center text-gold uppercase tracking-wider text-sm font-bold flex items-center justify-center gap-2">
+          <Beer className="w-5 h-5 text-primary" />
+          <span>{i18n.language === 'en' ? 'IT IS PARTY TIME!' : 'ĐÃ ĐẾN GIỜ NHẬU!'}</span>
+          <Beer className="w-5 h-5 text-primary" />
         </div>
         <div className="my-4 text-center text-xl font-extrabold text-gold">
           {i18n.language === 'en'
             ? "LET'S GO! DRESS UP AND CLINK GLASSES!"
             : 'ZÔ ZÔ ZÔ! ANH EM LÊN ĐỒ VÀ CẠN LY THÔI!'}
         </div>
-        <p className="pt-2 text-center text-[0.9rem] italic text-text-secondary border-t border-dashed border-white/5">
-          {i18n.language === 'en'
-            ? "Whoever hasn't arrived, hurry them up! 🚀"
-            : 'Chưa ai đến thì giục giã mau lên nha! 🚀'}
+        <p className="pt-2 text-center text-[0.9rem] italic text-text-secondary border-t border-dashed border-glass flex items-center justify-center gap-1.5">
+          <Rocket className="w-4 h-4 text-primary shrink-0" />
+          <span>
+            {i18n.language === 'en'
+              ? "Whoever hasn't arrived, hurry them up!"
+              : 'Chưa ai đến thì giục giã mau lên nha!'}
+          </span>
         </p>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div className="card-pub">
-      <div className="mb-4 text-center text-gold uppercase tracking-wider text-[0.85rem] font-bold">
-        ⏳ {i18n.language === 'en' ? 'Countdown to Party ⏳' : 'Đếm Ngược Đến Giờ Nhậu ⏳'}
+    <Card elevation="low">
+      <div className="mb-4 text-center text-gold uppercase tracking-wider text-[0.85rem] font-bold flex items-center justify-center gap-1.5">
+        <Timer className="w-4 h-4 text-primary" />
+        <span>{i18n.language === 'en' ? 'Countdown to Party' : 'Đếm Ngược Đến Giờ Nhậu'}</span>
       </div>
 
       <div className="grid grid-cols-4 gap-2 mb-4">
-        <div className="flex flex-col items-center">
-          <div className="flex items-center justify-center w-full aspect-square text-2xl font-extrabold text-white border border-white/5 border-b-2 border-b-gold rounded-lg bg-gradient-to-b from-[#1f222a] to-[#0d0f12] shadow-[0_4px_10px_rgba(0,0,0,0.4)]">
-            {padZero(timeLeft.days || 0)}
+        {[
+          { val: timeLeft.days, label: t('countdown.days') },
+          { val: timeLeft.hours, label: t('countdown.hours') },
+          { val: timeLeft.minutes, label: t('countdown.minutes') },
+          { val: timeLeft.seconds, label: t('countdown.seconds') },
+        ].map((item, idx) => (
+          <div key={idx} className="flex flex-col items-center">
+            <div className="flex items-center justify-center w-full aspect-square text-2xl font-extrabold text-text-primary border border-glass border-b-2 border-b-gold rounded-xl bg-white shadow-sm">
+              {padZero(item.val || 0)}
+            </div>
+            <span className="mt-1.5 text-[0.7rem] font-semibold uppercase text-text-secondary">
+              {item.label}
+            </span>
           </div>
-          <span className="mt-1.5 text-[0.7rem] font-semibold uppercase text-text-secondary">
-            {t('countdown.days')}
-          </span>
-        </div>
-        <div className="flex flex-col items-center">
-          <div className="flex items-center justify-center w-full aspect-square text-2xl font-extrabold text-white border border-white/5 border-b-2 border-b-gold rounded-lg bg-gradient-to-b from-[#1f222a] to-[#0d0f12] shadow-[0_4px_10px_rgba(0,0,0,0.4)]">
-            {padZero(timeLeft.hours || 0)}
-          </div>
-          <span className="mt-1.5 text-[0.7rem] font-semibold uppercase text-text-secondary">
-            {t('countdown.hours')}
-          </span>
-        </div>
-        <div className="flex flex-col items-center">
-          <div className="flex items-center justify-center w-full aspect-square text-2xl font-extrabold text-white border border-white/5 border-b-2 border-b-gold rounded-lg bg-gradient-to-b from-[#1f222a] to-[#0d0f12] shadow-[0_4px_10px_rgba(0,0,0,0.4)]">
-            {padZero(timeLeft.minutes || 0)}
-          </div>
-          <span className="mt-1.5 text-[0.7rem] font-semibold uppercase text-text-secondary">
-            {t('countdown.minutes')}
-          </span>
-        </div>
-        <div className="flex flex-col items-center">
-          <div className="flex items-center justify-center w-full aspect-square text-2xl font-extrabold text-white border border-white/5 border-b-2 border-b-gold rounded-lg bg-gradient-to-b from-[#1f222a] to-[#0d0f12] shadow-[0_4px_10px_rgba(0,0,0,0.4)]">
-            {padZero(timeLeft.seconds || 0)}
-          </div>
-          <span className="mt-1.5 text-[0.7rem] font-semibold uppercase text-text-secondary">
-            {t('countdown.seconds')}
-          </span>
-        </div>
+        ))}
       </div>
 
-      <p className="pt-2 text-center text-[0.9rem] italic text-text-secondary border-t border-dashed border-white/5">
+      <p className="pt-2 text-center text-[0.9rem] italic text-text-secondary border-t border-dashed border-glass">
         {slogan}
       </p>
-    </div>
+    </Card>
   );
 }
