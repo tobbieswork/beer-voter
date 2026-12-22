@@ -1,0 +1,57 @@
+# Build image và deploy lên Cloud Run (hỗ trợ WebSocket, khác với App Hosting)
+# Chạy: ./scripts/deploy-cloudrun.sh
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+      - -c
+      - >-
+        docker build -t ${_IMAGE}
+        --build-arg VITE_GOOGLE_CLIENT_ID="$$VITE_GOOGLE_CLIENT_ID"
+        --build-arg VITE_GITHUB_CLIENT_ID="$$VITE_GITHUB_CLIENT_ID"
+        .
+    secretEnv: ['VITE_GOOGLE_CLIENT_ID', 'VITE_GITHUB_CLIENT_ID']
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: ['push', '${_IMAGE}']
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_IMAGE}
+      - --region=${_REGION}
+      - --allow-unauthenticated
+      - --port=8080
+      - --cpu=1
+      - --memory=512Mi
+      - --min-instances=0
+      # 1 instance: cache dữ liệu và danh sách WebSocket nằm trong bộ nhớ (chưa có Redis),
+      # nhiều instance sẽ làm người dùng ở instance khác không thấy cập nhật
+      - --max-instances=1
+      - --concurrency=250
+      # Kết nối WebSocket bị Cloud Run cắt sau tối đa 60 phút; client tự nối lại
+      - --timeout=3600
+      - --set-env-vars=NODE_ENV=production
+      - --set-secrets=SUPABASE_URL=SUPABASE_URL:latest,SUPABASE_KEY=SUPABASE_KEY:latest,GOOGLE_CLIENT_ID=GOOGLE_CLIENT_ID:latest,JWT_SECRET=JWT_SECRET:latest,GITHUB_CLIENT_ID=GITHUB_CLIENT_ID:latest,GITHUB_CLIENT_SECRET=GITHUB_CLIENT_SECRET:latest
+
+substitutions:
+  _REGION: us-central1
+  _SERVICE: beer-voter
+  _IMAGE: us-central1-docker.pkg.dev/${PROJECT_ID}/beer-voter/app:${BUILD_ID}
+
+availableSecrets:
+  secretManager:
+    - versionName: projects/${PROJECT_ID}/secrets/VITE_GOOGLE_CLIENT_ID/versions/latest
+      env: VITE_GOOGLE_CLIENT_ID
+    - versionName: projects/${PROJECT_ID}/secrets/VITE_GITHUB_CLIENT_ID/versions/latest
+      env: VITE_GITHUB_CLIENT_ID
+
+options:
+  dynamicSubstitutions: true
+  logging: CLOUD_LOGGING_ONLY
