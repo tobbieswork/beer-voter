@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from './ui/toastContext';
 import { BillSplitterModal } from './BillSplitterModal';
 import { EventHeader } from './event/EventHeader';
 import { EventLockedBanner } from './event/EventLockedBanner';
@@ -38,10 +39,10 @@ export default function EventDetail({
   onDeleteEvent,
 }: EventDetailProps) {
   const { t, i18n } = useTranslation();
+  const toast = useToast();
   const [showLockModal, setShowLockModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [toastMsg, setToastMsg] = useState('');
   const [showBillSplitter, setShowBillSplitter] = useState(false);
 
   // Danh sách người tham gia tính theo Host, người vote, và người bình luận
@@ -132,12 +133,11 @@ export default function EventDetail({
     navigator.clipboard
       .writeText(shareUrl)
       .then(() => {
-        setToastMsg(
+        toast.show(
           i18n.language === 'en'
             ? '🔗 Gathering link copied! Send it to your friends.'
             : '🔗 Đã sao chép link phòng! Gửi ngay cho anh em nhé.'
         );
-        setTimeout(() => setToastMsg(''), 2500);
       })
       .catch((err) => {
         console.error('Cannot copy link:', err);
@@ -157,12 +157,11 @@ export default function EventDetail({
     navigator.clipboard
       .writeText(text)
       .then(() => {
-        setToastMsg(
+        toast.show(
           i18n.language === 'en'
             ? '📋 Gathering summary copied! Ready to paste into chat.'
             : '📋 Đã sao chép tóm tắt kèo! Sẵn sàng gửi vào Zalo / Telegram.'
         );
-        setTimeout(() => setToastMsg(''), 2500);
       })
       .catch((err) => {
         console.error('Cannot copy summary:', err);
@@ -191,10 +190,11 @@ export default function EventDetail({
       (o) => o.type === type && o.value.toLowerCase() === value.toLowerCase()
     );
     if (isDuplicate) {
-      alert(
+      toast.show(
         i18n.language === 'en'
           ? 'This proposal already exists! Vote for it instead.'
-          : 'Đề xuất này đã tồn tại rồi bạn ơi! Vote cho nó đi nào.'
+          : 'Đề xuất này đã tồn tại rồi bạn ơi! Vote cho nó đi nào.',
+        { type: 'error' }
       );
       return;
     }
@@ -222,10 +222,11 @@ export default function EventDetail({
     finalBeerStyle: string;
   }) => {
     if (!data.finalDateTime.trim() || !data.finalLocation.trim() || !data.finalBeerStyle.trim()) {
-      alert(
+      toast.show(
         i18n.language === 'en'
           ? 'Please enter all fields to finalize the gathering!'
-          : 'Vui lòng nhập đầy đủ thông tin chốt kèo nhậu!'
+          : 'Vui lòng nhập đầy đủ thông tin chốt kèo nhậu!',
+        { type: 'error' }
       );
       return;
     }
@@ -238,22 +239,20 @@ export default function EventDetail({
     });
 
     setShowLockModal(false);
-    setToastMsg(
+    toast.show(
       i18n.language === 'en'
         ? '🎉 Gathering finalized successfully! Countdown clock activated.'
         : '🎉 Đã chốt kèo nhậu thành công! Đồng hồ đếm ngược đã kích hoạt.'
     );
-    setTimeout(() => setToastMsg(''), 3000);
   };
 
   const handleUnlock = () => {
     onUnlockEvent(eventId);
-    setToastMsg(
+    toast.show(
       i18n.language === 'en'
         ? '🔓 Voting reopened successfully!'
         : '🔓 Đã mở lại kèo để tiếp tục bình chọn!'
     );
-    setTimeout(() => setToastMsg(''), 3000);
   };
 
   const handleDeleteConfirmed = async () => {
@@ -265,8 +264,6 @@ export default function EventDetail({
 
   return (
     <div className="event-detail-container">
-      {toastMsg && <div className="toast-msg">{toastMsg}</div>}
-
       <EventHeader title={title} creatorName={creatorName} status={status} onBack={onBack} />
 
       {status === 'locked' && eventData.finalDateTime && (

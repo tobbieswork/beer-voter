@@ -13,6 +13,7 @@ import PartyPinModal from './components/PartyPinModal';
 import { User, EventData } from './types';
 import { useUser, getInitialUser } from './hooks/useUser';
 import { useWebSocket } from './hooks/useWebSocket';
+import { useToast } from './components/ui/toastContext';
 import { addVisitedEvent, getPinToken, savePinToken, clearPinToken } from './utils/storage';
 
 function AppContent() {
@@ -37,12 +38,9 @@ function AppContent() {
   const [needsPinModal, setNeedsPinModal] = useState(false);
   const [triggerCreateAfterJoin, setTriggerCreateAfterJoin] = useState(false);
 
-  // Toast notification state
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const showToast = useCallback((msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
-  }, []);
+  // Thông báo dùng ToastProvider chung (xếp hàng, aria-live)
+  const toast = useToast();
+  const showToast = useCallback((msg: string) => toast.show(msg, { type: 'success' }), [toast]);
 
   // Encapsulate user state & logic inside custom hook
   const { currentUser, loginUser, logoutUser } = useUser(showToast, setIsJoinModalOpen);
@@ -139,6 +137,7 @@ function AppContent() {
     navigateToEvent,
     setIsJoinModalOpen,
     onResync: handleResync,
+    onError: (msg: string) => toast.show(msg, { type: 'error' }),
   });
 
   // 2. Gọi API lấy dữ liệu ban đầu
@@ -404,8 +403,6 @@ function AppContent() {
         onSignOut={currentUser ? handleSignOut : undefined}
         onSignIn={() => setIsJoinModalOpen(true)}
       />
-
-      {toastMsg && <div className="toast-msg">{toastMsg}</div>}
 
       {/* Phần nội dung chính của sòng nhậu */}
       <main className="main-content">

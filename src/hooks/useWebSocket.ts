@@ -11,6 +11,8 @@ interface UseWebSocketProps {
   setIsJoinModalOpen: (open: boolean) => void;
   // Gọi khi kết nối lại sau khi tạm ngắt, để tải lại dữ liệu có thể đã cũ
   onResync?: () => void;
+  // Báo lỗi cho người dùng (Toast); không dùng alert()
+  onError?: (message: string) => void;
 }
 
 // Ngắt WebSocket khi tab bị ẩn quá lâu hoặc người dùng không thao tác,
@@ -27,6 +29,7 @@ export function useWebSocket({
   navigateToEvent,
   setIsJoinModalOpen,
   onResync,
+  onError = console.error,
 }: UseWebSocketProps) {
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -288,10 +291,10 @@ export function useWebSocket({
         navigateToEvent(null);
         setEvents((prev) => prev.filter((e) => e.id !== eventId));
       } else {
-        alert('Không thể xóa kèo nhậu này. Bạn có phải Chủ Kèo không?');
+        onError('Không thể xóa kèo nhậu này. Bạn có phải Chủ Kèo không?');
       }
     } catch {
-      alert('Lỗi kết nối khi xóa kèo nhậu!');
+      onError('Lỗi kết nối khi xóa kèo nhậu!');
     }
   };
 

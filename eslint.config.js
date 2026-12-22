@@ -43,6 +43,11 @@ export default defineConfig([
       ],
     },
   },
+  // File test không chạy Fast Refresh, nên quy tắc này không áp dụng
+  {
+    files: ['tests/**/*.{ts,tsx}'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
   // Spec 003 §6: chặn các lỗi UI hay tái phát. Đang ở mức 'warn'; mỗi thư mục chuyển sang
   // 'error' khi đã được chuẩn hoá (M3). Không dùng eslint-disable để né (GOLDEN_RULES).
   {

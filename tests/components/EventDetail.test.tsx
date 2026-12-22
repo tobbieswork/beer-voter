@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import { renderWithProviders as render } from '../test-utils';
 import React from 'react';
 import EventDetail from '../../src/components/EventDetail';
 import { EventData, User } from '../../src/types';
