@@ -10,7 +10,10 @@ import { EventDetailPayload } from './adapters/StorageAdapter.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DB_PATH = path.join(__dirname, '..', 'db.json');
+// DB_FILE cho phép test E2E dùng file DB riêng, không ghi đè server/db.json
+const DB_PATH = process.env.DB_FILE
+  ? path.resolve(process.env.DB_FILE)
+  : path.join(__dirname, '..', 'db.json');
 
 // Cache dữ liệu trong bộ nhớ
 export let cacheDB: DatabaseSchema = {

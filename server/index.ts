@@ -79,8 +79,12 @@ app.get('/api/ping', (_req: Request, res: Response) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+// Chỉ test E2E bật cờ này (chạy nhiều lượt đăng ký trong vài phút); production không đặt
+const skipRateLimit = () => process.env.E2E_DISABLE_RATE_LIMIT === '1';
+
 // Global API rate limit
 const apiLimiter = rateLimit({
+  skip: skipRateLimit,
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 150, // Limit each IP to 150 requests per `window` (here, per 15 minutes)
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
@@ -89,6 +93,7 @@ const apiLimiter = rateLimit({
 
 // Strict rate limit cho Auth và Verify PIN
 const strictLimiter = rateLimit({
+  skip: skipRateLimit,
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 15, // Limit each IP to 15 requests per 15 minutes
   standardHeaders: true,
@@ -123,12 +128,14 @@ initWebSocketServer(server);
 initRedis();
 
 const PORT = process.env.PORT || 3001;
+// Mặc định 0.0.0.0 cho Cloud Run; test E2E đặt HOST=127.0.0.1
+const HOST = process.env.HOST || '0.0.0.0';
 
 // Khởi chạy HTTP Server ngay lập tức để Cloud Run không bị timeout
-server.listen(Number(PORT), '0.0.0.0', () => {
+server.listen(Number(PORT), HOST, () => {
   console.log(`🍺 BeerVote Backend Server đang chạy rực rỡ tại:`);
-  console.log(`👉 APIs HTTP & Web: http://0.0.0.0:${PORT}`);
-  console.log(`👉 WebSockets: ws://0.0.0.0:${PORT}`);
+  console.log(`👉 APIs HTTP & Web: http://${HOST}:${PORT}`);
+  console.log(`👉 WebSockets: ws://${HOST}:${PORT}`);
 });
 
 // Khởi chạy hệ thống sau khi đồng bộ database ở background

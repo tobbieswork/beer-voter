@@ -1,0 +1,42 @@
+{
+  "phone/1-lounge": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 16
+    }
+  ],
+  "phone/2-create": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 15
+    },
+    {
+      "id": "label",
+      "impact": "critical",
+      "nodes": 1
+    }
+  ],
+  "phone/3-event-voting": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 20
+    }
+  ],
+  "phone/4-event-locked": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 11
+    }
+  ],
+  "phone/5-pin-gate": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 3
+    }
+  ]
+}

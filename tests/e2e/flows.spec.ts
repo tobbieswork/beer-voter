@@ -1,0 +1,218 @@
+import { test, expect, Page, Locator } from '@playwright/test';
+import { registerGuest, createEvent, signInAs, trackConsoleErrors } from './helpers';
+
+/*
+ * Test đặc tả hành vi HIỆN TẠI (characterization) cho 5 luồng chính F1–F5.
+ * Mục đích: khoá lại những gì đang chạy đúng trước khi chuẩn hoá UI.
+ * Các chỗ ghi "@current" là hành vi sẽ đổi theo spec 003 (ví dụ: bắt đăng nhập khi mới xem);
+ * khi đổi ở M2 thì sửa test cùng commit đó.
+ */
+
+async function enterPin(dialog: Locator, pin: string) {
+  for (let i = 0; i < pin.length; i++) {
+    await dialog.getByRole('textbox', { name: `Digit ${i + 1} of 6-digit PIN` }).fill(pin[i]);
+  }
+}
+
+const optionRow = (page: Page, text: string) =>
+  page.locator('.option-item').filter({ hasText: text });
+
+// Bỏ qua lỗi tải tài nguyên Google (không có mạng hoặc client ID trong test).
+// K-1 (lỗi đã biết, sửa ở M4): đổi trang khi socket đang kết nối làm log "Lỗi kết nối WebSocket".
+const IGNORED = [/accounts\.google\.com|gsi|Failed to load resource/i, /Lỗi kết nối WebSocket/];
+const relevant = (errors: string[]) => errors.filter((e) => !IGNORED.some((re) => re.test(e)));
+
+test.describe('F1 Lounge', () => {
+  test('khách chưa đăng nhập xem được danh sách kèo, không bị hỏi đăng nhập', async ({
+    page,
+    request,
+  }) => {
+    const errors = trackConsoleErrors(page);
+    const host = await registerGuest(request, 'Chủ F1');
+    const ev = await createEvent(request, host);
+
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: /Tạo Tiệc Mới/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: ev.title })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(relevant(errors)).toEqual([]);
+  });
+
+  test('tab "Kèo Của Tôi" chỉ hiện kèo của người dùng', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ F1b');
+    const other = await registerGuest(request, 'Người Khác');
+    const mine = await createEvent(request, host);
+    const theirs = await createEvent(request, other);
+    await signInAs(page, host);
+
+    await page.goto('/');
+    await page.getByRole('navigation').getByRole('button', { name: 'Kèo Của Tôi' }).click();
+    await expect(page.getByRole('heading', { name: mine.title })).toBeVisible();
+    await expect(page.getByRole('heading', { name: theirs.title })).toHaveCount(0);
+  });
+});
+
+test.describe('F2 Tạo kèo', () => {
+  test('người đã đăng nhập tạo kèo bằng form và vào trang kèo', async ({ page, request }) => {
+    const errors = trackConsoleErrors(page);
+    const host = await registerGuest(request, 'Chủ F2');
+    await signInAs(page, host);
+    const title = `Kèo UI ${Date.now()}`;
+
+    await page.goto('/');
+    await page.getByRole('button', { name: /Tạo Tiệc Mới/ }).click();
+    const dialog = page.getByRole('dialog', { name: /Tạo Tiệc Mới/ });
+    await dialog.getByRole('textbox', { name: /Tên Buổi Tiệc/ }).fill(title);
+    await dialog.getByRole('button', { name: /^Hôm nay/ }).click();
+    await dialog.getByRole('button', { name: /^Bia Hơi Vỉa Hè/ }).click();
+    await dialog.getByRole('button', { name: /^Bia hơi Hà Nội mát lạnh/ }).click();
+    await dialog.getByRole('button', { name: /Tạo Tiệc & Chia Sẻ/ }).click();
+
+    await expect(page).toHaveURL(/\/events\/[0-9a-f-]{36}/);
+    await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
+    expect(relevant(errors)).toEqual([]);
+  });
+
+  test('@current khách bấm tạo kèo thì mở hộp đăng nhập', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Tạo Tiệc Mới/ }).click();
+    await expect(page.getByRole('dialog', { name: /Vào Sòng Nhậu/ })).toBeVisible();
+  });
+
+  test('đăng ký tài khoản khách qua UI rồi tiếp tục mở form tạo kèo', async ({ page }) => {
+    const username = `ui_${Date.now()}`;
+    await page.goto('/');
+    await page.getByRole('button', { name: /Tạo Tiệc Mới/ }).click();
+    const join = page.getByRole('dialog', { name: /Vào Sòng Nhậu/ });
+    await join.getByRole('button', { name: 'Tạo Tài Khoản Khách Mới' }).click();
+    await join.getByRole('textbox', { name: /Tên đăng nhập/ }).fill(username);
+    await join.getByRole('textbox', { name: /Mật khẩu/ }).fill('pass1234');
+    await join.getByRole('textbox', { name: /Tên Thật/ }).fill('Người Thử');
+    await join.getByRole('textbox', { name: /Biệt Danh/ }).fill('Thử Nghiệm');
+    await join.getByRole('button', { name: /XÁC NHẬN ĐĂNG KÝ/ }).click();
+
+    await expect(page.getByRole('dialog', { name: /Tạo Tiệc Mới/ })).toBeVisible();
+    // Trên điện thoại header ẩn biệt danh, nên kiểm tra danh tính đã lưu
+    expect(await page.evaluate(() => localStorage.getItem('beervote_user_nickname'))).toBe(
+      'Thử Nghiệm'
+    );
+  });
+});
+
+test.describe('F3 Mở link / vào kèo', () => {
+  test('@current mở link kèo khi chưa đăng nhập thì bật hộp đăng nhập ngay', async ({
+    page,
+    request,
+  }) => {
+    const host = await registerGuest(request, 'Chủ F3');
+    const ev = await createEvent(request, host);
+    await page.goto(`/events/${ev.id}`);
+    await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: /Vào Sòng Nhậu/ })).toBeVisible();
+  });
+
+  test('kèo có PIN: sai PIN báo lỗi, đúng PIN thì vào được', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ PIN');
+    const guest = await registerGuest(request, 'Khách PIN');
+    const ev = await createEvent(request, host, { partyPin: '246810' });
+    await signInAs(page, guest);
+
+    await page.goto(`/events/${ev.id}`);
+    const pinDialog = page.getByRole('dialog').filter({ hasText: 'Nhập mã PIN' });
+    await expect(pinDialog).toBeVisible();
+
+    // Nhập đủ 6 số là tự gửi, không cần bấm "Xác nhận PIN"
+    await enterPin(pinDialog, '111111');
+    await expect(pinDialog.getByText('Mã PIN không đúng')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: ev.title })).toHaveCount(0);
+
+    // Sai PIN thì các ô tự xoá; nhập lại từ ô đầu
+    await expect(pinDialog.getByRole('textbox', { name: 'Digit 1 of 6-digit PIN' })).toHaveValue(
+      ''
+    );
+    await enterPin(pinDialog, '246810');
+    await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
+  });
+
+  test('vào kèo bằng mã phòng ở Lounge', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ Mã');
+    const ev = await createEvent(request, host);
+    await signInAs(page, host);
+    await page.goto('/');
+    await page.getByRole('textbox', { name: /Mã phòng/ }).fill(ev.id);
+    await page.getByRole('button', { name: 'Vào →' }).click();
+    await expect(page).toHaveURL(new RegExp(`/events/${ev.id}`));
+    await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
+  });
+});
+
+test.describe('F4 Vote, đề xuất, bình luận', () => {
+  test('vote cập nhật real-time sang người khác', async ({ page, browser, request }) => {
+    const host = await registerGuest(request, 'Chủ F4');
+    const voter = await registerGuest(request, 'Người Vote');
+    const ev = await createEvent(request, host, { places: ['Quán Test Realtime'] });
+
+    await signInAs(page, voter);
+    await page.goto(`/events/${ev.id}`);
+
+    const watcherCtx = await browser.newContext();
+    const watcher = await watcherCtx.newPage();
+    await signInAs(watcher, host);
+    await watcher.goto(`/events/${ev.id}`);
+    await expect(optionRow(watcher, 'Quán Test Realtime').locator('.vote-count')).toHaveText('0');
+
+    await optionRow(page, 'Quán Test Realtime').locator('.vote-button').click();
+    await expect(optionRow(page, 'Quán Test Realtime').locator('.vote-count')).toHaveText('1');
+    await expect(optionRow(watcher, 'Quán Test Realtime').locator('.vote-count')).toHaveText('1');
+    await watcherCtx.close();
+  });
+
+  test('đề xuất địa điểm mới và gửi bình luận', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ F4b');
+    const ev = await createEvent(request, host);
+    await signInAs(page, host);
+    await page.goto(`/events/${ev.id}`);
+    await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
+
+    await page.getByRole('textbox', { name: 'Đề xuất địa điểm mới...' }).fill('Quán Mới Toanh');
+    await page
+      .getByRole('textbox', { name: 'Đề xuất địa điểm mới...' })
+      .locator('xpath=following::button[1]')
+      .click();
+    await expect(optionRow(page, 'Quán Mới Toanh')).toBeVisible();
+
+    // Server bỏ qua thao tác cách nhau dưới 500 ms (RATE_LIMIT_MS)
+    await page.waitForTimeout(600);
+    await page.getByRole('textbox', { name: 'Viết bình luận của bạn...' }).fill('Chốt luôn!');
+    await page.getByRole('button', { name: 'Gửi' }).click();
+    await expect(page.getByText('Chốt luôn!')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Bàn Luận \(1\)/ })).toBeVisible();
+  });
+});
+
+test.describe('F5 Chốt kèo', () => {
+  test('chủ kèo chốt thì kèo khoá, nút vote bị tắt', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ F5');
+    const ev = await createEvent(request, host, { dates: ['2030-01-01T19:30'] });
+    await signInAs(page, host);
+    await page.goto(`/events/${ev.id}`);
+
+    await page.getByRole('button', { name: /Chốt Tiệc/ }).click();
+    const dialog = page.getByRole('dialog', { name: /Xác Nhận Chốt/ });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: /Xác Nhận Chốt Luôn/ }).click();
+
+    await expect(page.getByText(/KÈO NÂNG LY ĐÃ CHỐT/)).toBeVisible();
+    await expect(page.locator('.vote-button').first()).toBeDisabled();
+  });
+
+  test('người không phải chủ kèo không thấy nút chốt', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ F5b');
+    const guest = await registerGuest(request, 'Khách F5b');
+    const ev = await createEvent(request, host);
+    await signInAs(page, guest);
+    await page.goto(`/events/${ev.id}`);
+    await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Chốt Tiệc/ })).toHaveCount(0);
+  });
+});
