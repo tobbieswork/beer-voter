@@ -19,3 +19,5 @@ docs
 portfolio
 tests
 supabase
+# DB cục bộ chỉ dùng khi chạy ở máy; image production không mang dữ liệu mẫu
+server/db.json

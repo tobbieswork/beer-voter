@@ -10,7 +10,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 
 // Import các modules nội bộ đã tách
-import { initDB } from './db/store.js';
+import { initDB, getStorageMode } from './db/store.js';
 import authRoutes from './routes/auth.js';
 import eventRoutes from './routes/events.js';
 import { initWebSocketServer } from './websocket/server.js';
@@ -76,7 +76,8 @@ app.use(express.urlencoded({ extended: true }));
 
 // API kiểm tra tình trạng server (ping)
 app.get('/api/ping', (_req: Request, res: Response) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  // storage: 'supabase' là bình thường trên production; 'local-fallback' nghĩa là Supabase lỗi
+  res.json({ status: 'ok', storage: getStorageMode(), timestamp: new Date().toISOString() });
 });
 
 // Chỉ test E2E bật cờ này (chạy nhiều lượt đăng ký trong vài phút); production không đặt

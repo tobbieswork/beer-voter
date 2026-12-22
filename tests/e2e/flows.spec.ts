@@ -21,6 +21,13 @@ const optionRow = (page: Page, text: string) =>
 const IGNORED = [/accounts\.google\.com|gsi|Failed to load resource/i];
 const relevant = (errors: string[]) => errors.filter((e) => !IGNORED.some((re) => re.test(e)));
 
+test('/api/ping báo nơi lưu dữ liệu (test chạy không có Supabase nên là local)', async ({
+  request,
+}) => {
+  const res = await request.get('/api/ping');
+  expect(await res.json()).toMatchObject({ status: 'ok', storage: 'local' });
+});
+
 test.describe('F1 Lounge', () => {
   test('khách chưa đăng nhập xem được danh sách kèo, không bị hỏi đăng nhập', async ({
     page,

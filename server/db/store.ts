@@ -25,6 +25,11 @@ export let cacheDB: DatabaseSchema = {
 };
 let _isLoaded = false;
 
+// Nơi dữ liệu thực sự được lưu, để /api/ping báo ra (tránh lặng lẽ chạy bằng file cục bộ)
+export type StorageMode = 'loading' | 'supabase' | 'local' | 'local-fallback';
+let _storageMode: StorageMode = 'loading';
+export const getStorageMode = (): StorageMode => _storageMode;
+
 // ================= BỘ CHUYỂN ĐỔI KIỂU DỮ LIỆU (Mappers) =================
 
 export interface RowEvent {
@@ -305,6 +310,7 @@ export async function initDB() {
         `✅ Đồng bộ thành công từ Supabase. Kèo: ${cacheDB.events.length}, Votes: ${cacheDB.votes.length}`
       );
       _isLoaded = true;
+      _storageMode = 'supabase';
       return;
     } catch (e) {
       console.error(
@@ -327,6 +333,8 @@ export async function initDB() {
   } catch (error) {
     console.error('❌ Lỗi đọc database file JSON:', error);
   }
+  // Có cấu hình Supabase mà phải đọc file = đang chạy dự phòng, dữ liệu mới sẽ mất khi khởi động lại
+  _storageMode = supabase ? 'local-fallback' : 'local';
   _isLoaded = true;
 }
 
