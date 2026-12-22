@@ -11,7 +11,8 @@ import CreateEvent from './components/CreateEvent';
 import PartyPinModal from './components/PartyPinModal';
 
 import { User, EventData } from './types';
-import { useUser, getInitialUser } from './hooks/useUser';
+import { useUser } from './hooks/useUser';
+import { useRequireIdentity, IdentityIntent } from './hooks/useRequireIdentity';
 import { useWebSocket } from './hooks/useWebSocket';
 import { useToast } from './components/ui/toastContext';
 import { addVisitedEvent, getPinToken, savePinToken, clearPinToken } from './utils/storage';
@@ -31,12 +32,10 @@ function AppContent() {
   }, [location.pathname, location.search]);
 
   const [currentEventData, setCurrentEventData] = useState<EventData | null>(null);
-  const [isJoinModalOpen, setIsJoinModalOpen] = useState(() =>
-    Boolean(currentEventId && !getInitialUser())
-  );
+  // Xem kèo không cần danh tính (spec 003 D3): chỉ mở khi người dùng thao tác
+  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [needsPinModal, setNeedsPinModal] = useState(false);
-  const [triggerCreateAfterJoin, setTriggerCreateAfterJoin] = useState(false);
 
   // Thông báo dùng ToastProvider chung (xếp hàng, aria-live)
   const toast = useToast();
@@ -107,13 +106,12 @@ function AppContent() {
     (eventId: string | null) => {
       if (eventId) {
         navigate(`/events/${eventId}`);
-        if (!currentUser) setIsJoinModalOpen(true);
       } else {
         navigate('/');
         setIsJoinModalOpen(false);
       }
     },
-    [currentUser, navigate]
+    [navigate]
   );
 
   // Tải lại dữ liệu khi WebSocket kết nối lại sau khi tạm ngắt (gán bên dưới)
@@ -139,6 +137,20 @@ function AppContent() {
     onResync: handleResync,
     onError: (msg: string) => toast.show(msg, { type: 'error' }),
   });
+
+  // Chỉ hỏi danh tính khi thao tác; đăng nhập xong thì làm tiếp đúng thao tác đó (T2.2)
+  const runIntent = (intent: IdentityIntent) => {
+    if (intent.type === 'CREATE_EVENT') setIsCreateModalOpen(true);
+    else if (intent.type === 'VOTE') handleVoteToggle(intent.eventId, intent.optionId);
+  };
+  const openSignIn = useCallback(() => setIsJoinModalOpen(true), []);
+  const { requireIdentity, cancelPending } = useRequireIdentity({
+    hasIdentity: Boolean(currentUser),
+    run: runIntent,
+    openSignIn,
+  });
+  const handleVoteWithIdentity = (eventId: string, optionId: string) =>
+    requireIdentity({ type: 'VOTE', eventId, optionId });
 
   // 2. Gọi API lấy dữ liệu ban đầu
   const fetchEvents = useCallback(async () => {
@@ -275,14 +287,7 @@ function AppContent() {
   }, [currentEventId, currentUser, wsRef]);
 
   // Xử lý mở Modal tạo kèo nhậu (kiểm tra hồ sơ)
-  const handleCreateEventClick = () => {
-    if (!currentUser) {
-      setTriggerCreateAfterJoin(true);
-      setIsJoinModalOpen(true);
-    } else {
-      setIsCreateModalOpen(true);
-    }
-  };
+  const handleCreateEventClick = () => requireIdentity({ type: 'CREATE_EVENT' });
 
   const handleGuestJoinSubmit = ({
     id,
@@ -309,10 +314,6 @@ function AppContent() {
     };
     loginUser(user);
     setIsJoinModalOpen(false);
-    if (triggerCreateAfterJoin) {
-      setTriggerCreateAfterJoin(false);
-      setIsCreateModalOpen(true);
-    }
   };
 
   const handleGoogleAuthSuccess = ({
@@ -348,10 +349,6 @@ function AppContent() {
     };
     loginUser(user);
     setIsJoinModalOpen(false);
-    if (triggerCreateAfterJoin) {
-      setTriggerCreateAfterJoin(false);
-      setIsCreateModalOpen(true);
-    }
   };
 
   const handleSignOut = () => {
@@ -450,7 +447,7 @@ function AppContent() {
                   eventData={currentEventData}
                   currentUser={currentUser}
                   onBack={() => navigateToEvent(null)}
-                  onVoteToggle={handleVoteToggle}
+                  onVoteToggle={handleVoteWithIdentity}
                   onAddOption={handleAddOption}
                   onAddComment={handleAddComment}
                   onLockEvent={handleLockEvent}
@@ -467,7 +464,10 @@ function AppContent() {
       <GuestJoinModal
         // Không chồng lên hộp nhập PIN (K-3): nhập PIN trước, hỏi danh tính sau
         isOpen={isJoinModalOpen && !showPinModal}
-        onClose={() => setIsJoinModalOpen(false)}
+        onClose={() => {
+          cancelPending();
+          setIsJoinModalOpen(false);
+        }}
         onSubmit={handleGuestJoinSubmit}
         onGoogleSuccess={handleGoogleAuthSuccess}
         usedNicknames={currentEventData ? getUsedNicknames(currentEventData) : []}

@@ -99,15 +99,42 @@ test.describe('F2 Tạo kèo', () => {
 });
 
 test.describe('F3 Mở link / vào kèo', () => {
-  test('@current mở link kèo khi chưa đăng nhập thì bật hộp đăng nhập ngay', async ({
+  test('D3: xem kèo không bị hỏi đăng nhập; bấm vote mới hỏi, đăng ký xong vote được tính', async ({
     page,
     request,
   }) => {
     const host = await registerGuest(request, 'Chủ F3');
-    const ev = await createEvent(request, host);
+    const ev = await createEvent(request, host, { places: ['Quán Hỏi Sau'] });
     await page.goto(`/events/${ev.id}`);
     await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
-    await expect(page.getByRole('dialog', { name: /Vào Sòng Nhậu/ })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await optionRow(page, 'Quán Hỏi Sau').locator('.vote-button').click();
+    const join = page.getByRole('dialog', { name: /Vào Sòng Nhậu/ });
+    await expect(join).toBeVisible();
+    await join.getByRole('button', { name: 'Tạo Tài Khoản Khách Mới' }).click();
+    await join.getByRole('textbox', { name: /Tên đăng nhập/ }).fill(`d3_${Date.now()}`);
+    await join.getByRole('textbox', { name: /Mật khẩu/ }).fill('pass1234');
+    await join.getByRole('textbox', { name: /Tên thật/i }).fill('Khách D3');
+    await join.getByRole('textbox', { name: /Biệt Danh/ }).fill('Vote Sau');
+    await join.getByRole('button', { name: /XÁC NHẬN ĐĂNG KÝ/ }).click();
+
+    // Không cần bấm lại: vote vừa bấm được thực hiện sau khi đăng ký
+    await expect(optionRow(page, 'Quán Hỏi Sau').locator('.vote-count')).toHaveText('1');
+  });
+
+  test('D3: đóng hộp đăng nhập thì huỷ thao tác', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ F3b');
+    const ev = await createEvent(request, host, { places: ['Quán Huỷ'] });
+    await page.goto(`/events/${ev.id}`);
+    await optionRow(page, 'Quán Huỷ').locator('.vote-button').click();
+    const join = page.getByRole('dialog', { name: /Vào Sòng Nhậu/ });
+    await join
+      .getByRole('button', { name: /Đóng|Close/ })
+      .first()
+      .click();
+    await expect(join).toHaveCount(0);
+    expect(await page.evaluate(() => sessionStorage.getItem('beervote_pending_intent'))).toBeNull();
   });
 
   test('kèo có PIN: sai PIN báo lỗi, đúng PIN thì vào được', async ({ page, request }) => {
@@ -174,12 +201,8 @@ test.describe('F4 Vote, đề xuất, bình luận', () => {
     const host = await registerGuest(request, 'Chủ T21');
     const ev = await createEvent(request, host, { places: ['Quán Ẩn Danh'] });
 
-    // Khách chưa đăng nhập: đóng hộp đăng nhập đang tự bật (@current) rồi chỉ xem
+    // Khách chưa đăng nhập chỉ xem
     await page.goto(`/events/${ev.id}`);
-    await page
-      .getByRole('dialog', { name: /Vào Sòng Nhậu/ })
-      .getByRole('button', { name: /Đóng|Close/ })
-      .click();
     await expect(optionRow(page, 'Quán Ẩn Danh').locator('.vote-count')).toHaveText('0');
 
     const voterCtx = await browser.newContext();
