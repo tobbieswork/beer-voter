@@ -12,6 +12,11 @@ if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
 // Use environment variable, fallback to random string for dev if not set
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 
+// Khoá phụ sinh từ JWT_SECRET cho từng mục đích (vd mã hoá PIN), không dùng thẳng secret
+export function deriveSecretKey(purpose: string): Buffer {
+  return crypto.createHmac('sha256', JWT_SECRET).update(purpose).digest();
+}
+
 export interface AuthTokenPayload {
   userId: string;
   authMethod: string;

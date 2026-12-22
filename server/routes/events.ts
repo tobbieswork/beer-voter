@@ -7,9 +7,9 @@ import {
   insertOptions,
   sanitizeEvent,
   getEventDetail,
-  withoutPinHash,
   hashPin,
 } from '../db/store.js';
+import { encryptPin, decryptPin } from '../utils/pinVault.js';
 import { DBEvent, DBOption } from '../db/types.js';
 import { supabase } from '../db/client.js';
 import { publishEventDeleted, publishDashboardUpdate } from '../redis.js';
@@ -73,7 +73,8 @@ router.get('/:id', async (req: Request, res: Response) => {
 
   const eventDetail = getEventDetail(db, id);
   if (eventDetail && isCreator) {
-    eventDetail.partyPin = event.partyPin;
+    // PIN lưu dạng mã hoá, chỉ giải mã để trả cho chủ kèo
+    eventDetail.partyPin = event.partyPin ? decryptPin(event.partyPin) : undefined;
   }
   res.json(eventDetail);
 });
@@ -111,7 +112,7 @@ router.post('/', async (req: Request, res: Response) => {
     creatorNickname,
     creatorRealName: creatorRealName || '',
     creatorUsername: creatorUsername || '',
-    partyPin: partyPin && /^\d{6}$/.test(String(partyPin)) ? String(partyPin) : undefined,
+    partyPin: pinHash ? encryptPin(String(partyPin)) : undefined,
     partyPinHash: pinHash,
     status: 'voting',
     createdAt: new Date().toISOString(),
@@ -153,7 +154,7 @@ router.post('/', async (req: Request, res: Response) => {
   }
 
   publishDashboardUpdate();
-  res.status(201).json({ ...withoutPinHash(newEvent) });
+  res.status(201).json(sanitizeEvent(newEvent));
 });
 
 // Xác thực PIN sự kiện
