@@ -167,6 +167,7 @@ sequenceDiagram
 Nếu kèo nhậu được bảo vệ bằng mã PIN 6 số:
 
 1. Mã PIN được băm dưới dạng **SHA-256** (`partyPinHash`) trên server trước khi lưu trữ. Server không bao giờ trả về mã băm này cho Client.
+   Để chủ kèo xem lại PIN, server còn lưu PIN dạng **mã hoá AES-256-GCM** (`pin:v1:...`, khoá sinh từ `JWT_SECRET`) trong cột `party_pin`; chỉ chủ kèo nhận lại PIN đã giải mã qua `GET /api/events/:id`. Đổi `JWT_SECRET` thì chủ kèo không xem lại được PIN, người khác vẫn mở khoá nhờ hash.
 2. Khi Client gửi yêu cầu truy cập, Server kiểm tra mã PIN qua endpoint `/api/events/:id/verify-pin`.
 3. Nếu đúng PIN, Server cấp một **`pinToken`** ngẫu nhiên (UUID) có thời hạn 24 giờ (`expiresAt`), lưu vào bộ nhớ đệm `pinTokens` trên RAM server.
 4. Client lưu `pinToken` này vào `localStorage` dưới khóa `beervote_pin_token_<eventId>`.

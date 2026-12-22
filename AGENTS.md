@@ -87,7 +87,7 @@ Shared interfaces (`User`, `EventData`, `EventOption`, `EventVote`, `EventCommen
 - **Device link (QR)**: `POST /api/auth/device-link` makes a one-time code (not the token); `POST /api/auth/device-link/redeem` exchanges it once.
 - **Creating an event needs a Bearer token.** `POST /api/events` takes the creator from the token and ignores any `creator*` field in the body (401 without a valid user token).
 - **Creator rights** (delete, lock, unlock) are checked by comparing the token's `userId` with `event.creatorId`. There is no separate creator token.
-- **Event PIN**: 6-digit, SHA-256 hashed. Verified via `POST /api/events/:id/verify-pin` → `{ valid, pinToken }`. The PIN token is a JWT (24h) signed with `JWT_SECRET`.
+- **Event PIN**: 6-digit, SHA-256 hashed (`partyPinHash`). `partyPin` is stored only as AES-256-GCM ciphertext (`server/utils/pinVault.ts`, key derived from `JWT_SECRET`) so the creator can read it back; `GET /api/events/:id` decrypts it for the creator only. Changing `JWT_SECRET` hides the PIN from the creator but never blocks unlock. `initDB` encrypts any leftover plain-text PIN once (`migrateLegacyPins`). Verified via `POST /api/events/:id/verify-pin` → `{ valid, pinToken }`. The PIN token is a JWT (24h) signed with `JWT_SECRET`.
 - Server enforces PIN on `GET /api/events/:id` (`X-Pin-Token` header → 403), `WS JOIN_EVENT`, and all mutation WS handlers. The creator (by token) skips the PIN; a forgotten PIN is otherwise a lock-out.
 - Guests can view events without any identity; vote, propose, comment and create ask for one and continue after sign-in (`useRequireIdentity`).
 

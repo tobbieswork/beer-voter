@@ -7,9 +7,9 @@ import {
   insertOptions,
   sanitizeEvent,
   getEventDetail,
-  withoutPinHash,
   hashPin,
 } from '../db/store.js';
+import { encryptPin, decryptPin } from '../utils/pinVault.js';
 import { DBEvent, DBOption } from '../db/types.js';
 import { supabase } from '../db/client.js';
 import { publishEventDeleted, publishDashboardUpdate } from '../redis.js';
@@ -73,10 +73,26 @@ router.get('/:id', async (req: Request, res: Response) => {
 
   const eventDetail = getEventDetail(db, id);
   if (eventDetail && isCreator) {
-    eventDetail.partyPin = event.partyPin;
+    // PIN lưu dạng mã hoá, chỉ giải mã để trả cho chủ kèo
+    eventDetail.partyPin = event.partyPin ? decryptPin(event.partyPin) : undefined;
   }
   res.json(eventDetail);
 });
+
+// Mốc giờ: văn bản tự do được phép ("19:00 Thứ Sáu"), nhưng chuỗi bắt đầu bằng ngày kiểu
+// YYYY-MM-DD thì phải là datetime-local hợp lệ (UI luôn gửi dạng này)
+function isValidDateOption(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(value)) return true;
+  const m =
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?$/.exec(
+      value
+    );
+  if (!m) return false;
+  const [year, month, day, hour, minute, second] = m.slice(1, 7).map((x) => Number(x ?? 0));
+  if (month < 1 || month > 12 || hour > 23 || minute > 59 || second > 59) return false;
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return day >= 1 && day <= daysInMonth;
+}
 
 // Tạo kèo nhậu mới
 router.post('/', async (req: Request, res: Response) => {
@@ -98,6 +114,18 @@ router.post('/', async (req: Request, res: Response) => {
     return res.status(400).json({ message: 'Tên kèo không được vượt quá 100 ký tự!' });
   }
 
+  if (Array.isArray(dateOptions)) {
+    const bad = dateOptions.find(
+      (opt) =>
+        typeof opt === 'string' && (opt.trim().length > 200 || !isValidDateOption(opt.trim()))
+    );
+    if (bad !== undefined) {
+      return res.status(400).json({
+        message: 'Thời gian không hợp lệ! Hãy chọn ngày giờ đúng định dạng (vd 2026-12-31T19:00).',
+      });
+    }
+  }
+
   const eventId = randomUUID();
   // We no longer generate or store creatorToken
   const pinHash =
@@ -111,7 +139,7 @@ router.post('/', async (req: Request, res: Response) => {
     creatorNickname,
     creatorRealName: creatorRealName || '',
     creatorUsername: creatorUsername || '',
-    partyPin: partyPin && /^\d{6}$/.test(String(partyPin)) ? String(partyPin) : undefined,
+    partyPin: pinHash ? encryptPin(String(partyPin)) : undefined,
     partyPinHash: pinHash,
     status: 'voting',
     createdAt: new Date().toISOString(),
@@ -153,7 +181,7 @@ router.post('/', async (req: Request, res: Response) => {
   }
 
   publishDashboardUpdate();
-  res.status(201).json({ ...withoutPinHash(newEvent) });
+  res.status(201).json(sanitizeEvent(newEvent));
 });
 
 // Xác thực PIN sự kiện

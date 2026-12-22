@@ -5,6 +5,7 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'crypto';
 import { supabase } from './client.js';
 import { DBEvent, DBOption, DBVote, DBComment, DBUser, DatabaseSchema } from './types.js';
 import { verifyPinToken } from '../utils/jwt.js';
+import { encryptPin, isEncryptedPin } from '../utils/pinVault.js';
 import { runMigration } from './migration.js';
 import { EventDetailPayload } from './adapters/StorageAdapter.js';
 
@@ -309,6 +310,7 @@ export async function initDB() {
       console.log(
         `✅ Đồng bộ thành công từ Supabase. Kèo: ${cacheDB.events.length}, Votes: ${cacheDB.votes.length}`
       );
+      await migrateLegacyPins();
       _isLoaded = true;
       _storageMode = 'supabase';
       return;
@@ -334,8 +336,30 @@ export async function initDB() {
     console.error('❌ Lỗi đọc database file JSON:', error);
   }
   // Có cấu hình Supabase mà phải đọc file = đang chạy dự phòng, dữ liệu mới sẽ mất khi khởi động lại
+  await migrateLegacyPins();
   _storageMode = supabase ? 'local-fallback' : 'local';
   _isLoaded = true;
+}
+
+// Di cư một lần: PIN rõ (6 số) còn sót từ bản cũ -> mã hoá tại chỗ. partyPinHash giữ nguyên nên
+// kèo cũ vẫn mở khoá bình thường. Chạy lại không đổi gì. Trả về số kèo đã sửa.
+export async function migrateLegacyPins(): Promise<number> {
+  const legacy = cacheDB.events.filter((e) => e.partyPin && !isEncryptedPin(e.partyPin));
+  for (const event of legacy) {
+    event.partyPin = encryptPin(event.partyPin as string);
+    if (supabase) {
+      const { error } = await supabase
+        .from('events')
+        .update({ party_pin: event.partyPin })
+        .eq('id', event.id);
+      if (error) console.error('❌ Lỗi mã hoá PIN cũ trên Supabase:', error.message);
+    }
+  }
+  if (legacy.length > 0) {
+    if (!supabase) saveLocalDB();
+    console.log(`🔐 Đã mã hoá ${legacy.length} PIN dạng rõ còn sót lại`);
+  }
+  return legacy.length;
 }
 
 // ================= HÀM TIỆN ÍCH READ & WRITE CƠ BẢN =================
@@ -496,11 +520,6 @@ export function sanitizeEvent(
 ): Omit<DBEvent, 'partyPinHash' | 'partyPin'> & { hasPin: boolean } {
   const { partyPinHash: _p, partyPin: _pin, ...rest } = event;
   return { ...rest, hasPin: !!event.partyPinHash };
-}
-
-export function withoutPinHash(event: DBEvent): Omit<DBEvent, 'partyPinHash'> {
-  const { partyPinHash: _p, ...rest } = event;
-  return rest;
 }
 
 export function hashPin(pin: string): string {
