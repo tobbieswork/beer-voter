@@ -19,6 +19,8 @@ interface UseWebSocketProps {
 // để Cloud Run không tính tiền cho các tab bị bỏ quên
 export const HIDDEN_DISCONNECT_MS = 60 * 1000;
 export const IDLE_DISCONNECT_MS = 15 * 60 * 1000;
+// Server (RATE_LIMIT_MS = 500) bỏ qua thao tác quá sát nhau; giữ khoảng cách an toàn
+export const ACTION_GAP_MS = 550;
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
 
 export function useWebSocket({
@@ -39,6 +41,36 @@ export function useWebSocket({
   const needsResyncRef = useRef(false);
   const pendingRef = useRef<string[]>([]);
   const onResyncRef = useRef(onResync);
+  const lastActionAtRef = useRef(0);
+  const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Gửi lần lượt hàng đợi, mỗi thao tác cách nhau ít nhất ACTION_GAP_MS
+  const flushPending = () => {
+    if (flushTimerRef.current) return;
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+      if (pendingRef.current.length) connectWsRef.current?.();
+      return;
+    }
+    const msg = pendingRef.current[0];
+    if (msg === undefined) return;
+    const wait = lastActionAtRef.current + ACTION_GAP_MS - Date.now();
+    if (wait > 0) {
+      flushTimerRef.current = setTimeout(() => {
+        flushTimerRef.current = null;
+        flushPendingRef.current();
+      }, wait);
+      return;
+    }
+    pendingRef.current.shift();
+    ws.send(msg);
+    lastActionAtRef.current = Date.now();
+    if (pendingRef.current.length) flushPendingRef.current();
+  };
+  const flushPendingRef = useRef(flushPending);
+  useEffect(() => {
+    flushPendingRef.current = flushPending;
+  });
 
   useEffect(() => {
     onResyncRef.current = onResync;
@@ -78,9 +110,7 @@ export function useWebSocket({
       }
 
       // Gửi các thao tác người dùng bấm trong lúc đang mất kết nối
-      const pending = pendingRef.current;
-      pendingRef.current = [];
-      pending.forEach((msg) => ws.send(msg));
+      flushPendingRef.current();
 
       if (needsResyncRef.current) {
         needsResyncRef.current = false;
@@ -141,6 +171,10 @@ export function useWebSocket({
   const pauseWebSocket = useCallback((markResync = true) => {
     pausedRef.current = true;
     if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+    if (flushTimerRef.current) {
+      clearTimeout(flushTimerRef.current);
+      flushTimerRef.current = null;
+    }
     if (wsRef.current) {
       const ws = wsRef.current;
       wsRef.current = null;
@@ -199,14 +233,11 @@ export function useWebSocket({
   }, [pauseWebSocket]);
 
   // Gửi ngay nếu đang kết nối; nếu không thì xếp hàng và kết nối lại
+  // Gửi ngay nếu đang kết nối; nếu không thì xếp hàng và kết nối lại.
+  // Các thao tác được giãn cách ACTION_GAP_MS vì server bỏ qua thao tác cách nhau < 500 ms (K-12).
   const sendOrQueue = (payload: Record<string, unknown>) => {
-    const msg = JSON.stringify(payload);
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(msg);
-      return;
-    }
-    pendingRef.current.push(msg);
-    connectWsRef.current?.();
+    pendingRef.current.push(JSON.stringify(payload));
+    flushPendingRef.current();
   };
 
   const handleVoteToggle = (

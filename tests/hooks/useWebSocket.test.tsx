@@ -4,6 +4,7 @@ import {
   useWebSocket,
   HIDDEN_DISCONNECT_MS,
   IDLE_DISCONNECT_MS,
+  ACTION_GAP_MS,
 } from '../../src/hooks/useWebSocket';
 import { User } from '../../src/types';
 
@@ -118,6 +119,20 @@ describe('useWebSocket tự ngắt kết nối', () => {
     act(() => ws.open());
     const types = ws.sent.map((m) => JSON.parse(m).type);
     expect(types).toEqual(['JOIN_DASHBOARD', 'VOTE_TOGGLE']);
+  });
+
+  it('K-12: hai thao tác bấm liền nhau được giãn cách để server không bỏ qua', () => {
+    const { hook } = setup();
+    act(() => latest().open());
+    const ws = latest();
+    act(() => {
+      hook.result.current.handleVoteToggle('e1', 'o1');
+      hook.result.current.handleVoteToggle('e1', 'o2');
+    });
+    const votes = () => ws.sent.map((m) => JSON.parse(m)).filter((m) => m.type === 'VOTE_TOGGLE');
+    expect(votes().map((v) => v.optionId)).toEqual(['o1']);
+    act(() => vi.advanceTimersByTime(ACTION_GAP_MS));
+    expect(votes().map((v) => v.optionId)).toEqual(['o1', 'o2']);
   });
 
   it('K-1: không log lỗi khi socket đang kết nối bị chủ động đóng', () => {

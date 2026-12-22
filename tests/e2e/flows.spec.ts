@@ -206,8 +206,7 @@ test.describe('F4 Vote, đề xuất, bình luận', () => {
       .click();
     await expect(optionRow(page, 'Quán Mới Toanh')).toBeVisible();
 
-    // Server bỏ qua thao tác cách nhau dưới 500 ms (RATE_LIMIT_MS)
-    await page.waitForTimeout(600);
+    // Không chờ: client tự giãn cách thao tác (K-12)
     await page.getByRole('textbox', { name: 'Viết bình luận của bạn...' }).fill('Chốt luôn!');
     await page.getByRole('button', { name: 'Gửi' }).click();
     await expect(page.getByText('Chốt luôn!')).toBeVisible();
