@@ -120,6 +120,16 @@ describe('useWebSocket tự ngắt kết nối', () => {
     expect(types).toEqual(['JOIN_DASHBOARD', 'VOTE_TOGGLE']);
   });
 
+  it('K-1: không log lỗi khi socket đang kết nối bị chủ động đóng', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { hook } = setup();
+    const connecting = latest();
+    hook.unmount();
+    connecting.onerror?.(new Event('error'));
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
   it('vẫn tự kết nối lại sau 3s khi mất mạng ngoài ý muốn', () => {
     setup();
     act(() => latest().open());

@@ -18,8 +18,7 @@ const optionRow = (page: Page, text: string) =>
   page.locator('.option-item').filter({ hasText: text });
 
 // Bỏ qua lỗi tải tài nguyên Google (không có mạng hoặc client ID trong test).
-// K-1 (lỗi đã biết, sửa ở M4): đổi trang khi socket đang kết nối làm log "Lỗi kết nối WebSocket".
-const IGNORED = [/accounts\.google\.com|gsi|Failed to load resource/i, /Lỗi kết nối WebSocket/];
+const IGNORED = [/accounts\.google\.com|gsi|Failed to load resource/i];
 const relevant = (errors: string[]) => errors.filter((e) => !IGNORED.some((re) => re.test(e)));
 
 test.describe('F1 Lounge', () => {

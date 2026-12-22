@@ -131,6 +131,8 @@ export function useWebSocket({
     };
 
     ws.onerror = (err) => {
+      // Socket đã bị chủ động thay/đóng (đổi trang, tạm ngắt) thì lỗi này là bình thường (K-1)
+      if (wsRef.current !== ws) return;
       console.error('Lỗi kết nối WebSocket:', err);
       ws.close();
     };
