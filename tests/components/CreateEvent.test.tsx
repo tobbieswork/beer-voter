@@ -93,7 +93,7 @@ describe('CreateEvent (trang /new)', () => {
     const { onCreateSuccess } = renderPage();
 
     fireEvent.change(titleInput(), { target: { value: 'Kèo mới' } });
-    fireEvent.change(screen.getByLabelText(/thời gian diễn ra tiệc/i), {
+    fireEvent.change(screen.getByLabelText(/thời gian diễn ra tiệc/i, { selector: 'input' }), {
       target: { value: '2026-12-31T19:00' },
     });
     fireEvent.change(screen.getByPlaceholderText(/bia hơi bờ sông/i), {
@@ -112,5 +112,40 @@ describe('CreateEvent (trang /new)', () => {
     expect(body.title).toBe('Kèo mới');
     expect(Object.keys(body).filter((k) => k.startsWith('creator'))).toEqual([]);
     expect(sessionStorage.getItem(CREATE_DRAFT_KEY)).toBeNull();
+  });
+  it('thiếu tên kèo: báo lỗi trong trang (role alert), không gọi server', () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    renderPage();
+    fireEvent.submit(titleInput().closest('form') as HTMLFormElement);
+    expect(screen.getByRole('alert')).toHaveTextContent(/nhập tên kèo/i);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('server lỗi: báo lỗi trong trang và cho bấm lại', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 500 }));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    renderPage();
+    fireEvent.change(titleInput(), { target: { value: 'Kèo' } });
+    fireEvent.change(screen.getByLabelText(/thời gian diễn ra tiệc/i, { selector: 'input' }), {
+      target: { value: '2026-12-31T19:00' },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/bia hơi bờ sông/i), { target: { value: 'A' } });
+    fireEvent.change(screen.getByPlaceholderText(/bia hơi hà nội mát lạnh/i), {
+      target: { value: 'B' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /tạo tiệc & chia sẻ/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/không thể tạo kèo/i);
+    expect(screen.getByRole('button', { name: /tạo tiệc & chia sẻ/i })).toBeEnabled();
+  });
+
+  it('mất mạng: nút tạo bị tắt và có gợi ý', () => {
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+    try {
+      renderPage();
+      expect(screen.getByRole('button', { name: /tạo tiệc & chia sẻ/i })).toBeDisabled();
+      expect(screen.getByRole('status')).toHaveTextContent(/mất kết nối/i);
+    } finally {
+      Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+    }
   });
 });

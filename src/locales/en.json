@@ -120,7 +120,49 @@
     "discard_keep": "Keep editing",
     "sign_in_title": "Sign in to create a party",
     "sign_in_message": "You need a nickname or an account to host a party.",
-    "sign_in_action": "Sign in"
+    "sign_in_action": "Sign in",
+    "presets": {
+      "title": [
+        "Weekend Gathering 🍻",
+        "Salary Celebration 🎉",
+        "Summer Cooldown 🌞",
+        "TGIF Blast 🚀",
+        "Plotting & Planning 🧠"
+      ],
+      "location": [
+        "Riverside Draft Beer 🌊",
+        "Countryside Goat Hotpot 🐐",
+        "Vibrant Beer Club 🎶",
+        "Windy BBQ & Beer 💨",
+        "Cozy Late-night Snail Bar 🐚"
+      ],
+      "beer": [
+        "Classic Cold Hanoi Draft Beer 🍺",
+        "Aromatic IPA Craft Beer 🌾",
+        "Silver Tiger Beer Tower 🐯",
+        "Rich Czech Fresh Beer 🇨🇿",
+        "Colorful Upside-down Beer 🍹"
+      ],
+      "date_today": "Today (19:30) 🕒",
+      "date_tomorrow": "Tomorrow (19:30) 🌅",
+      "date_friday": "This Friday (19:30) ⚡",
+      "date_saturday": "This Saturday (18:00) 🥳"
+    },
+    "multiple_allowed": "Multiple allowed",
+    "intro": "Set up initial suggestions. Friends can vote or propose new ideas! You will be designated as Host.",
+    "add_date": "Add Another Date/Time Option",
+    "add_location": "Add Another Location Option",
+    "add_beer": "Add Another Beer Option",
+    "location_placeholder": "e.g. Riverside Draft Beer, Crab Hotpot...",
+    "beer_placeholder": "e.g. Hanoi Draft Beer, IPA Craft...",
+    "creating": "Creating...",
+    "err_title": "Please enter a gathering name!",
+    "err_pin": "Party PIN must be exactly 6 digits (or left blank)!",
+    "err_options": "Please enter/select at least 1 option for each category (Date, Location, Beer)!",
+    "err_no_user": "You need to set up a profile before creating an event!",
+    "err_network": "Failed to create gathering. Check server connection!",
+    "offline_hint": "You are offline. Reconnect, then tap create.",
+    "suggestions": "Quick picks"
   },
   "guest_modal": {
     "title": "Enter Your Nickname",

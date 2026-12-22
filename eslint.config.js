@@ -31,6 +31,8 @@ const MIGRATED = [
   'src/components/NavigationDock.tsx',
   'src/components/Dashboard.tsx',
   'src/components/dashboard/**/*.tsx',
+  'src/components/CreateEvent.tsx',
+  'src/components/create-event/**/*.tsx',
 ];
 
 export default defineConfig([

@@ -120,7 +120,49 @@
     "discard_keep": "Tiếp tục soạn",
     "sign_in_title": "Đăng nhập để tạo kèo",
     "sign_in_message": "Bạn cần một biệt danh hoặc tài khoản để làm chủ kèo.",
-    "sign_in_action": "Đăng nhập"
+    "sign_in_action": "Đăng nhập",
+    "presets": {
+      "title": [
+        "Họp mặt cuối tuần 🍻",
+        "Mừng lương về 🎉",
+        "Giải nhiệt mùa hè 🌞",
+        "Thứ Sáu bùng nổ 🚀",
+        "Bàn mưu tính kế 🧠"
+      ],
+      "location": [
+        "Bia Hơi Vỉa Hè Bờ Sông 🌊",
+        "Quán Lẩu Dê Đồng Quê 🐐",
+        "Beer Club Sôi Động 🎶",
+        "Nướng & Beer Gió Lộng 💨",
+        "Quán Ốc Đêm Ấm Cúng 🐚"
+      ],
+      "beer": [
+        "Bia hơi Hà Nội mát lạnh cổ điển 🍺",
+        "Bia thủ công IPA thơm nồng, chill chill 🌾",
+        "Bia tháp Tiger Bạc kéo pháo 🐯",
+        "Bia tươi Tiệp thơm đậm vị 🇨🇿",
+        "Bia úp ngược đa sắc màu 🍹"
+      ],
+      "date_today": "Hôm nay (19:30) 🕒",
+      "date_tomorrow": "Ngày mai (19:30) 🌅",
+      "date_friday": "Thứ Sáu này (19:30) ⚡",
+      "date_saturday": "Thứ Bảy này (18:00) 🥳"
+    },
+    "multiple_allowed": "Có thể chọn nhiều",
+    "intro": "Khởi tạo phòng vote dân chủ. Bạn bè sẽ cùng bỏ phiếu thời gian, địa điểm và gu bia để chốt kèo nhanh nhất! Bạn tạo kèo sẽ mặc định làm Chủ Kèo.",
+    "add_date": "Thêm Giờ Khác",
+    "add_location": "Thêm Quán Khác",
+    "add_beer": "Thêm Loại Bia Khác",
+    "location_placeholder": "Ví dụ: Bia Hơi Bờ Sông, Lẩu Cua Đồng...",
+    "beer_placeholder": "Ví dụ: Bia hơi Hà Nội mát lạnh, Bia thủ công...",
+    "creating": "Đang tạo...",
+    "err_title": "Vui lòng nhập tên kèo nhậu nhé!",
+    "err_pin": "Mật khẩu bảo vệ phải đúng 6 chữ số (hoặc để trống)!",
+    "err_options": "Vui lòng nhập/chọn ít nhất 1 đề xuất ban đầu cho mỗi mục (Ngày/Giờ, Địa điểm, Loại bia)!",
+    "err_no_user": "Bạn cần nhập thông tin trước khi tạo kèo!",
+    "err_network": "Không thể tạo kèo nhậu. Vui lòng kiểm tra kết nối tới Server!",
+    "offline_hint": "Đang mất kết nối. Hãy kết nối lại rồi bấm tạo kèo.",
+    "suggestions": "Gợi ý nhanh"
   },
   "guest_modal": {
     "title": "Nhập Biệt Danh Của Bạn",
