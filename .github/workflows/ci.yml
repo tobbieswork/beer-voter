@@ -24,6 +24,33 @@ jobs:
         run: npx tsc --noEmit
       - name: Format check
         run: npm run format:check
+      - name: UI audit (spec 003, chỉ số không được tăng)
+        run: npm run ui:audit
+      - name: Unit tests
+        run: npx vitest run
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: E2E (phone + desktop)
+        run: npm run e2e
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: test-results/e2e
+          retention-days: 7
 
   build:
     runs-on: ubuntu-latest

@@ -43,5 +43,57 @@ export default defineConfig([
       ],
     },
   },
+  // Spec 003 §6: chặn các lỗi UI hay tái phát. Đang ở mức 'warn'; mỗi thư mục chuyển sang
+  // 'error' khi đã được chuẩn hoá (M3). Không dùng eslint-disable để né (GOLDEN_RULES).
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-alert': 'warn',
+      'no-restricted-syntax': [
+        'warn',
+        {
+          selector:
+            "BinaryExpression[operator='==='][left.type='MemberExpression'][left.property.name='language']",
+          message:
+            'Không viết chữ song ngữ bằng i18n.language === ...; thêm key vào src/locales và dùng t().',
+        },
+        {
+          selector: 'Literal[value=/#[0-9a-fA-F]{6}\\b/]',
+          message: 'Không viết cứng mã màu; dùng token trong src/index.css (xem design.md).',
+        },
+        {
+          selector: 'TemplateElement[value.raw=/#[0-9a-fA-F]{6}\\b/]',
+          message: 'Không viết cứng mã màu; dùng token trong src/index.css (xem design.md).',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['src/components/ui/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'warn',
+        {
+          selector: "JSXOpeningElement[name.name='button']",
+          message: 'Dùng <Button> hoặc <IconButton> trong src/components/ui thay cho <button>.',
+        },
+        {
+          selector:
+            "BinaryExpression[operator='==='][left.type='MemberExpression'][left.property.name='language']",
+          message:
+            'Không viết chữ song ngữ bằng i18n.language === ...; thêm key vào src/locales và dùng t().',
+        },
+        {
+          selector: 'Literal[value=/#[0-9a-fA-F]{6}\\b/]',
+          message: 'Không viết cứng mã màu; dùng token trong src/index.css (xem design.md).',
+        },
+        {
+          selector: 'TemplateElement[value.raw=/#[0-9a-fA-F]{6}\\b/]',
+          message: 'Không viết cứng mã màu; dùng token trong src/index.css (xem design.md).',
+        },
+      ],
+    },
+  },
   prettier,
 ]);
