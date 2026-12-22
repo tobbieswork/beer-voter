@@ -142,6 +142,40 @@ test.describe('F3 Mở link / vào kèo', () => {
     await expect(page.getByText('Tới liền!')).toBeVisible();
   });
 
+  test('D3: rời kèo rồi đăng nhập ở nơi khác thì không vote hộ', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ F3d');
+    const guest = await registerGuest(request, 'Khách F3d');
+    const ev = await createEvent(request, host, { places: ['Quán Rời Đi'] });
+    await page.goto(`/events/${ev.id}`);
+    await optionRow(page, 'Quán Rời Đi').locator('.vote-button').click();
+    await expect(page.getByRole('dialog', { name: /Vào Sòng Nhậu/ })).toBeVisible();
+
+    // Người dùng bỏ đi bằng nút Back của trình duyệt, sau đó đăng nhập ở thiết bị này
+    await page.goto('/');
+    await signInAs(page, guest);
+    await page.goto(`/events/${ev.id}`);
+    await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
+    await page.waitForTimeout(800);
+    await expect(optionRow(page, 'Quán Rời Đi').locator('.vote-count')).toHaveText('0');
+  });
+
+  test('K-16: quay về từ đăng nhập Google thì về lại đúng kèo đang xem', async ({
+    page,
+    request,
+  }) => {
+    const host = await registerGuest(request, 'Chủ K16');
+    const ev = await createEvent(request, host, { places: ['Quán K16'] });
+    await page.goto(`/events/${ev.id}`);
+    // Mở đăng nhập bằng thao tác vote (nút Đăng Nhập trên điện thoại nằm trong menu)
+    await optionRow(page, 'Quán K16').locator('.vote-button').click();
+    await expect(page.getByRole('dialog', { name: /Vào Sòng Nhậu/ })).toBeVisible();
+
+    // Google redirect đưa trình duyệt về "/?googleLogin=true" (server/routes/auth.ts)
+    await page.goto('/?googleLogin=true');
+    await expect(page).toHaveURL(new RegExp(`/events/${ev.id}`));
+    await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
+  });
+
   test('D3: đóng hộp đăng nhập thì huỷ thao tác', async ({ page, request }) => {
     const host = await registerGuest(request, 'Chủ F3b');
     const ev = await createEvent(request, host, { places: ['Quán Huỷ'] });

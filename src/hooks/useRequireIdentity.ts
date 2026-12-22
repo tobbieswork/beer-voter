@@ -19,7 +19,8 @@ const INTENT_TTL_MS = 15 * 60 * 1000;
 
 type Stored = IdentityIntent & { createdAt?: number };
 
-function readStored(): IdentityIntent | null {
+// Đọc ý định đang chờ (không xoá)
+export function peekPendingIntent(): IdentityIntent | null {
   try {
     const raw = sessionStorage.getItem(PENDING_INTENT_KEY);
     if (!raw) return null;
@@ -40,6 +41,34 @@ function clearStored() {
     // sessionStorage có thể bị chặn (chế độ riêng tư); bỏ qua
   }
 }
+
+// Trang người dùng đang đứng khi mở đăng nhập. Đăng nhập Google/GitHub tải lại trang về "/",
+// nên sau khi quay về ta đưa người dùng lại đúng trang này (K-16).
+export const RETURN_TO_KEY = 'beervote_return_to';
+
+export function saveReturnTo(path: string) {
+  try {
+    sessionStorage.setItem(RETURN_TO_KEY, path);
+  } catch {
+    // bỏ qua
+  }
+}
+
+export function takeReturnTo(): string | null {
+  try {
+    const v = sessionStorage.getItem(RETURN_TO_KEY);
+    sessionStorage.removeItem(RETURN_TO_KEY);
+    // Chỉ nhận đường dẫn nội bộ
+    return v && v.startsWith('/') && !v.startsWith('//') ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export const isOAuthReturn = (search: string) => {
+  const p = new URLSearchParams(search);
+  return p.get('googleLogin') === 'true' || p.get('githubLogin') === 'true';
+};
 
 interface Options {
   hasIdentity: boolean;
@@ -80,7 +109,7 @@ export function useRequireIdentity({ hasIdentity, run, openSignIn }: Options) {
   // Khi vừa có danh tính (hoặc mở trang sau redirect), chạy ý định đang chờ
   useEffect(() => {
     if (!hasIdentity) return;
-    const intent = readStored();
+    const intent = peekPendingIntent();
     clearStored();
     if (intent) runRef.current(intent);
   }, [hasIdentity]);

@@ -12,7 +12,14 @@ import PartyPinModal from './components/PartyPinModal';
 
 import { User, EventData } from './types';
 import { useUser } from './hooks/useUser';
-import { useRequireIdentity, IdentityIntent } from './hooks/useRequireIdentity';
+import {
+  useRequireIdentity,
+  IdentityIntent,
+  peekPendingIntent,
+  saveReturnTo,
+  takeReturnTo,
+  isOAuthReturn,
+} from './hooks/useRequireIdentity';
 import { buildOptionPayload, buildCommentPayload } from './utils/payloads';
 import { useWebSocket } from './hooks/useWebSocket';
 import { useToast } from './components/ui/toastContext';
@@ -145,6 +152,8 @@ function AppContent() {
       setIsCreateModalOpen(true);
       return;
     }
+    // Chỉ làm tiếp khi người dùng vẫn đang ở đúng kèo đã bấm
+    if (intent.eventId !== currentEventId) return;
     if (intent.type === 'VOTE') {
       handleVoteToggle(intent.eventId, intent.optionId);
       return;
@@ -158,12 +167,31 @@ function AppContent() {
       handleAddComment(buildCommentPayload(currentUser, intent.eventId, intent.content));
     }
   };
-  const openSignIn = useCallback(() => setIsJoinModalOpen(true), []);
+  const openSignIn = useCallback(() => {
+    saveReturnTo(window.location.pathname);
+    setIsJoinModalOpen(true);
+  }, []);
   const { requireIdentity, cancelPending } = useRequireIdentity({
     hasIdentity: Boolean(currentUser),
     run: runIntent,
     openSignIn,
   });
+  // Vừa đăng nhập Google/GitHub xong (trang bị tải lại về "/"): đưa về đúng trang cũ (K-16)
+  useEffect(() => {
+    if (!isOAuthReturn(window.location.search)) return;
+    const returnTo = takeReturnTo();
+    if (returnTo && returnTo !== window.location.pathname) {
+      navigate(returnTo + window.location.search, { replace: true });
+    }
+  }, [navigate]);
+
+  // Rời khỏi kèo đã bấm (về Lounge, sang kèo khác) thì bỏ thao tác đang chờ
+  useEffect(() => {
+    if (isOAuthReturn(location.search)) return;
+    const pending = peekPendingIntent();
+    if (pending && 'eventId' in pending && pending.eventId !== currentEventId) cancelPending();
+  }, [currentEventId, cancelPending, location.search]);
+
   const handleVoteWithIdentity = (eventId: string, optionId: string) =>
     requireIdentity({ type: 'VOTE', eventId, optionId });
 
@@ -413,7 +441,12 @@ function AppContent() {
         currentUser={currentUser}
         onGoHome={() => navigateToEvent(null)}
         onSignOut={currentUser ? handleSignOut : undefined}
-        onSignIn={() => setIsJoinModalOpen(true)}
+        onSignIn={() => {
+          // Đăng nhập chủ động từ header: không làm tiếp thao tác cũ nào
+          cancelPending();
+          saveReturnTo(window.location.pathname);
+          setIsJoinModalOpen(true);
+        }}
       />
 
       {/* Phần nội dung chính của sòng nhậu */}
