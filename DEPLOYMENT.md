@@ -1,191 +1,136 @@
-# Deployment Guide: Google Compute Engine + DuckDNS
+# Deployment Guide: Google Cloud Run
 
-This document serves as a reference for how the `beer-voter` application is currently deployed and how to reproduce or update the deployment in the future.
+BeerVote runs as one container on **Cloud Run**. The container serves the built React app, the REST API and the WebSocket on the same port. Data lives in Supabase (Postgres).
 
-## Architecture Overview
+| Item           | Value                                                           |
+| -------------- | --------------------------------------------------------------- |
+| GCP project    | `beer-vote-82320`                                               |
+| Region         | `us-central1`                                                   |
+| Service        | `beer-voter`                                                    |
+| Image registry | Artifact Registry repo `beer-voter` (keeps the 3 newest images) |
+| Build          | Cloud Build, `cloudbuild.yaml` (build, push, deploy)            |
+| Secrets        | Secret Manager, mounted as env vars at deploy time              |
+| Database       | Supabase (`users`, `events`, `options`, `votes`, `comments`)    |
+| Instances      | 0 to 1 (see [Scaling](#scaling-and-redis))                      |
 
-The application is fully prepared for horizontal scaling but is currently deployed on a single Virtual Machine to minimize costs.
-
-- **Host:** Google Compute Engine (e2-micro, Always Free Tier)
-- **Domain:** DuckDNS (Free dynamic DNS)
-- **Web Server / Proxy:** Nginx
-- **SSL / HTTPS:** Certbot (Let's Encrypt)
-- **Process Manager:** PM2 (with `dotenv-cli` for environment variable injection)
-- **Database:** Supabase (Relational PostgreSQL) via `StorageAdapter`
-- **Message Broker:** Redis Pub/Sub (For scaling WebSockets across multiple Node.js instances)
-
----
-
-## Step-by-Step Deployment Process
-
-### 1. Provision the Server (Google Cloud Console)
-
-1. Go to Compute Engine -> VM Instances.
-2. Create an instance named `beer-vote-server`.
-3. **Region:** Must be `us-central1`, `us-east1`, or `us-west1` to qualify for the Always Free Tier.
-4. **Machine Type:** `e2-micro`.
-5. **Boot Disk:** 10 GB Standard Persistent Disk (Debian).
-6. **Firewall:** Check both "Allow HTTP traffic" and "Allow HTTPS traffic".
-
-### 2. Connect the Domain (DuckDNS)
-
-1. Log into [DuckDNS](https://www.duckdns.org/).
-2. Create a subdomain (e.g., `beer-vote.duckdns.org`).
-3. Point the IP address to the **External IP** of your Google Cloud VM.
-
-### 3. Server Setup & Dependencies
-
-SSH into the Google Cloud VM and install the required software:
-
-```bash
-# Install Node.js 20
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt-get install -y nodejs git nginx certbot python3-certbot-nginx redis-server
-
-# Install PM2 and dotenv-cli globally
-sudo npm install -g pm2 dotenv-cli
-
-# Enable and start Redis service
-sudo systemctl enable redis-server
-sudo systemctl start redis-server
-```
-
-### 4. Application Setup
-
-Clone the repository and install npm packages:
-
-```bash
-git clone https://github.com/tobbieswork/beer-voter.git
-cd beer-voter
-npm install
-npm run build
-```
-
-Create your `.env` file securely on the server:
-
-```bash
-nano .env
-```
-
-_Ensure it contains:_
-
-- `VITE_GOOGLE_CLIENT_ID`
-- `GOOGLE_CLIENT_ID`
-- `SUPABASE_URL`
-- `SUPABASE_KEY`
-- `REDIS_URL=redis://127.0.0.1:6379` (Required for WebSocket Pub/Sub)
-
-### 5. Start the Application with PM2
-
-We use `dotenv-cli` to force PM2 to read the `.env` file when starting the `npm run start` script.
-
-```bash
-pm2 start "dotenv -- npm run start" --name "beer-vote"
-pm2 save
-pm2 startup
-```
-
-_Note: If you want to run multiple instances (horizontal scaling) on a larger VM, you can run `pm2 start "dotenv -- npm run start" --name "beer-vote" -i max` and Redis will automatically route the WebSocket messages between them._
-
-### 6. Configure Nginx Reverse Proxy
-
-Nginx sits in front of the Node app, handling incoming web traffic on port 80 and forwarding it to the Node app on port 3001, while preserving WebSocket upgrade headers.
-
-1. Create a configuration file: `sudo nano /etc/nginx/sites-available/beervote`
-2. Add the following configuration (replace `YOUR_DOMAIN`):
-
-```nginx
-server {
-    listen 80;
-    server_name YOUR_DOMAIN.duckdns.org;
-
-    location / {
-        proxy_pass http://127.0.0.1:3001;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-    }
-}
-```
-
-3. Enable the configuration:
-
-```bash
-sudo ln -s /etc/nginx/sites-available/beervote /etc/nginx/sites-enabled/
-sudo rm /etc/nginx/sites-enabled/default
-sudo systemctl restart nginx
-```
-
-### 7. Secure with SSL (HTTPS)
-
-Use Certbot to automatically fetch a free SSL certificate from Let's Encrypt and update your Nginx configuration:
-
-```bash
-sudo certbot --nginx -d YOUR_DOMAIN.duckdns.org
-```
-
-### 8. Update Google OAuth Origins
-
-Because Google Sign-In strictly requires HTTPS, you must add your new secure domain to Google Cloud Console:
-
-1. Go to APIs & Services -> Credentials.
-2. Edit your OAuth 2.0 Client ID.
-3. Add `https://YOUR_DOMAIN.duckdns.org` to **Authorized JavaScript origins**.
+The older Compute Engine VM and Firebase App Hosting setups are retired. `firebase.json` and `src/firebase.ts` are leftovers and are not used by the deploy.
 
 ---
 
-## Testing & Verifying Redis WebSocket Scaling
+## Deploy (every release)
 
-To verify that Redis Pub/Sub is actively handling real-time WebSocket events:
-
-### 1. Check Startup Logs
+Run this in **your own terminal** (it needs your `gcloud` login):
 
 ```bash
-pm2 logs beer-vote --lines 30
+git checkout main && git pull
+./scripts/deploy-cloudrun.sh
 ```
 
-Look for:
+The script runs `gcloud builds submit --config cloudbuild.yaml` and prints the service URL at the end. A build takes a few minutes.
 
-```text
-✅ Đã subscribe Redis channel: beervote:ws:events (Total subscriptions: 1)
-```
+Before you deploy, the checks from `AGENTS.md` should be green: `npm run lint`, `npx tsc --noEmit`, `npm run format:check`, `npx vitest run`, `npm run ui:audit`, `npm run e2e`. CI runs the same.
 
-### 2. Live Pub/Sub Monitor
+### What the build does
 
-Run the following command in a separate SSH terminal:
+1. `docker build` with the public `VITE_*` client IDs passed as build args (Vite bakes them into the bundle, so a changed ID needs a new build, not just a new secret version).
+2. Pushes the image to Artifact Registry.
+3. `gcloud run deploy beer-voter` with: port 8080, 1 CPU, 512 MiB, `--allow-unauthenticated`, `--min-instances=0`, `--max-instances=1`, `--concurrency=250`, `--timeout=3600`, `NODE_ENV=production`, and the secrets below.
+
+The image runs `npm start`, which uses `tsx` at runtime, so `tsx` must stay in `dependencies` (not `devDependencies`). The Dockerfile installs production dependencies only.
+
+### Verify after a deploy
 
 ```bash
-redis-cli monitor
+URL=$(gcloud run services describe beer-voter --region us-central1 --project beer-vote-82320 --format='value(status.url)')
+curl -s "$URL/api/ping"
 ```
 
-Vote or add a comment in the browser. You will immediately see Redis register:
+Expected: `{"status":"ok","storage":"supabase",...}`.
 
-```text
-"PUBLISH" "beervote:ws:events" "{\"type\":\"EVENT_UPDATED\",...}"
-```
+- `storage: "local"` means `SUPABASE_URL` or `SUPABASE_KEY` is missing.
+- `storage: "local-fallback"` means Supabase is configured but failed to load (often a missing table). New data is lost on restart. Check the logs.
 
-### 3. Multi-Instance Test (Zero Extra Cost)
+Then open the URL, sign in, create an event, and vote from a second browser to see the real-time update.
 
-Scale the application to 2 processes on your VM:
+---
+
+## First-time setup
+
+### 1. Create GCP resources
 
 ```bash
-pm2 scale beer-vote 2
+./scripts/deploy-cloudrun.sh --setup
 ```
 
-> **FAQ: Does scaling to 2 instances cost extra?**
-> **No.** It runs 2 Node.js processes within the same VM instance using PM2's cluster load-balancing. Google Cloud bills per VM instance (which is covered by the Always Free Tier), not per Node.js process. Each process only uses ~70-90MB of RAM.
->
-> To scale back down to 1 instance: `pm2 scale beer-vote 1`
+This enables the APIs (Cloud Run, Cloud Build, Artifact Registry, Secret Manager), creates the image repo with a cleanup policy, and gives the Cloud Build and compute service accounts the roles they need.
 
-Open the app on 2 separate browsers (or one phone and one laptop). Because PM2 distributes incoming WebSocket connections between the two separate processes, updates made on Client 1 will route through Redis to Client 2 in real time!
+### 2. Create the secrets
+
+Secret Manager names used by `cloudbuild.yaml`:
+
+| Secret                                           | Used by    | Notes                                              |
+| ------------------------------------------------ | ---------- | -------------------------------------------------- |
+| `SUPABASE_URL`, `SUPABASE_KEY`                   | Server     | Use the **service role** key                       |
+| `JWT_SECRET`                                     | Server     | Long random string. Changing it signs everyone out |
+| `GOOGLE_CLIENT_ID`                               | Server     | Same value as `VITE_GOOGLE_CLIENT_ID`              |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`       | Server     | GitHub OAuth app                                   |
+| `VITE_GOOGLE_CLIENT_ID`, `VITE_GITHUB_CLIENT_ID` | Build only | Public IDs, read by Cloud Build and baked in       |
+
+Create or update one without echoing the value into your shell history:
+
+```bash
+# first time
+gcloud secrets create NAME --replication-policy=automatic --project beer-vote-82320
+# every time (paste the value, then press Ctrl-D)
+gcloud secrets versions add NAME --data-file=- --project beer-vote-82320
+```
+
+The deploy uses `:latest`, so a new version is picked up by the next deploy (or `gcloud run services update beer-voter --region us-central1` to restart with it). Never paste secrets into chat, commits or `.env.example`.
+
+### 3. Create the database tables
+
+The app does not create tables. Apply the SQL files in `supabase/migrations/` in order, using the Supabase SQL editor or `supabase db push`. The `users` table (`20261222090000_create_users_table.sql`) is required: without it the server silently falls back to the local file.
+
+### 4. OAuth settings
+
+Use the Cloud Run URL (or your custom domain) as `<URL>`:
+
+- **Google** (Cloud Console, APIs & Services, Credentials, your OAuth client)
+  - Authorized JavaScript origins: `<URL>`
+  - Authorized redirect URIs: `<URL>/api/auth/google/callback`
+- **GitHub** (Developer Settings, OAuth Apps)
+  - Authorization callback URL: `<URL>/api/auth/github/callback`
+
+---
+
+## Scaling and Redis
+
+`--max-instances=1` is deliberate. The event cache and the list of WebSocket clients live in the instance's memory. With two instances, a vote made on one would not reach people connected to the other.
+
+To scale out, set `REDIS_URL` (add it as a secret and to `--set-secrets` in `cloudbuild.yaml`), then raise `--max-instances`. The server publishes WebSocket events through Redis pub/sub (`server/redis.ts`, channel `beervote:ws:events`) when `REDIS_URL` is set. Cloud Run needs a network path to Redis (for example Memorystore through a VPC connector).
+
+Cloud Run closes WebSocket connections after at most 60 minutes. The client reconnects on its own after 3 seconds.
+
+---
+
+## Operations
+
+| Task                   | Command                                                                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Read recent logs       | `gcloud run services logs read beer-voter --region us-central1 --project beer-vote-82320 --limit 100`                        |
+| List revisions         | `gcloud run revisions list --service beer-voter --region us-central1 --project beer-vote-82320`                              |
+| Roll back              | `gcloud run services update-traffic beer-voter --to-revisions=<REVISION>=100 --region us-central1 --project beer-vote-82320` |
+| Current URL            | `gcloud run services describe beer-voter --region us-central1 --project beer-vote-82320 --format='value(status.url)'`        |
+| Run production locally | `npm run build && npm start` (needs a `.env`; without Supabase it uses `server/db.json`)                                     |
 
 ---
 
 ## Troubleshooting
 
-- **Supabase Fallback / Missing Data:** If the app says it is falling back to `db.json`, it means PM2 failed to read the `.env` file. Run `pm2 restart beer-vote` or ensure you used `dotenv-cli` when starting the process.
-- **WebSockets Not Syncing:** If you are running multiple instances (e.g. using `pm2 -i max`) and WebSockets aren't syncing across clients, check if `REDIS_URL` is set correctly and that `redis-server` is running on your VM (`sudo systemctl status redis-server`).
-- **100% CPU Spike / PM2 Crash Loop (`EADDRINUSE`):** If your VM CPU hits 100% and `pm2 status` shows a process with hundreds of restarts, you accidentally started multiple PM2 instances in `fork` mode. The second instance will crash repeatedly trying to bind to the same port. To fix, delete the duplicate instance (`pm2 delete <id>`). If you want to run multiple instances intentionally, you must use PM2 Cluster Mode (`-i max`).
-- **Linux OOM (Out of Memory) Kills:** Node.js can easily consume all RAM on a 1GB memory VM. Run `sudo fallocate -l 1G /swapfile`, `sudo chmod 600 /swapfile`, `sudo mkswap /swapfile`, and `sudo swapon /swapfile` to create emergency overflow memory. Make it permanent by running `echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab`.
-- **Viewing Server Logs:** Run `pm2 logs beer-vote` to monitor real-time output from the Node application.
+- **Container failed to start on PORT 8080:** the process crashed before listening. Read the revision logs. Past cause: `tsx: command not found` because `tsx` was in `devDependencies`.
+- **`/api/ping` says `local-fallback`:** Supabase is set but loading failed. Check that every migration was applied and that `SUPABASE_KEY` is the service role key.
+- **New data disappears after a while:** the instance restarted while running on the local file. Fix Supabase first.
+- **Google or GitHub sign-in fails with a redirect error:** the callback URL in the OAuth app does not match `<URL>` exactly (scheme, host, path).
+- **Everyone was signed out:** `JWT_SECRET` changed, or it was missing and the server generated a random one on start. Set it as a secret.
+- **A changed Client ID has no effect in the browser:** the `VITE_*` IDs are baked in at build time. Deploy again.
+- **`gcloud` asks for login or cannot read credentials:** run the script in your own terminal. Automated agents in a sandbox cannot read your gcloud credentials.

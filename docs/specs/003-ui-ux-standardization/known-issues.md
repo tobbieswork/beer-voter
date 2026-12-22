@@ -23,7 +23,7 @@ Found by the Playwright characterization run and axe on 2026-12-22. Each row nam
 
 ## Security notes (outside this spec, reported to the user)
 
-| ID  | Where              | Note                                                                                                                   |
-| :-- | :----------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| S-1 | `POST /api/events` | Creates an event with `creatorId` taken from the request body, no auth check, so anyone can create events as anyone    |
-| S-2 | Event storage      | `partyPin` is stored in plain text next to its hash, and `server/db.json` (committed) contains a real PIN and an email |
+| ID  | Where              | Note                                                                                                                                                                                                                                          |
+| :-- | :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S-1 | `POST /api/events` | ✓ fixed ac3f961: needs a Bearer token; creator comes from the token, not the body                                                                                                                                                             |
+| S-2 | Event storage      | `partyPin` is stored in plain text next to its hash, and `server/db.json` (committed) contained a real PIN and an email. `db.json` is now an empty sample (ac3f961); the old data is still in git history. `partyPin` plain text is not fixed |
