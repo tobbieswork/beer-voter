@@ -12,7 +12,7 @@
     "sync_confirm": "Bạn đang đăng nhập bằng tài khoản khác. Bạn có muốn đăng xuất và đăng nhập bằng tài khoản được chia sẻ không?"
   },
   "dashboard": {
-    "hero_tag": "Phiên bản Premium",
+    "hero_tag": "Kèo Nhậu Tới Bến",
     "hero_title": "Bình Chọn Bia & Tiệc Tùng",
     "hero_subtitle": "Lên lịch họp mặt, chọn loại bia yêu thích và chốt địa điểm tối nay cùng các chiến hữu. Nhanh chóng, tiện lợi và thời gian thực!",
     "search_placeholder": "Tìm kiếm tiệc tùng...",
@@ -65,7 +65,8 @@
     "invite_title": "Rủ thêm anh em",
     "invite_body": "Chia sẻ link cho bạn bè để cùng vào vote địa điểm ngon, giờ đẹp và loại bia chill nhé anh em ơi!",
     "vote_aria": "Bình chọn {{option}}, hiện có {{count}} phiếu",
-    "unvote_aria": "Bỏ bình chọn {{option}}, hiện có {{count}} phiếu"
+    "unvote_aria": "Bỏ bình chọn {{option}}, hiện có {{count}} phiếu",
+    "propose_aria": "Đề xuất {{section}} mới"
   },
   "create_event": {
     "title": "➕ Tạo Tiệc Mới",
@@ -88,14 +89,15 @@
     "cancel": "Hủy",
     "pin_optional": "Tùy chọn, 6 chữ số",
     "pin_set": "Đã đặt mã PIN, chỉ người biết mã mới vào được!",
-    "pin_missing": "Còn thiếu {{count}} chữ số"
+    "pin_missing": "Còn thiếu {{count}} chữ số",
+    "remove_option": "Xoá {{label}} {{n}}"
   },
   "guest_modal": {
     "title": "Nhập Biệt Danh Của Bạn",
     "subtitle": "Để bình chọn và bình bàn cùng các chiến hữu, hãy chọn một cái tên thật ngầu nhé!",
     "nickname_label": "Biệt Danh",
     "nickname_placeholder": "Nhập biệt danh...",
-    "realname_label": "Tên Thật (Tùy chọn)",
+    "realname_label": "Tên thật",
     "realname_placeholder": "Tên thật của bạn...",
     "submit": "Bắt đầu thôi! 🍻",
     "google_sso": "Hoặc đăng nhập nhanh bằng tài khoản Google"

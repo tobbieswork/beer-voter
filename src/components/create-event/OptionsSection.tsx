@@ -28,7 +28,7 @@ export function OptionsSection({
   onAddOption,
   onSelectPreset,
 }: OptionsSectionProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <div className="form-section-card bg-surface border border-border-glass rounded-2xl p-4 mb-4 shadow-[0_1px_4px_rgba(119,87,78,0.06)] space-y-2.5">
@@ -48,6 +48,7 @@ export function OptionsSection({
           <div key={index} className="option-input-row">
             <input
               type={type}
+              aria-label={options.length > 1 ? `${label} ${index + 1}` : label}
               placeholder={placeholder}
               value={opt}
               onChange={(e) => onChangeOption(index, e.target.value)}
@@ -58,8 +59,9 @@ export function OptionsSection({
                 type="button"
                 className="btn-remove-opt flex items-center justify-center"
                 onClick={() => onRemoveOption(index)}
+                aria-label={t('create_event.remove_option', { label, n: index + 1 })}
               >
-                <Trash2 className="w-4 h-4 text-red-400" />
+                <Trash2 aria-hidden="true" className="w-4 h-4 text-red" />
               </button>
             )}
           </div>

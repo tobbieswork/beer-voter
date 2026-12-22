@@ -12,7 +12,7 @@
     "sync_confirm": "You are currently logged in with a different account. Do you want to log out and log in with the shared account?"
   },
   "dashboard": {
-    "hero_tag": "Premium Edition",
+    "hero_tag": "Plan the night out together",
     "hero_title": "Beer Voting & Gathering",
     "hero_subtitle": "Schedule gatherings, vote for your favorite beer brands, and decide on location with partners tonight. Fast, real-time, and convenient!",
     "search_placeholder": "Search party...",
@@ -65,7 +65,8 @@
     "invite_title": "Invite your friends",
     "invite_body": "Share the link with friends to vote on the best date, delicious spots, and chill beer styles!",
     "vote_aria": "Vote for {{option}}, {{count}} votes so far",
-    "unvote_aria": "Remove vote for {{option}}, {{count}} votes so far"
+    "unvote_aria": "Remove vote for {{option}}, {{count}} votes so far",
+    "propose_aria": "Propose new {{section}}"
   },
   "create_event": {
     "title": "➕ Create New Party",
@@ -88,14 +89,15 @@
     "cancel": "Cancel",
     "pin_optional": "Optional, 6 digits",
     "pin_set": "PIN set, only people with the code can join!",
-    "pin_missing": "{{count}} digits missing"
+    "pin_missing": "{{count}} digits missing",
+    "remove_option": "Remove {{label}} {{n}}"
   },
   "guest_modal": {
     "title": "Enter Your Nickname",
     "subtitle": "To vote and chat with your partners, choose a cool name!",
     "nickname_label": "Nickname",
     "nickname_placeholder": "Enter nickname...",
-    "realname_label": "Real Name (Optional)",
+    "realname_label": "Real name",
     "realname_placeholder": "Your real name...",
     "submit": "Let's Go! 🍻",
     "google_sso": "Or quickly sign in with your Google account"

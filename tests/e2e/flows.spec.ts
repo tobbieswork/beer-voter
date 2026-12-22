@@ -87,7 +87,7 @@ test.describe('F2 Tạo kèo', () => {
     await join.getByRole('button', { name: 'Tạo Tài Khoản Khách Mới' }).click();
     await join.getByRole('textbox', { name: /Tên đăng nhập/ }).fill(username);
     await join.getByRole('textbox', { name: /Mật khẩu/ }).fill('pass1234');
-    await join.getByRole('textbox', { name: /Tên Thật/ }).fill('Người Thử');
+    await join.getByRole('textbox', { name: /Tên thật/i }).fill('Người Thử');
     await join.getByRole('textbox', { name: /Biệt Danh/ }).fill('Thử Nghiệm');
     await join.getByRole('button', { name: /XÁC NHẬN ĐĂNG KÝ/ }).click();
 
@@ -200,9 +200,9 @@ test.describe('F4 Vote, đề xuất, bình luận', () => {
     await page.goto(`/events/${ev.id}`);
     await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
 
-    await page.getByRole('textbox', { name: 'Đề xuất địa điểm mới...' }).fill('Quán Mới Toanh');
+    await page.getByRole('textbox', { name: /Đề xuất địa điểm mới/ }).fill('Quán Mới Toanh');
     await page
-      .getByRole('textbox', { name: 'Đề xuất địa điểm mới...' })
+      .getByRole('textbox', { name: /Đề xuất địa điểm mới/ })
       .locator('xpath=following::button[1]')
       .click();
     await expect(optionRow(page, 'Quán Mới Toanh')).toBeVisible();

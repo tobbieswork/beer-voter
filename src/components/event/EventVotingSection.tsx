@@ -231,6 +231,7 @@ export function EventVotingSection({
         <div className="pt-4">
           <div className="suggest-input-group">
             <input
+              aria-label={t('event_detail.propose_aria', { section: titleText.toLowerCase() })}
               type={type === 'datetime' ? 'datetime-local' : 'text'}
               placeholder={
                 i18n.language === 'en'
