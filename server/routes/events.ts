@@ -13,7 +13,12 @@ import {
 import { DBEvent, DBOption } from '../db/types.js';
 import { supabase } from '../db/client.js';
 import { publishEventDeleted, publishDashboardUpdate } from '../redis.js';
-import { verifyAuthToken, signPinToken, verifyPinToken } from '../utils/jwt.js';
+import {
+  verifyAuthToken,
+  getAuthUserFromHeader,
+  signPinToken,
+  verifyPinToken,
+} from '../utils/jwt.js';
 
 const router = Router();
 
@@ -75,21 +80,19 @@ router.get('/:id', async (req: Request, res: Response) => {
 
 // Tạo kèo nhậu mới
 router.post('/', async (req: Request, res: Response) => {
-  const {
-    title,
-    creatorId,
-    creatorName,
-    creatorNickname,
-    creatorRealName,
-    creatorUsername,
-    dateOptions,
-    locationOptions,
-    beerOptions,
-    partyPin,
-  } = req.body;
+  // Người tạo lấy từ token đăng nhập, không tin các trường creator* trong body
+  const user = getAuthUserFromHeader(req.headers['authorization']);
+  if (!user) return res.status(401).json({ message: 'Bạn cần đăng nhập để tạo kèo!' });
 
-  if (!title || !creatorId || !creatorName) {
-    return res.status(400).json({ message: 'Tên kèo, ID người tạo và tên người tạo là bắt buộc!' });
+  const { title, dateOptions, locationOptions, beerOptions, partyPin } = req.body;
+  const creatorId = user.userId;
+  const creatorName = user.username || user.nickname;
+  const creatorNickname = user.nickname;
+  const creatorRealName = user.realName;
+  const creatorUsername = user.username;
+
+  if (!title) {
+    return res.status(400).json({ message: 'Tên kèo là bắt buộc!' });
   }
   if (typeof title !== 'string' || title.trim().length > 100) {
     return res.status(400).json({ message: 'Tên kèo không được vượt quá 100 ký tự!' });
@@ -105,7 +108,7 @@ router.post('/', async (req: Request, res: Response) => {
     title: title.trim(),
     creatorId,
     creatorName,
-    creatorNickname: creatorNickname || creatorName,
+    creatorNickname,
     creatorRealName: creatorRealName || '',
     creatorUsername: creatorUsername || '',
     partyPin: partyPin && /^\d{6}$/.test(String(partyPin)) ? String(partyPin) : undefined,
@@ -133,7 +136,7 @@ router.post('/', async (req: Request, res: Response) => {
       value: trimmed,
       creatorId,
       creatorName,
-      creatorNickname: creatorNickname || creatorName,
+      creatorNickname,
       creatorRealName: creatorRealName || '',
       creatorUsername: creatorUsername || '',
       createdAt: new Date().toISOString(),

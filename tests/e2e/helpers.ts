@@ -46,11 +46,6 @@ export async function createEvent(
     headers: { Authorization: `Bearer ${creator.token}` },
     data: {
       title,
-      creatorId: creator.id,
-      creatorName: creator.nickname,
-      creatorNickname: creator.nickname,
-      creatorRealName: creator.realName,
-      creatorUsername: creator.username,
       partyPin: opts.partyPin,
       dateOptions: opts.dates ?? ['19:00 Thứ Sáu'],
       locationOptions: opts.places ?? ['Bia hơi Hà Nội'],

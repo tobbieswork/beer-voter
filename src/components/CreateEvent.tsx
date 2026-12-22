@@ -150,14 +150,12 @@ export default function CreateEvent({
     try {
       const response = await fetch('/api/events', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(currentUser.token ? { Authorization: `Bearer ${currentUser.token}` } : {}),
+        },
         body: JSON.stringify({
           title: title.trim(),
-          creatorId: currentUser.id,
-          creatorName: currentUser.name,
-          creatorNickname: currentUser.nickname,
-          creatorRealName: currentUser.realName,
-          creatorUsername: currentUser.username,
           dateOptions: filteredDates,
           locationOptions: filteredLocs,
           beerOptions: filteredBeers,

@@ -43,6 +43,14 @@ export function verifyAuthToken(token: string): AuthTokenPayload | null {
   }
 }
 
+// Lấy người dùng từ header "Authorization: Bearer <token>"; token PIN không được tính
+export function getAuthUserFromHeader(authHeader: string | undefined): AuthTokenPayload | null {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  const payload = verifyAuthToken(authHeader.substring(7));
+  if (!payload || typeof payload.userId !== 'string' || !payload.userId) return null;
+  return payload;
+}
+
 export interface PinTokenPayload {
   eventId: string;
   purpose: 'pin';
