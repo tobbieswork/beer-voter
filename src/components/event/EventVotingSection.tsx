@@ -76,7 +76,7 @@ export function EventVotingSection({
   onVoteToggle,
   onAddSuggest,
 }: EventVotingSectionProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [inputValue, setInputValue] = useState('');
 
   const getAvatarColor = (name: string) => {
@@ -181,6 +181,14 @@ export function EventVotingSection({
                   className={`vote-button ${hasVoted ? 'active' : ''}`}
                   onClick={() => onVoteToggle(opt.id)}
                   disabled={status === 'locked'}
+                  aria-pressed={hasVoted}
+                  aria-label={t(hasVoted ? 'event_detail.unvote_aria' : 'event_detail.vote_aria', {
+                    option:
+                      type === 'datetime'
+                        ? formatVietnameseDateTime(opt.value, i18n.language)
+                        : opt.value,
+                    count: opt.votesCount,
+                  })}
                   title={
                     status === 'locked'
                       ? i18n.language === 'en'

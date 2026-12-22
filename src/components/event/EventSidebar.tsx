@@ -36,13 +36,9 @@ export function EventSidebar({
             <Flame className="w-10 h-10 text-amber-500" />
           </div>
           <h4 className="mb-2 text-[0.9rem] font-bold uppercase text-gold-text">
-            {t('event_detail.verify_creator')}
+            {t('event_detail.invite_title')}
           </h4>
-          <p className="text-secondary text-[0.85rem]">
-            {i18n.language === 'en'
-              ? 'Share the link with friends to vote on the best date, delicious spots, and chill beer styles!'
-              : 'Chia sẻ link cho bạn bè để cùng vào vote địa điểm ngon, giờ đẹp và loại bia chill nhé anh em ơi!'}
-          </p>
+          <p className="text-secondary text-[0.85rem]">{t('event_detail.invite_body')}</p>
         </div>
       )}
 

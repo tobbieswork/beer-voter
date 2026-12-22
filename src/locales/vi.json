@@ -31,7 +31,8 @@
     "vote_count": "{{count}} lượt bình chọn",
     "comment_count": "{{count}} bình luận",
     "creator": "Tạo bởi",
-    "visit": "Tham gia ➜"
+    "visit": "Tham gia ➜",
+    "filter_voting": "Đang bình chọn"
   },
   "event_detail": {
     "back": "⬅ Quay Lại",
@@ -60,7 +61,11 @@
     "created_by": "Người tạo:",
     "locked_at": "Đã chốt lúc:",
     "countdown_title": "Thời gian đến tiệc:",
-    "verify_creator": "Đang xác thực quyền người tạo..."
+    "verify_creator": "Đang xác thực quyền người tạo...",
+    "invite_title": "Rủ thêm anh em",
+    "invite_body": "Chia sẻ link cho bạn bè để cùng vào vote địa điểm ngon, giờ đẹp và loại bia chill nhé anh em ơi!",
+    "vote_aria": "Bình chọn {{option}}, hiện có {{count}} phiếu",
+    "unvote_aria": "Bỏ bình chọn {{option}}, hiện có {{count}} phiếu"
   },
   "create_event": {
     "title": "➕ Tạo Tiệc Mới",
