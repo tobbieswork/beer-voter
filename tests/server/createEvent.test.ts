@@ -127,3 +127,32 @@ describe('POST /api/events cần đăng nhập', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('POST /api/events kiểm tra mốc giờ (K-14)', () => {
+  it('nhận giờ datetime-local hợp lệ và giờ tự do như "19:00 Thứ Sáu"', async () => {
+    const res = await post(
+      { ...validBody, dateOptions: ['2026-12-31T19:00', '2026-12-31T19:00:30', '19:00 Thứ Sáu'] },
+      userToken
+    );
+    expect(res.status).toBe(201);
+  });
+
+  it('từ chối giờ trông như ngày nhưng sai (tháng 13, ngày 31/02, giờ 25)', async () => {
+    for (const bad of ['2026-13-01T19:00', '2026-02-31T19:00', '2026-12-31T25:00', '2026-12-31T']) {
+      const res = await post({ ...validBody, dateOptions: [bad] }, userToken);
+      expect(res.status, bad).toBe(400);
+      const body = (await res.json()) as { message: string };
+      expect(body.message).toMatch(/thời gian|giờ/i);
+    }
+  });
+
+  it('từ chối mốc giờ dài quá 200 ký tự, địa điểm và bia vẫn là văn bản tự do', async () => {
+    const long = await post({ ...validBody, dateOptions: ['x'.repeat(201)] }, userToken);
+    expect(long.status).toBe(400);
+    const free = await post(
+      { ...validBody, locationOptions: ['2026-13-99 quán lạ'], beerOptions: ['???'] },
+      userToken
+    );
+    expect(free.status).toBe(201);
+  });
+});

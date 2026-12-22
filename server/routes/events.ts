@@ -79,6 +79,21 @@ router.get('/:id', async (req: Request, res: Response) => {
   res.json(eventDetail);
 });
 
+// Mốc giờ: văn bản tự do được phép ("19:00 Thứ Sáu"), nhưng chuỗi bắt đầu bằng ngày kiểu
+// YYYY-MM-DD thì phải là datetime-local hợp lệ (UI luôn gửi dạng này)
+function isValidDateOption(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(value)) return true;
+  const m =
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?$/.exec(
+      value
+    );
+  if (!m) return false;
+  const [year, month, day, hour, minute, second] = m.slice(1, 7).map((x) => Number(x ?? 0));
+  if (month < 1 || month > 12 || hour > 23 || minute > 59 || second > 59) return false;
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return day >= 1 && day <= daysInMonth;
+}
+
 // Tạo kèo nhậu mới
 router.post('/', async (req: Request, res: Response) => {
   // Người tạo lấy từ token đăng nhập, không tin các trường creator* trong body
@@ -97,6 +112,18 @@ router.post('/', async (req: Request, res: Response) => {
   }
   if (typeof title !== 'string' || title.trim().length > 100) {
     return res.status(400).json({ message: 'Tên kèo không được vượt quá 100 ký tự!' });
+  }
+
+  if (Array.isArray(dateOptions)) {
+    const bad = dateOptions.find(
+      (opt) =>
+        typeof opt === 'string' && (opt.trim().length > 200 || !isValidDateOption(opt.trim()))
+    );
+    if (bad !== undefined) {
+      return res.status(400).json({
+        message: 'Thời gian không hợp lệ! Hãy chọn ngày giờ đúng định dạng (vd 2026-12-31T19:00).',
+      });
+    }
   }
 
   const eventId = randomUUID();
