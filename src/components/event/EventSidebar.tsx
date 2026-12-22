@@ -35,7 +35,7 @@ export function EventSidebar({
           <div className="mb-2 text-primary flex justify-center">
             <Flame className="w-10 h-10 text-amber-500" />
           </div>
-          <h4 className="mb-2 text-[0.9rem] font-bold uppercase text-gold">
+          <h4 className="mb-2 text-[0.9rem] font-bold uppercase text-gold-text">
             {t('event_detail.verify_creator')}
           </h4>
           <p className="text-secondary text-[0.85rem]">
@@ -68,11 +68,11 @@ export function EventSidebar({
                     padding: '0.75rem 1rem',
                   }}
                 >
-                  <span className="text-[0.85rem] text-gold flex items-center gap-1.5">
+                  <span className="text-[0.85rem] text-gold-text flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5" /> {t('event_detail.pin_required')}:
                   </span>
                   <div className="flex items-center gap-2">
-                    <strong className="text-xl tracking-widest text-gold font-mono">
+                    <strong className="text-xl tracking-widest text-gold-text font-mono">
                       {showPartyPin ? eventData.partyPin : '••••••'}
                     </strong>
                     <button

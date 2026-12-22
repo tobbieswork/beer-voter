@@ -71,7 +71,7 @@ export function PinInput({ pinDigits, onChangeDigits }: PinInputProps) {
             onChange={(e) => handlePinDigitChange(i, e.target.value)}
             onKeyDown={(e) => handlePinKeyDown(i, e)}
             onPaste={handlePinPaste}
-            className="h-11 w-9 sm:h-12 sm:w-10 rounded-lg sm:rounded-xl border border-glass bg-white shadow-[0_1px_4px_rgba(119,87,78,0.06)] text-xl sm:text-2xl font-bold text-text-primary text-center outline-none transition-all duration-200 focus:border-gold focus:bg-white focus:shadow-[0_0_0_3px_rgba(184,98,0,0.15)] disabled:opacity-50"
+            className="h-11 w-9 sm:h-12 sm:w-10 rounded-lg sm:rounded-xl border border-input bg-white shadow-[0_1px_4px_rgba(119,87,78,0.06)] text-xl sm:text-2xl font-bold text-text-primary text-center outline-none transition-all duration-200 focus:border-gold focus:bg-white focus:shadow-[0_0_0_3px_rgba(184,98,0,0.15)] disabled:opacity-50"
             aria-label={`Digit ${i + 1} of 6-digit access PIN`}
           />
         ))}

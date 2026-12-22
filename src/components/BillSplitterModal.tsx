@@ -118,7 +118,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
       maxWidth="lg"
       title={
         <span className="flex items-center justify-center gap-2">
-          <Receipt className="w-5 h-5 text-gold shrink-0" />
+          <Receipt className="w-5 h-5 text-gold-text shrink-0" />
           <span>Chia Tiền Sòng Nhậu</span>
         </span>
       }
@@ -159,7 +159,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
             {/* Total Input */}
             <div className="space-y-2">
               <label className="text-xs font-semibold text-text-secondary uppercase tracking-wide flex items-center gap-1">
-                <Wallet className="w-3.5 h-3.5 text-gold" /> Tổng Bill Bàn Nhậu (VND)
+                <Wallet className="w-3.5 h-3.5 text-gold-text" /> Tổng Bill Bàn Nhậu (VND)
               </label>
               <div className="relative">
                 <input
@@ -169,7 +169,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
                   placeholder="0"
                   value={totalAmount === 0 ? '' : totalAmount}
                   onChange={(e) => setTotalAmount(Number(e.target.value) || 0)}
-                  className="w-full bg-white border border-glass rounded-xl px-4 py-3 text-lg font-bold text-text-primary focus:outline-none focus:border-gold focus:ring-2 focus:ring-[rgba(184,98,0,0.15)] transition-all"
+                  className="w-full bg-white border border-input rounded-xl px-4 py-3 text-lg font-bold text-text-primary focus:outline-none focus:border-gold focus:ring-2 focus:ring-[rgba(184,98,0,0.15)] transition-all"
                 />
                 <span className="absolute right-4 top-3.5 text-sm text-text-muted font-semibold">
                   VND
@@ -196,7 +196,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-xs text-text-secondary">Mỗi người góp:</span>
-                  <div className="text-2xl font-black text-gold">
+                  <div className="text-2xl font-black text-gold-text">
                     {splitResult.amountPerPerson.toLocaleString('vi-VN')}{' '}
                     <span className="text-sm font-semibold">VND</span>
                   </div>
@@ -240,11 +240,11 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
                           type="checkbox"
                           checked={isActive}
                           onChange={() => {}}
-                          className="w-4 h-4 rounded text-gold accent-gold pointer-events-none"
+                          className="w-4 h-4 rounded text-gold-text accent-gold pointer-events-none"
                         />
                         <span className="text-sm font-medium">{p.name}</span>
                       </div>
-                      <span className="text-xs font-bold text-gold">
+                      <span className="text-xs font-bold text-gold-text">
                         {isActive
                           ? `${splitResult.amountPerPerson.toLocaleString('vi-VN')}đ`
                           : '0đ (Tài xế/Miễn)'}
@@ -259,7 +259,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
           /* VietQR Tab */
           <div className="space-y-4">
             <Card elevation="low" className="!p-4 space-y-3">
-              <span className="text-xs font-semibold text-gold uppercase tracking-wide block">
+              <span className="text-xs font-semibold text-gold-text uppercase tracking-wide block">
                 Thông tin nhận chuyển khoản (Chủ Sòng)
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -268,7 +268,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
                   <select
                     value={bankInfo.bankId}
                     onChange={(e) => updateBankInfo('bankId', e.target.value)}
-                    className="w-full bg-white border border-glass rounded-lg px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:border-gold"
+                    className="w-full bg-white border border-input rounded-lg px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:border-gold"
                   >
                     {POPULAR_BANKS.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -284,7 +284,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
                     placeholder="VD: 0987654321"
                     value={bankInfo.accountNo}
                     onChange={(e) => updateBankInfo('accountNo', e.target.value)}
-                    className="w-full bg-white border border-glass rounded-lg px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:border-gold"
+                    className="w-full bg-white border border-input rounded-lg px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:border-gold"
                   />
                 </div>
               </div>
@@ -297,7 +297,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
                   placeholder="VD: NGUYEN VAN A"
                   value={bankInfo.accountName}
                   onChange={(e) => updateBankInfo('accountName', e.target.value.toUpperCase())}
-                  className="w-full bg-white border border-glass rounded-lg px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:border-gold"
+                  className="w-full bg-white border border-input rounded-lg px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:border-gold"
                 />
               </div>
             </Card>
@@ -315,7 +315,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
                 />
                 <div className="space-y-1">
                   <p className="text-xs text-text-muted">Quét mã bằng bất kỳ App Ngân Hàng nào</p>
-                  <p className="text-base font-bold text-gold">
+                  <p className="text-base font-bold text-gold-text">
                     Số tiền: {splitResult.amountPerPerson.toLocaleString('vi-VN')} VND
                   </p>
                 </div>

@@ -87,7 +87,7 @@ export function EventLockedBanner({
 
       <div className="text-xs text-text-secondary flex items-center gap-2">
         <span className="flex items-center gap-1">
-          <Crown className="w-3.5 h-3.5 text-gold shrink-0" />{' '}
+          <Crown className="w-3.5 h-3.5 text-gold-text shrink-0" />{' '}
           <strong className="text-text-primary">{eventData.creatorName}</strong>{' '}
           {i18n.language === 'en'
             ? '(Host) finalized this gathering'
@@ -106,7 +106,7 @@ export function EventLockedBanner({
                 {t('create_event.target_time_label')}
               </span>
               <span className="text-[10px] font-bold bg-surface-container text-primary px-2 py-0.5 rounded-full flex items-center gap-1">
-                <Trophy className="w-3 h-3 text-gold" />
+                <Trophy className="w-3 h-3 text-gold-text" />
                 {i18n.language === 'en' ? 'Winner' : 'Quán quân'}
               </span>
             </div>
@@ -134,7 +134,7 @@ export function EventLockedBanner({
                 {t('event_detail.option_types.location')}
               </span>
               <span className="text-[10px] font-bold bg-surface-container text-primary px-2 py-0.5 rounded-full flex items-center gap-1">
-                <Trophy className="w-3 h-3 text-gold" />
+                <Trophy className="w-3 h-3 text-gold-text" />
                 {i18n.language === 'en' ? 'Selected' : 'Chiến thắng'}
               </span>
             </div>
@@ -158,11 +158,11 @@ export function EventLockedBanner({
           <div>
             <div className="locked-summary-label flex items-center justify-between">
               <span className="flex items-center gap-1.5 font-bold">
-                <Beer className="w-4 h-4 text-gold shrink-0" />
+                <Beer className="w-4 h-4 text-gold-text shrink-0" />
                 {t('event_detail.option_types.beer')}
               </span>
               <span className="text-[10px] font-bold bg-surface-container text-primary px-2 py-0.5 rounded-full flex items-center gap-1">
-                <Trophy className="w-3 h-3 text-gold" />
+                <Trophy className="w-3 h-3 text-gold-text" />
                 {i18n.language === 'en' ? 'Chosen' : 'Đại diện'}
               </span>
             </div>

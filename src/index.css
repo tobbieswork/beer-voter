@@ -39,9 +39,13 @@
   --on-error: #ffffff;
 
   /* Theme variables for the application */
-  --accent-gold: #b86200;
+  /* Spec 003 §1: các màu dưới đây đã chỉnh để đạt WCAG AA (chữ 4.5:1, viền ô nhập 3:1) */
+  /* Nền nút chính: chữ trắng đạt 5.36:1 */
+  --accent-gold: #a35700;
   --accent-gold-hover: #8e4a00;
-  --accent-amber: #b25f00;
+  /* Amber dùng làm CHỮ, link, icon: ≥ 4.88:1 trên mọi nền, kể cả badge */
+  --accent-gold-text: #8e4a00;
+  --accent-amber: #8e4a00;
   --accent-green: #2e6c38;
   --accent-red: #ba1a1a;
   --bg-primary: #fff8f6;
@@ -49,11 +53,15 @@
   --bg-card: #feeae1;
   --bg-card-hover: #f8e4dc;
   --bg-input: #ffffff;
+  /* Viền trang trí của card (không phải ranh giới người dùng cần nhìn thấy) */
   --border-glass: #dbc2b1;
-  --border-glass-active: #b86200;
+  --border-glass-active: #a35700;
+  /* Viền ô nhập, checkbox: 4.27:1 trên nền */
+  --border-input: #887365;
   --text-primary: #231914;
   --text-secondary: #554337;
-  --text-muted: #887365;
+  /* Chữ phụ: ≥ 4.63:1 trên mọi nền */
+  --text-muted: #73604f;
   --shadow-glass: 0px 2px 6px 2px rgba(119, 87, 78, 0.12);
   --shadow-gold: 0px 4px 12px 3px rgba(184, 98, 0, 0.16);
 }
@@ -65,11 +73,11 @@
   --color-bg-card-hover: var(--bg-card-hover);
   --color-gold: var(--accent-gold);
   --color-gold-hover: var(--accent-gold-hover);
+  --color-gold-text: var(--accent-gold-text);
   --color-amber: var(--accent-amber);
   --color-green: var(--accent-green);
-  --color-green-light: #4ade80;
-  --color-red-light: #f87171;
   --color-red: var(--accent-red);
+  --color-input: var(--border-input);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
@@ -253,7 +261,7 @@
 }
 
 .role-badge.admin {
-  @apply border border-[rgba(184,98,0,0.3)] bg-[rgba(184,98,0,0.12)] text-gold;
+  @apply border border-[rgba(184,98,0,0.3)] bg-[rgba(184,98,0,0.12)] text-gold-text;
 }
 
 .role-badge.guest {
@@ -363,7 +371,7 @@
 }
 
 .status-voting {
-  color: #b25f00;
+  color: var(--accent-gold-text);
 }
 
 .status-locked {

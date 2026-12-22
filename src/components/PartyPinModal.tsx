@@ -139,7 +139,7 @@ export default function PartyPinModal({
               onChange={(e) => handleDigitChange(i, e.target.value)}
               onKeyDown={(e) => handleKeyDown(i, e)}
               onPaste={handlePaste}
-              className="h-12 w-9 sm:h-14 sm:w-12 rounded-xl border-2 border-glass bg-white shadow-sm text-2xl sm:text-3xl font-bold text-text-primary text-center outline-none transition-all duration-200 focus:border-gold focus:ring-2 focus:ring-[rgba(184,98,0,0.15)] disabled:opacity-50"
+              className="h-12 w-9 sm:h-14 sm:w-12 rounded-xl border-2 border-input bg-white shadow-sm text-2xl sm:text-3xl font-bold text-text-primary text-center outline-none transition-all duration-200 focus:border-gold focus:ring-2 focus:ring-[rgba(184,98,0,0.15)] disabled:opacity-50"
               disabled={isChecking}
               aria-label={`Digit ${i + 1} of 6-digit PIN`}
             />

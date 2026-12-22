@@ -73,7 +73,7 @@ export default function Header({ currentUser, onGoHome, onSignOut, onSignIn }: H
         <div className="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0 shadow-sm">
           <Beer className="w-5 h-5 text-primary" />
         </div>
-        <span className="font-extrabold text-gold text-xl sm:text-2xl max-[360px]:hidden tracking-tight">
+        <span className="font-extrabold text-gold-text text-xl sm:text-2xl max-[360px]:hidden tracking-tight">
           BeerVote
         </span>
       </button>
@@ -220,7 +220,7 @@ export default function Header({ currentUser, onGoHome, onSignOut, onSignIn }: H
                     }}
                     className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-glass bg-bg-card text-xs font-semibold text-text-primary hover:bg-bg-card-hover"
                   >
-                    <QrCode className="w-4 h-4 text-gold" />
+                    <QrCode className="w-4 h-4 text-gold-text" />
                     <span>{t('header.qr_title')}</span>
                   </button>
 
@@ -284,7 +284,7 @@ export default function Header({ currentUser, onGoHome, onSignOut, onSignIn }: H
             </div>
 
             <div className="text-xs text-text-secondary bg-bg-secondary border border-glass rounded-xl p-3 mb-5 text-left flex items-start gap-2">
-              <Lightbulb className="w-4 h-4 text-gold shrink-0 mt-0.5" />
+              <Lightbulb className="w-4 h-4 text-gold-text shrink-0 mt-0.5" />
               <span>{t('header.qr_description_2')}</span>
             </div>
 

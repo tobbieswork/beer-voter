@@ -18,15 +18,15 @@ interface PubMeterProps {
 function getRankIcon(rank: PubRankTier) {
   switch (rank) {
     case 'diamond':
-      return <Gem className="w-3 h-3 text-gold" />;
+      return <Gem className="w-3 h-3 text-gold-text" />;
     case 'gold':
-      return <Trophy className="w-3 h-3 text-gold" />;
+      return <Trophy className="w-3 h-3 text-gold-text" />;
     case 'silver':
     case 'bronze':
-      return <Award className="w-3 h-3 text-gold" />;
+      return <Award className="w-3 h-3 text-gold-text" />;
     case 'starter':
     default:
-      return <Beer className="w-3 h-3 text-gold" />;
+      return <Beer className="w-3 h-3 text-gold-text" />;
   }
 }
 
@@ -49,7 +49,7 @@ export function PubMeter({
       <div className="stats-grid">
         <div className="stat-card">
           <span className="stat-icon">
-            <Beer className="w-5 h-5 text-gold" />
+            <Beer className="w-5 h-5 text-gold-text" />
           </span>
           <div className="stat-info">
             <span className="stat-value">{totalEvents}</span>
@@ -78,7 +78,7 @@ export function PubMeter({
         </div>
         <div className="stat-card">
           <span className="stat-icon">
-            <ThumbsUp className="w-5 h-5 text-gold" />
+            <ThumbsUp className="w-5 h-5 text-gold-text" />
           </span>
           <div className="stat-info">
             <span className="stat-value">{totalVotes}</span>

@@ -57,7 +57,7 @@ export function EventCard({ event, onSelectEvent, formatDate }: EventCardProps) 
       <div className="my-4 py-3 border-t border-b border-dashed border-glass card-middle-preview">
         {event.status === 'voting' ? (
           <div className="flex items-center gap-2 italic text-text-secondary text-[0.85rem] current-status-hint">
-            <Sparkles className="w-3.5 h-3.5 text-gold shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 text-gold-text shrink-0" />
             {i18n.language === 'en'
               ? 'Partners are actively voting and proposing options...'
               : 'Anh em đang tích cực vote và đề xuất ý tưởng...'}
@@ -66,18 +66,18 @@ export function EventCard({ event, onSelectEvent, formatDate }: EventCardProps) 
           <div className="flex flex-col gap-2 text-[0.85rem] locked-summary-box">
             <div className="flex items-center gap-2 text-text-primary">
               <Calendar className="w-4 h-4 text-primary shrink-0" />
-              <strong className="glow-text text-gold text-[0.85rem]">
+              <strong className="glow-text text-gold-text text-[0.85rem]">
                 {formatVietnameseDateTime(event.finalDateTime, i18n.language)}
               </strong>
             </div>
             <div className="flex items-center gap-2 text-text-primary">
-              <MapPin className="w-4 h-4 text-gold shrink-0" />
+              <MapPin className="w-4 h-4 text-gold-text shrink-0" />
               <span className="font-semibold text-[0.85rem] text-text-primary">
                 {event.finalLocation}
               </span>
             </div>
             <div className="flex items-center gap-2 text-text-primary">
-              <Beer className="w-4 h-4 text-gold shrink-0" />
+              <Beer className="w-4 h-4 text-gold-text shrink-0" />
               <span className="text-[0.85rem] text-text-secondary">{event.finalBeerStyle}</span>
             </div>
           </div>
@@ -92,7 +92,7 @@ export function EventCard({ event, onSelectEvent, formatDate }: EventCardProps) 
           </span>
           <span>•</span>
           <span className="stat-item flex items-center gap-1">
-            <MessageSquare className="w-3.5 h-3.5 text-gold" />
+            <MessageSquare className="w-3.5 h-3.5 text-gold-text" />
             {event.commentsCount || 0} {i18n.language === 'en' ? 'chats' : 'chat'}
           </span>
         </div>

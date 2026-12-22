@@ -91,12 +91,12 @@ export default function Countdown({ targetDate }: CountdownProps) {
   if (timeLeft.isOver) {
     return (
       <Card elevation="default" className="border-gold">
-        <div className="mb-4 text-center text-gold uppercase tracking-wider text-sm font-bold flex items-center justify-center gap-2">
+        <div className="mb-4 text-center text-gold-text uppercase tracking-wider text-sm font-bold flex items-center justify-center gap-2">
           <Beer className="w-5 h-5 text-primary" />
           <span>{i18n.language === 'en' ? 'IT IS PARTY TIME!' : 'ĐÃ ĐẾN GIỜ NHẬU!'}</span>
           <Beer className="w-5 h-5 text-primary" />
         </div>
-        <div className="my-4 text-center text-xl font-extrabold text-gold">
+        <div className="my-4 text-center text-xl font-extrabold text-gold-text">
           {i18n.language === 'en'
             ? "LET'S GO! DRESS UP AND CLINK GLASSES!"
             : 'ZÔ ZÔ ZÔ! ANH EM LÊN ĐỒ VÀ CẠN LY THÔI!'}
@@ -115,7 +115,7 @@ export default function Countdown({ targetDate }: CountdownProps) {
 
   return (
     <Card elevation="low">
-      <div className="mb-4 text-center text-gold uppercase tracking-wider text-[0.85rem] font-bold flex items-center justify-center gap-1.5">
+      <div className="mb-4 text-center text-gold-text uppercase tracking-wider text-[0.85rem] font-bold flex items-center justify-center gap-1.5">
         <Timer className="w-4 h-4 text-primary" />
         <span>{i18n.language === 'en' ? 'Countdown to Party' : 'Đếm Ngược Đến Giờ Nhậu'}</span>
       </div>
