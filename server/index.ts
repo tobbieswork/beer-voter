@@ -32,7 +32,29 @@ const app = express();
 app.set('trust proxy', 1);
 
 // Cài đặt security headers
-app.use(helmet());
+// CSP mặc định của helmet chặn script đăng nhập Google (GSI), nên mở thêm đúng các nguồn cần thiết
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        'script-src': ["'self'", 'https://accounts.google.com/gsi/client'],
+        'frame-src': ["'self'", 'https://accounts.google.com/gsi/'],
+        'connect-src': [
+          "'self'",
+          'https://accounts.google.com/gsi/',
+          'https://*.ingest.sentry.io',
+          'https://*.ingest.us.sentry.io',
+        ],
+        // Avatar Google/GitHub và ảnh QR VietQR
+        'img-src': ["'self'", 'data:', 'https:'],
+        // Sentry Replay chạy trong web worker tạo từ blob
+        'worker-src': ["'self'", 'blob:'],
+      },
+    },
+    // Google khuyến nghị giá trị này để popup/iframe đăng nhập hoạt động
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+  })
+);
 
 // Cấu hình CORS
 const allowedOrigins = process.env.ALLOWED_ORIGINS

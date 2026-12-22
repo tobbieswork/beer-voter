@@ -38,11 +38,6 @@ env:
     secret: GITHUB_CLIENT_SECRET
     availability:
       - RUNTIME
-  # Chỉ dùng để hiện nút GitHub trên giao diện, nhúng lúc build
-  - variable: VITE_GITHUB_CLIENT_ID
-    secret: VITE_GITHUB_CLIENT_ID
-    availability:
-      - BUILD
   - variable: GITHUB_CLIENT_ID
     secret: GITHUB_CLIENT_ID
   - variable: VITE_GITHUB_CLIENT_ID
