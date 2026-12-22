@@ -134,7 +134,7 @@ export default function EventDetail({
   const beerOptions = getOptionsByType('beer');
 
   const handleCopyLink = () => {
-    const shareUrl = `${window.location.origin}/?eventId=${eventId}`;
+    const shareUrl = `${window.location.origin}/events/${eventId}`;
     navigator.clipboard
       .writeText(shareUrl)
       .then(() => {
@@ -150,7 +150,7 @@ export default function EventDetail({
   };
 
   const handleCopySummary = () => {
-    const shareUrl = `${window.location.origin}/?eventId=${eventId}`;
+    const shareUrl = `${window.location.origin}/events/${eventId}`;
     const formattedTime = eventData.finalDateTime
       ? formatVietnameseDateTime(eventData.finalDateTime, i18n.language)
       : '';

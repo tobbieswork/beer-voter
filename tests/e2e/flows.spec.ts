@@ -155,8 +155,22 @@ test.describe('F2 Tạo kèo', () => {
     await dialog.getByRole('button', { name: /^Bia hơi Hà Nội mát lạnh/ }).click();
     await dialog.getByRole('button', { name: /Tạo Tiệc & Chia Sẻ/ }).click();
 
-    await expect(page).toHaveURL(/\/events\/[0-9a-f-]{36}/);
+    // Sau khi tạo: bảng chia sẻ một lần (link + QR); đóng thì bỏ ?created=1
+    await expect(page).toHaveURL(/\/events\/[0-9a-f-]{36}\?created=1$/);
+    const share = page.getByRole('dialog', { name: /Kèo đã tạo/ });
+    await expect(share).toBeVisible();
+    await expect(share.getByRole('img', { name: /Mã QR/ })).toBeVisible();
+    await expect(share.getByText(/\/events\/[0-9a-f-]{36}$/)).toBeVisible();
+    expect(await seriousA11yViolations(page)).toEqual([]);
+    await share.getByRole('button', { name: 'Vào kèo' }).click();
+    await expect(share).toHaveCount(0);
+    await expect(page).toHaveURL(/\/events\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
+
+    // Tải lại thì không hiện lại bảng chia sẻ
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(relevant(errors)).toEqual([]);
   });
 
@@ -286,8 +300,10 @@ test.describe('F3 Mở link / vào kèo', () => {
     await signInAs(page, guest);
 
     await page.goto(`/events/${ev.id}`);
-    const pinDialog = page.getByRole('dialog').filter({ hasText: 'Nhập mã PIN' });
+    // Bước PIN nằm ngay trên trang (không phải hộp thoại)
+    const pinDialog = page.locator('main').filter({ hasText: 'Nhập mã PIN' });
     await expect(pinDialog).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 
     // Nhập đủ 6 số là tự gửi, không cần bấm "Xác nhận PIN"
     await enterPin(pinDialog, '111111');

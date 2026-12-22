@@ -199,5 +199,16 @@
     "title": "Không tìm thấy trang",
     "message": "Đường dẫn này không có thật hoặc đã bị xoá.",
     "action": "Về Lounge"
+  },
+  "share": {
+    "title": "Kèo đã tạo, gửi cho anh em nào!",
+    "description": "Gửi link hoặc cho bạn bè quét mã QR để vào bình chọn.",
+    "description_named": "Gửi link kèo \"{{title}}\" hoặc cho bạn bè quét mã QR để vào bình chọn.",
+    "qr_alt": "Mã QR mở kèo này",
+    "qr_loading": "Đang tạo mã QR",
+    "copy_link": "Sao chép link",
+    "copied": "🔗 Đã sao chép link kèo! Gửi ngay cho anh em nhé.",
+    "copy_failed": "Không sao chép được. Hãy chọn và sao chép link ở trên.",
+    "done": "Vào kèo"
   }
 }

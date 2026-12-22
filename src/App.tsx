@@ -10,7 +10,8 @@ import GuestJoinModal from './components/GuestJoinModal';
 import CreateEvent from './components/CreateEvent';
 import JoinPage from './components/JoinPage';
 import NotFoundPage from './components/NotFoundPage';
-import PartyPinModal from './components/PartyPinModal';
+import PinGate from './components/PinGate';
+import EventShareSheet from './components/EventShareSheet';
 
 import { User, EventData } from './types';
 import { useUser } from './hooks/useUser';
@@ -495,7 +496,8 @@ function AppContent() {
                   onCancel={() => navigateToEvent(null)}
                   onCreateSuccess={(newEventId) => {
                     fetchEvents(); // Tải lại danh sách
-                    navigateToEvent(newEventId); // Chuyển thẳng tới chi tiết kèo mới tạo
+                    // Tới kèo mới tạo kèm bảng chia sẻ một lần (link + QR)
+                    navigate(`/events/${newEventId}?created=1`);
                   }}
                 />
               ) : (
@@ -519,7 +521,7 @@ function AppContent() {
             path="/events/:id"
             element={
               currentEventId && showPinModal ? (
-                <PartyPinModal
+                <PinGate
                   eventId={currentEventId}
                   eventTitle={currentEventData?.title}
                   onSuccess={(pinToken) => {
@@ -542,19 +544,22 @@ function AppContent() {
                   onBack={() => navigateToEvent(null)}
                 />
               ) : currentEventId ? (
-                <EventDetail
-                  eventId={currentEventId}
-                  eventData={currentEventData}
-                  currentUser={currentUser}
-                  onBack={() => navigateToEvent(null)}
-                  onVoteToggle={handleVoteWithIdentity}
-                  onRequireIdentity={requireIdentity}
-                  onAddOption={handleAddOption}
-                  onAddComment={handleAddComment}
-                  onLockEvent={handleLockEvent}
-                  onUnlockEvent={handleUnlockEvent}
-                  onDeleteEvent={handleDeleteEvent}
-                />
+                <>
+                  <EventShareSheet eventId={currentEventId} eventTitle={currentEventData?.title} />
+                  <EventDetail
+                    eventId={currentEventId}
+                    eventData={currentEventData}
+                    currentUser={currentUser}
+                    onBack={() => navigateToEvent(null)}
+                    onVoteToggle={handleVoteWithIdentity}
+                    onRequireIdentity={requireIdentity}
+                    onAddOption={handleAddOption}
+                    onAddComment={handleAddComment}
+                    onLockEvent={handleLockEvent}
+                    onUnlockEvent={handleUnlockEvent}
+                    onDeleteEvent={handleDeleteEvent}
+                  />
+                </>
               ) : null
             }
           />

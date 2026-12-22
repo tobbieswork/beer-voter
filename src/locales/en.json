@@ -199,5 +199,16 @@
     "title": "Page not found",
     "message": "This link does not exist or was removed.",
     "action": "Back to Lounge"
+  },
+  "share": {
+    "title": "Gathering created. Share it!",
+    "description": "Send the link or let friends scan the QR code to join the vote.",
+    "description_named": "Send the link to \"{{title}}\" or let friends scan the QR code to join the vote.",
+    "qr_alt": "QR code that opens this gathering",
+    "qr_loading": "Creating QR code",
+    "copy_link": "Copy link",
+    "copied": "🔗 Gathering link copied! Send it to your friends.",
+    "copy_failed": "Could not copy. Select and copy the link above.",
+    "done": "Open gathering"
   }
 }
