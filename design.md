@@ -99,10 +99,45 @@ Rules:
 
 ## 3. Copy and language
 
+Words exist to help people understand and use the app. Treat copy as design content, with the same care as spacing and colour.
+
+### 3.1 Mechanics
+
 - Vietnamese first, English second. All UI strings live in `src/locales/vi.json` and `en.json` and are read with `t()`. No `i18n.language === 'en' ? … : …` in components (lint).
-- Same word for the same thing everywhere: **Kèo** (event), **Chủ Kèo** (host), **Chốt kèo** (lock), **Đề xuất** (propose), **Bình chọn / Vote**.
-- Error messages say what happened and what to do next ("Sai mã PIN. Kiểm tra lại với Chủ Kèo.").
-- `aria-label`s are translated too.
+- `aria-label`s, `alt` text, toasts and error messages are translated too.
+
+### 3.2 Vocabulary: one name per thing, one verb per action
+
+| Concept | Use                              | Do not use                                       |
+| :------ | :------------------------------- | :----------------------------------------------- |
+| Event   | **Kèo**                          | Tiệc, Sòng, Buổi tiệc (in controls and messages) |
+| Host    | **Chủ Kèo**                      | Chủ sòng, Người tạo, Admin                       |
+| Lock    | **Chốt kèo**                     | Khóa, Chốt tiệc, Finalize                        |
+| Propose | **Đề xuất**                      | Thêm, Gợi ý                                      |
+| Vote    | **Bình chọn** (button: **Vote**) | Upvote, +1                                       |
+| Sign in | **Đăng nhập**                    | Vào Sòng, Tham gia (for the identity step)       |
+
+An action keeps its name through the whole flow. The button, the confirmation and the result use the same verb:
+
+| Button        | Confirm dialog | Result toast / banner         |
+| :------------ | :------------- | :---------------------------- |
+| Chốt kèo      | Chốt kèo này?  | Đã chốt kèo                   |
+| Mở lại kèo    | Mở lại kèo?    | Đã mở lại kèo                 |
+| Xoá kèo       | Xoá kèo này?   | Đã xoá kèo                    |
+| Đề xuất       | —              | Đã thêm đề xuất               |
+| Gửi bình luận | —              | (comment appears in the list) |
+
+### 3.3 Rules
+
+- **Write from the user's side.** Name things by what people recognise, not how the system works: "Đăng nhập thiết bị khác", not "Device link"; "Mã phòng", not "Event ID".
+- **Buttons say exactly what happens.** Verb first, sentence case: "Tạo kèo", "Chốt kèo", "Lưu thay đổi". Never "OK", "Submit", "Xác nhận" alone when a specific verb exists.
+- **Errors: what happened + what to do.** No apology, no vagueness, no blame. "Sai mã PIN. Kiểm tra lại với Chủ Kèo." not "Có lỗi xảy ra!". Network errors name the next step: "Mất kết nối. Đang thử lại…" plus a "Thử lại" action when retry is manual.
+- **Empty states invite the next action.** Say what is missing and offer the action: "Chưa có đề xuất địa điểm nào. Thêm quán đầu tiên." with the input or button right there.
+- **Sentence case everywhere** for headings, labels and buttons. Uppercase is only for short status badges (Micro style, §1.2), never for section labels or whole sentences; uppercase makes Vietnamese diacritics harder to read.
+- **One job per text element.** Cut filler and repeated hints. A label does not repeat the placeholder; a hint does not repeat the label.
+- **Fun goes in content, not in controls.** Witty copy belongs in presets, slogans, the countdown and empty-state flavour. Buttons, form labels, errors and confirmations stay plain and predictable.
+- **Do not bake symbols into text.** Arrows, emoji and "•" separators are not part of a label string. Use an icon slot (`rightIcon`, `aria-hidden`) so the accessible name stays clean ("Vào kèo", not "Vào →").
+- **Numbers carry their unit**, singular and plural handled by i18n (`{{count}}`): "1 phiếu", "3 phiếu", never "3 vote(s)".
 
 ---
 
@@ -123,6 +158,43 @@ The five core flows (Lounge, Create, Join/PIN, Vote-Propose-Comment, Lock-Result
 - `npm run lint`, `npx tsc --noEmit`, `npm run format:check`, `npx vitest run`, `npm run ui:audit`, `npm run e2e` (Playwright phone 390×844 + desktop 1280×800, axe: 0 serious/critical as the target).
 - `npm run e2e:baseline` stores screenshots for before/after review in `docs/specs/003-ui-ux-standardization/baseline/`.
 
-## 6. Stitch
+## 6. Review checklist (anti-template)
 
-When generating mockups in Stitch, paste §1 tokens and §2 rules into the prompt. Stitch output is a proposal; this file decides.
+Run this on every UI change before review, using screenshots at 390 px and 1280 px. Each item is a question, not a ban: keep the pattern when the content really needs it, and say why in the PR. Items marked **(our)** are patterns that exist in the app today and are cleaned up during spec 003 M3.
+
+**Copy**
+
+- [ ] Every button names its action with a verb, and the same verb appears in its confirm dialog and result message (§3.2).
+- [ ] Every error says what happened and what to do next; none says only "Có lỗi xảy ra".
+- [ ] Every empty state names what is missing and offers the next action.
+- [ ] No arrow, emoji or "•" baked into a control's text (**our**: "Vào →", "Vào Vote Ngay").
+- [ ] Labels are sentence case; uppercase only on short status badges (**our**: "TÊN BUỔI TIỆC", "TỔNG TIỆC TÙNG").
+- [ ] No label above content that only repeats what the content already says.
+
+**Structure**
+
+- [ ] Numbered markers (1, 2, 3…) only where the content is a real sequence. The create-form steps are; stat tiles are not.
+- [ ] Borders, dividers and eyebrows carry information (grouping, status, hierarchy), not decoration.
+- [ ] Hierarchy is visible: the main content of a screen does not use the same card, radius and shadow as every secondary block (**our**: Lounge stat tiles and event cards look alike).
+- [ ] Meta text uses real structure (separate elements, icons with labels) instead of strings joined with "•" (**our**: "0 vote • 0 chat").
+
+**Motion and decoration**
+
+- [ ] Motion answers a user action (open, expand, confirm) or marks one deliberate moment; no fade-in on every card or section.
+- [ ] Decorative motion (`BeerBubbles`, rock, pulse) stops under `prefers-reduced-motion` (**our**: not yet).
+- [ ] One memorable element per screen at most; everything around it stays calm. Candidate for BeerVote: the "Chốt kèo" countdown.
+
+**Quality floor** (also enforced by lint, `ui:audit` and E2E)
+
+- [ ] Tokens only, no hex; contrast passes (§1.1).
+- [ ] Visible focus on every control; touch targets ≥ 44 px.
+- [ ] Works at 360, 390, 768 and 1280 px; nothing clipped or wrapping awkwardly.
+- [ ] Screenshots reviewed by eye before the change is called done.
+
+**CSS**
+
+- [ ] No new rules in `src/App.css`. Its unlayered rules override Tailwind utilities, so a class in `.tsx` can silently do nothing; prefer Tailwind and primitives.
+
+## 7. Stitch
+
+When generating mockups in Stitch, paste §1 tokens, §2 rules and §3 copy rules into the prompt, then check the result against §6. Stitch output is a proposal; this file decides.
