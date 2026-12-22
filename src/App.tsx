@@ -13,6 +13,7 @@ import PartyPinModal from './components/PartyPinModal';
 import { User, EventData } from './types';
 import { useUser } from './hooks/useUser';
 import { useRequireIdentity, IdentityIntent } from './hooks/useRequireIdentity';
+import { buildOptionPayload, buildCommentPayload } from './utils/payloads';
 import { useWebSocket } from './hooks/useWebSocket';
 import { useToast } from './components/ui/toastContext';
 import { addVisitedEvent, getPinToken, savePinToken, clearPinToken } from './utils/storage';
@@ -140,8 +141,22 @@ function AppContent() {
 
   // Chỉ hỏi danh tính khi thao tác; đăng nhập xong thì làm tiếp đúng thao tác đó (T2.2)
   const runIntent = (intent: IdentityIntent) => {
-    if (intent.type === 'CREATE_EVENT') setIsCreateModalOpen(true);
-    else if (intent.type === 'VOTE') handleVoteToggle(intent.eventId, intent.optionId);
+    if (intent.type === 'CREATE_EVENT') {
+      setIsCreateModalOpen(true);
+      return;
+    }
+    if (intent.type === 'VOTE') {
+      handleVoteToggle(intent.eventId, intent.optionId);
+      return;
+    }
+    if (!currentUser) return;
+    if (intent.type === 'ADD_OPTION') {
+      handleAddOption(
+        buildOptionPayload(currentUser, intent.eventId, intent.optType, intent.value)
+      );
+    } else if (intent.type === 'ADD_COMMENT') {
+      handleAddComment(buildCommentPayload(currentUser, intent.eventId, intent.content));
+    }
   };
   const openSignIn = useCallback(() => setIsJoinModalOpen(true), []);
   const { requireIdentity, cancelPending } = useRequireIdentity({
@@ -448,6 +463,7 @@ function AppContent() {
                   currentUser={currentUser}
                   onBack={() => navigateToEvent(null)}
                   onVoteToggle={handleVoteWithIdentity}
+                  onRequireIdentity={requireIdentity}
                   onAddOption={handleAddOption}
                   onAddComment={handleAddComment}
                   onLockEvent={handleLockEvent}

@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from './ui/toastContext';
+import { IdentityIntent } from '../hooks/useRequireIdentity';
+import { buildOptionPayload, buildCommentPayload } from '../utils/payloads';
 import { BillSplitterModal } from './BillSplitterModal';
 import { EventHeader } from './event/EventHeader';
 import { EventLockedBanner } from './event/EventLockedBanner';
@@ -24,6 +26,8 @@ interface EventDetailProps {
   onLockEvent: (lockData: LockPayload) => void;
   onUnlockEvent: (eventId: string) => void;
   onDeleteEvent: (eventId: string) => Promise<void>;
+  // Chưa có danh tính: giao ý định cho App (mở đăng nhập rồi làm tiếp)
+  onRequireIdentity?: (intent: IdentityIntent) => void;
 }
 
 export default function EventDetail({
@@ -37,6 +41,7 @@ export default function EventDetail({
   onLockEvent,
   onUnlockEvent,
   onDeleteEvent,
+  onRequireIdentity,
 }: EventDetailProps) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
@@ -170,19 +175,11 @@ export default function EventDetail({
 
   const handleSendComment = (text: string) => {
     if (!currentUser) {
-      onAddComment(null);
+      if (onRequireIdentity) onRequireIdentity({ type: 'ADD_COMMENT', eventId, content: text });
+      else onAddComment(null);
       return;
     }
-    onAddComment({
-      eventId,
-      userId: currentUser.id,
-      userName: currentUser.name,
-      userRole: currentUser.role,
-      content: text,
-      userNickname: currentUser.nickname || currentUser.name,
-      userRealName: currentUser.realName || '',
-      userEmail: currentUser.email || '',
-    });
+    onAddComment(buildCommentPayload(currentUser, eventId, text));
   };
 
   const handleAddSuggest = (type: 'datetime' | 'location' | 'beer', value: string) => {
@@ -200,20 +197,13 @@ export default function EventDetail({
     }
 
     if (!currentUser) {
-      onAddOption(null);
+      if (onRequireIdentity)
+        onRequireIdentity({ type: 'ADD_OPTION', eventId, optType: type, value });
+      else onAddOption(null);
       return;
     }
 
-    onAddOption({
-      eventId,
-      optType: type,
-      value,
-      creatorId: currentUser.id,
-      creatorName: currentUser.name,
-      userNickname: currentUser.nickname || currentUser.name,
-      userRealName: currentUser.realName || '',
-      userEmail: currentUser.email || '',
-    });
+    onAddOption(buildOptionPayload(currentUser, eventId, type, value));
   };
 
   const handleConfirmLock = (data: {

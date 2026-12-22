@@ -123,6 +123,25 @@ test.describe('F3 Mở link / vào kèo', () => {
     await expect(optionRow(page, 'Quán Hỏi Sau').locator('.vote-count')).toHaveText('1');
   });
 
+  test('D3: bình luận khi chưa đăng nhập được gửi sau khi đăng ký', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ F3c');
+    const ev = await createEvent(request, host);
+    await page.goto(`/events/${ev.id}`);
+    await page.getByRole('textbox', { name: 'Viết bình luận của bạn...' }).fill('Tới liền!');
+    await page.getByRole('button', { name: 'Gửi' }).click();
+
+    const join = page.getByRole('dialog', { name: /Vào Sòng Nhậu/ });
+    await join.getByRole('button', { name: 'Tạo Tài Khoản Khách Mới' }).click();
+    await join.getByRole('textbox', { name: /Tên đăng nhập/ }).fill(`d3c_${Date.now()}`);
+    await join.getByRole('textbox', { name: /Mật khẩu/ }).fill('pass1234');
+    await join.getByRole('textbox', { name: /Tên thật/i }).fill('Khách D3c');
+    await join.getByRole('textbox', { name: /Biệt Danh/ }).fill('Nói Sau');
+    await join.getByRole('button', { name: /XÁC NHẬN ĐĂNG KÝ/ }).click();
+
+    await expect(page.getByRole('heading', { name: /Bàn Luận \(1\)/ })).toBeVisible();
+    await expect(page.getByText('Tới liền!')).toBeVisible();
+  });
+
   test('D3: đóng hộp đăng nhập thì huỷ thao tác', async ({ page, request }) => {
     const host = await registerGuest(request, 'Chủ F3b');
     const ev = await createEvent(request, host, { places: ['Quán Huỷ'] });
