@@ -167,6 +167,32 @@ test.describe('F4 Vote, đề xuất, bình luận', () => {
     await watcherCtx.close();
   });
 
+  test('T2.1: khách chưa đăng nhập vẫn nhận cập nhật real-time', async ({
+    page,
+    browser,
+    request,
+  }) => {
+    const host = await registerGuest(request, 'Chủ T21');
+    const ev = await createEvent(request, host, { places: ['Quán Ẩn Danh'] });
+
+    // Khách chưa đăng nhập: đóng hộp đăng nhập đang tự bật (@current) rồi chỉ xem
+    await page.goto(`/events/${ev.id}`);
+    await page
+      .getByRole('dialog', { name: /Vào Sòng Nhậu/ })
+      .getByRole('button', { name: /Đóng|Close/ })
+      .click();
+    await expect(optionRow(page, 'Quán Ẩn Danh').locator('.vote-count')).toHaveText('0');
+
+    const voterCtx = await browser.newContext();
+    const voter = await voterCtx.newPage();
+    await signInAs(voter, host);
+    await voter.goto(`/events/${ev.id}`);
+    await optionRow(voter, 'Quán Ẩn Danh').locator('.vote-button').click();
+
+    await expect(optionRow(page, 'Quán Ẩn Danh').locator('.vote-count')).toHaveText('1');
+    await voterCtx.close();
+  });
+
   test('đề xuất địa điểm mới và gửi bình luận', async ({ page, request }) => {
     const host = await registerGuest(request, 'Chủ F4b');
     const ev = await createEvent(request, host);
