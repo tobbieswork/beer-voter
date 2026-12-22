@@ -88,12 +88,12 @@
 
 ## 6. Success Metrics Summary
 
-| Metric                     | Target      | Actual Outcome                     |
-| :------------------------- | :---------- | :--------------------------------- |
-| Raw palette classes in TSX | 0           | **0**                              |
-| Hardcoded hex in TSX       | 0           | **0**                              |
-| Largest component          | <= 400 lines| **373 lines** (BillSplitterModal)  |
-| Component count <= 400     | 100%        | **100% (33/33 files <= 373 lines)**|
-| Test suites                | >= 8        | **13 test suites (49 tests)**      |
-| Prettier failures          | 0           | **0**                              |
-| Production Build           | Clean       | **Clean in 2.03s**                 |
+| Metric                     | Target       | Actual Outcome                      |
+| :------------------------- | :----------- | :---------------------------------- |
+| Raw palette classes in TSX | 0            | **0**                               |
+| Hardcoded hex in TSX       | 0            | **0**                               |
+| Largest component          | <= 400 lines | **373 lines** (BillSplitterModal)   |
+| Component count <= 400     | 100%         | **100% (33/33 files <= 373 lines)** |
+| Test suites                | >= 8         | **13 test suites (49 tests)**       |
+| Prettier failures          | 0            | **0**                               |
+| Production Build           | Clean        | **Clean in 2.03s**                  |

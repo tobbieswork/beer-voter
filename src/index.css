@@ -78,6 +78,14 @@
   --color-green: var(--accent-green);
   --color-red: var(--accent-red);
   --color-input: var(--border-input);
+  /* Tên kiểu Material 3 đã được dùng trong component nhưng trước đây chưa khai báo,
+     nên các class bg-primary, text-primary, bg-primary-container... không có tác dụng (K-15) */
+  --color-primary: var(--accent-gold-text);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-surface: var(--surface);
+  --color-surface-container: var(--surface-container);
+  --color-border-glass: var(--border-glass);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);

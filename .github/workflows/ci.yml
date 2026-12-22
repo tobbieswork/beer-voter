@@ -65,3 +65,5 @@ jobs:
         run: npm ci --prefer-offline --no-audit --no-fund
       - name: Build
         run: npm run build
+      - name: Check Tailwind classes map to real tokens
+        run: node scripts/find-undefined-classes.mjs
