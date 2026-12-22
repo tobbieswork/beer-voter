@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Beer, LogIn, LogOut, QrCode, Globe, Menu, Lightbulb } from 'lucide-react';
-import QRCode from 'qrcode';
+import { Beer, LogIn, LogOut, QrCode, Globe, Menu } from 'lucide-react';
+import { DeviceLinkModal } from './DeviceLinkModal';
 import { User } from '../types';
-import { Modal, Button } from './ui';
+import { Button } from './ui';
 
 interface HeaderProps {
   currentUser: User | null;
@@ -15,34 +15,7 @@ interface HeaderProps {
 export default function Header({ currentUser, onGoHome, onSignOut, onSignIn }: HeaderProps) {
   const [showQrModal, setShowQrModal] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const { t, i18n } = useTranslation();
-
-  useEffect(() => {
-    if (!showQrModal || !currentUser) {
-      return;
-    }
-
-    let isMounted = true;
-    const rawData = JSON.stringify(currentUser);
-    const syncUrl = `${window.location.origin}${window.location.pathname}?authData=${btoa(
-      unescape(encodeURIComponent(rawData))
-    )}`;
-
-    void QRCode.toDataURL(syncUrl, { width: 180, margin: 1 })
-      .then((url) => {
-        if (isMounted) {
-          setQrDataUrl(url);
-        }
-      })
-      .catch((err: unknown) => {
-        console.error('Lỗi tạo mã QR:', err);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [showQrModal, currentUser]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -258,46 +231,12 @@ export default function Header({ currentUser, onGoHome, onSignOut, onSignIn }: H
         </div>
       )}
 
-      {/* QR Sync Modal */}
-      {showQrModal && currentUser && (
-        <Modal
-          isOpen={true}
-          onClose={() => setShowQrModal(false)}
-          maxWidth="sm"
-          title={
-            <div className="flex flex-col items-center">
-              <div className="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center mb-2 shadow-sm">
-                <QrCode className="w-6 h-6 text-primary" />
-              </div>
-              <span>{t('header.qr_title')}</span>
-            </div>
-          }
-          description={t('header.qr_description_1')}
-        >
-          <div className="text-center">
-            <div className="flex justify-center bg-white p-3 rounded-2xl mb-4 w-[200px] h-[200px] mx-auto shadow-glass items-center border border-glass">
-              {qrDataUrl ? (
-                <img src={qrDataUrl} alt="QR Code" className="w-[180px] h-[180px] object-contain" />
-              ) : (
-                <div className="text-text-secondary text-xs">Đang tạo mã QR...</div>
-              )}
-            </div>
-
-            <div className="text-xs text-text-secondary bg-bg-secondary border border-glass rounded-xl p-3 mb-5 text-left flex items-start gap-2">
-              <Lightbulb className="w-4 h-4 text-gold-text shrink-0 mt-0.5" />
-              <span>{t('header.qr_description_2')}</span>
-            </div>
-
-            <Button
-              variant="primary"
-              className="w-full justify-center"
-              onClick={() => setShowQrModal(false)}
-            >
-              {t('header.qr_close')}
-            </Button>
-          </div>
-        </Modal>
-      )}
+      {/* Đăng nhập thiết bị khác bằng QR (mã dùng một lần) */}
+      <DeviceLinkModal
+        isOpen={showQrModal && Boolean(currentUser)}
+        onClose={() => setShowQrModal(false)}
+        authToken={currentUser?.token}
+      />
     </header>
   );
 }

@@ -23,6 +23,7 @@ import {
 import { buildOptionPayload, buildCommentPayload } from './utils/payloads';
 import { useWebSocket } from './hooks/useWebSocket';
 import { useToast } from './components/ui/toastContext';
+import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { addVisitedEvent, getPinToken, savePinToken, clearPinToken } from './utils/storage';
 
 function AppContent() {
@@ -61,53 +62,60 @@ function AppContent() {
     currentEventId && (needsPinModal || (isPinProtected && !hasPinToken && !isCreator))
   );
 
+  // Đăng nhập thiết bị khác bằng QR: link dạng /?link=<mã dùng một lần>.
+  // Thay cho ?authData= cũ (chứa cả token, ai cầm link cũng giả mạo được).
+  const [pendingLinkUser, setPendingLinkUser] = useState<User | null>(null);
+  const redeemedCodes = useRef(new Set<string>());
+  const currentUserRef = useRef(currentUser);
+  useEffect(() => {
+    currentUserRef.current = currentUser;
+  }, [currentUser]);
+
   useEffect(() => {
     const urlParams = new URLSearchParams(location.search);
-    const authDataParam = urlParams.get('authData');
-    const syncUserParam = urlParams.get('syncUser');
-    const targetUserParam = authDataParam || syncUserParam;
+    const code = urlParams.get('link');
+    const hadLegacy = urlParams.has('authData') || urlParams.has('syncUser');
+    if (!code && !hadLegacy) return;
 
-    if (targetUserParam) {
-      let decodedUser: User | null = null;
+    // Xoá mã khỏi thanh địa chỉ ngay, để không lưu vào lịch sử
+    urlParams.delete('link');
+    urlParams.delete('authData');
+    urlParams.delete('syncUser');
+    const newSearch = urlParams.toString();
+    navigate(location.pathname + (newSearch ? `?${newSearch}` : '') + location.hash, {
+      replace: true,
+    });
+    if (!code || redeemedCodes.current.has(code)) return;
+    redeemedCodes.current.add(code);
+
+    const redeem = async () => {
       try {
-        decodedUser = JSON.parse(decodeURIComponent(escape(atob(targetUserParam))));
-      } catch (err) {
-        console.error('Failed to decode user data from sync parameters:', err);
-      }
-
-      if (decodedUser && decodedUser.id) {
-        const performLogin = () => {
-          loginUser(decodedUser!);
-          showToast(
-            '🍻 ' +
-              (authDataParam
-                ? 'Đồng bộ tài khoản thành công!'
-                : 'Đồng bộ tài khoản người tạo thành công!')
-          );
+        const res = await fetch('/api/auth/device-link/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        const d = (await res.json()) as Omit<User, 'name'> & { token: string };
+        const linked: User = {
+          ...d,
+          name: d.realName ? `${d.nickname} (${d.realName})` : d.nickname,
         };
-
-        if (!currentUser) {
-          // Auto login if not logged in
-          performLogin();
-        } else if (currentUser.id !== decodedUser.id) {
-          // Prompt switch account if logged in with different ID
-          if (window.confirm(t('header.sync_confirm'))) {
-            logoutUser();
-            performLogin();
-          }
-          // If already logged in as the same user, do nothing
+        const current = currentUserRef.current;
+        if (current && current.id === linked.id) {
+          toast.show(t('device_link.already'), { type: 'info' });
+        } else if (current) {
+          setPendingLinkUser(linked);
+        } else {
+          loginUser(linked);
+          toast.show(t('device_link.success'), { type: 'success' });
         }
+      } catch {
+        toast.show(t('device_link.redeem_failed'), { type: 'error' });
       }
-
-      // Clean the query parameters from URL safely
-      urlParams.delete('authData');
-      urlParams.delete('syncUser');
-      const newSearch = urlParams.toString();
-      navigate(location.pathname + (newSearch ? `?${newSearch}` : '') + location.hash, {
-        replace: true,
-      });
-    }
-  }, [currentUser, currentEventId, loginUser, logoutUser, showToast, t, location, navigate]);
+    };
+    void redeem();
+  }, [location, navigate, loginUser, toast, t]);
 
   // 1. Tự động đồng bộ URL (Router mini) -> Giờ dùng react-router
   const navigateToEvent = useCallback(
@@ -510,6 +518,25 @@ function AppContent() {
       </main>
 
       {/* Modal yêu cầu nhập biệt danh và định danh khi vào sòng hoặc tạo kèo */}
+      <ConfirmDialog
+        isOpen={Boolean(pendingLinkUser)}
+        title={t('device_link.switch_title')}
+        message={t('device_link.switch_message', {
+          current: currentUser?.nickname ?? '',
+          next: pendingLinkUser?.nickname ?? '',
+        })}
+        confirmLabel={t('device_link.switch_confirm')}
+        cancelLabel={t('device_link.switch_cancel')}
+        onCancel={() => setPendingLinkUser(null)}
+        onConfirm={() => {
+          if (!pendingLinkUser) return;
+          logoutUser();
+          loginUser(pendingLinkUser);
+          setPendingLinkUser(null);
+          toast.show(t('device_link.success'), { type: 'success' });
+        }}
+      />
+
       <GuestJoinModal
         // Không chồng lên hộp nhập PIN (K-3): nhập PIN trước, hỏi danh tính sau
         isOpen={isJoinModalOpen && !showPinModal}

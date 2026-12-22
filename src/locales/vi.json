@@ -154,5 +154,26 @@
     "loading": "Đang tải…",
     "retry": "Thử lại",
     "offline": "Mất kết nối. Đang kết nối lại…"
+  },
+  "device_link": {
+    "description": "Mở camera trên thiết bị kia và quét mã này để đăng nhập cùng tài khoản.",
+    "loading": "Đang tạo mã QR",
+    "qr_alt": "Mã QR đăng nhập thiết bị khác",
+    "expires_in": "Mã hết hạn sau {{time}}",
+    "expired": "Mã đã hết hạn.",
+    "regenerate": "Tạo mã mới",
+    "copy_link": "Sao chép link đăng nhập",
+    "copied": "Đã sao chép link. Mở link trên thiết bị kia trong 3 phút.",
+    "copy_failed": "Không sao chép được. Hãy quét mã QR.",
+    "safety": "Mã chỉ dùng được 1 lần và hết hạn sau 3 phút. Đừng gửi cho người khác.",
+    "need_login": "Bạn cần đăng nhập để tạo mã.",
+    "error_generic": "Không tạo được mã QR. Vui lòng thử lại.",
+    "success": "🍻 Đã đăng nhập bằng mã QR!",
+    "already": "Thiết bị này đã đăng nhập đúng tài khoản đó.",
+    "redeem_failed": "Mã QR đã hết hạn hoặc đã được dùng. Tạo mã mới trên thiết bị đang đăng nhập.",
+    "switch_title": "Chuyển tài khoản?",
+    "switch_message": "Thiết bị này đang đăng nhập bằng {{current}}. Chuyển sang {{next}}?",
+    "switch_confirm": "Chuyển tài khoản",
+    "switch_cancel": "Giữ tài khoản hiện tại"
   }
 }

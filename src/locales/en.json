@@ -154,5 +154,26 @@
     "loading": "Loading…",
     "retry": "Try again",
     "offline": "Connection lost. Reconnecting…"
+  },
+  "device_link": {
+    "description": "Open the camera on the other device and scan this code to sign in to the same account.",
+    "loading": "Creating QR code",
+    "qr_alt": "QR code to sign in on another device",
+    "expires_in": "Code expires in {{time}}",
+    "expired": "The code has expired.",
+    "regenerate": "New code",
+    "copy_link": "Copy sign-in link",
+    "copied": "Link copied. Open it on the other device within 3 minutes.",
+    "copy_failed": "Could not copy. Please scan the QR code.",
+    "safety": "The code works once and expires after 3 minutes. Do not share it.",
+    "need_login": "Sign in first to create a code.",
+    "error_generic": "Could not create the QR code. Please try again.",
+    "success": "🍻 Signed in with QR code!",
+    "already": "This device is already signed in to that account.",
+    "redeem_failed": "The QR code has expired or was already used. Create a new one on the signed-in device.",
+    "switch_title": "Switch account?",
+    "switch_message": "This device is signed in as {{current}}. Switch to {{next}}?",
+    "switch_confirm": "Switch account",
+    "switch_cancel": "Keep current account"
   }
 }

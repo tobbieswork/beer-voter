@@ -1,5 +1,6 @@
 import React, { useId, useRef } from 'react';
 import { X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useDialogBehavior } from './useDialogBehavior';
 
@@ -52,7 +53,8 @@ export const Modal: React.FC<ModalProps> = ({
   const isSheet = placement === 'sheet';
   const labelledBy = !ariaLabel && title ? titleId : undefined;
 
-  return (
+  // Portal ra body: cha có backdrop-filter/transform (như header) sẽ làm 'fixed' bị lệch và cắt mất hộp thoại
+  return createPortal(
     <div
       className={`fixed inset-0 z-[1000] flex justify-center bg-[rgba(35,25,20,0.5)] backdrop-blur-md animate-fade-in ${
         isSheet ? 'items-end md:items-center md:p-6' : 'items-center p-4 sm:p-6'
@@ -108,6 +110,7 @@ export const Modal: React.FC<ModalProps> = ({
 
         <div className="modal-content-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

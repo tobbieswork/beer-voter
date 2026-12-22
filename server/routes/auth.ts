@@ -5,7 +5,8 @@ import { OAuth2Client } from 'google-auth-library';
 import { readDB, insertUser, upsertUser, hashPassword, verifyPassword } from '../db/store.js';
 import { DBUser } from '../db/types.js';
 import { verifyGoogleToken } from '../utils/auth.js';
-import { signAuthToken } from '../utils/jwt.js';
+import { signAuthToken, verifyAuthToken } from '../utils/jwt.js';
+import { createDeviceLinkCode, redeemDeviceLinkCode } from '../utils/deviceLink.js';
 
 const router = Router();
 const googleOAuthClient = new OAuth2Client();
@@ -379,6 +380,46 @@ router.post('/guest', (req: Request, res: Response) => {
     realName: user.realName,
     username: user.username,
     token,
+  });
+});
+
+// ================= ĐĂNG NHẬP THIẾT BỊ KHÁC BẰNG QR =================
+// Thiết bị đang đăng nhập xin một mã dùng một lần (3 phút); QR chỉ chứa mã này.
+router.post('/device-link', (req: Request, res: Response) => {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const payload = token ? verifyAuthToken(token) : null;
+  if (!payload) return res.status(401).json({ message: 'Bạn cần đăng nhập để tạo mã QR.' });
+
+  const user = (readDB().users || []).find((u) => u.id === payload.userId);
+  if (!user) return res.status(404).json({ message: 'Không tìm thấy tài khoản.' });
+
+  const { code, expiresAt } = createDeviceLinkCode(user.id);
+  res.json({ code, expiresAt });
+});
+
+// Thiết bị mới đổi mã lấy phiên đăng nhập của cùng tài khoản
+router.post('/device-link/redeem', (req: Request, res: Response) => {
+  const code = typeof req.body?.code === 'string' ? req.body.code : '';
+  const userId = code ? redeemDeviceLinkCode(code) : null;
+  if (!userId) {
+    return res.status(410).json({ message: 'Mã QR đã hết hạn hoặc đã được dùng.' });
+  }
+  const user = (readDB().users || []).find((u) => u.id === userId);
+  if (!user) return res.status(404).json({ message: 'Không tìm thấy tài khoản.' });
+
+  res.json({
+    id: user.id,
+    nickname: user.nickname,
+    realName: user.realName,
+    username: user.username,
+    email: user.email,
+    avatar: user.avatar,
+    googleId: user.googleId,
+    githubId: user.githubId,
+    authMethod: user.authMethod,
+    role: user.role,
+    token: signAuthToken(user),
   });
 });
 
