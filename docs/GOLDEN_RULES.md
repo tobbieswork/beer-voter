@@ -92,7 +92,7 @@ React 19’s compiler and ESLint rules strictly flag synchronous `setState` call
 ### Rule 2.2: Craft Pollen Design System (Material Design 3) & Tokens
 
 - **Authoritative Specification**: All UI implementations must strictly adhere to [`design.md`](file:///Users/tobbiesng/Code/beer-voter/design.md).
-- **Design System**: **Craft Pollen (Material Design 3)** light theme featuring warm cream canvas (`#FFF8F6`), rich amber primary (`#B86200`), and rounded pill architecture.
+- **Design System**: **Craft Pollen** light theme featuring warm cream canvas (`#FFF8F6`), amber primary fill (`#A35700`), amber text (`#8E4A00`, class `text-gold-text`), and rounded pill architecture. Values and contrast rules are in `design.md` §1.
 - **Styling Standards**:
   - Use Tailwind CSS v4 `@theme` design tokens defined in [`src/index.css`](file:///Users/tobbiesng/Code/beer-voter/src/index.css):
     - Colors: `bg-bg-primary`, `bg-bg-secondary`, `bg-bg-card`, `bg-bg-card-hover`, `bg-gold`, `text-gold`, `text-text-primary`, `text-text-secondary`, `border-glass`, etc.
@@ -159,7 +159,7 @@ npm run build
 
 **Quality Gate Requirement**:
 
-- `npm run lint` must output `0 problems (0 errors, 0 warnings)`.
+- `npm run lint` must output 0 errors. Warnings are allowed only from the spec 003 UI guards (`no-alert`, `no-restricted-syntax`) while the migration runs, and their count must not go up: `npm run ui:audit` must pass. Every other warning must be fixed.
 - `npx tsc --noEmit` must output no errors.
 - `npm run format:check` must output `All matched files use Prettier code style!`.
 - `npm run build` must succeed without warnings or chunk compilation errors.

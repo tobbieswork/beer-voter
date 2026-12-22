@@ -15,8 +15,8 @@ npm run preview     # Vite preview of production build
 ```
 
 No `typecheck` script — always run `npx tsc --noEmit` after changes (type errors won't block dev/build).
-No automated tests — `tests/` directory exists but is empty.
-Verify in order: `npm run lint` then `npx tsc --noEmit` then `npm run format:check`.
+Tests: `npx vitest run` (unit/component, `tests/**`), `npm run e2e` (Playwright, `tests/e2e/`, phone + desktop, builds and starts its own server on 127.0.0.1:4173 with a throwaway DB). `npm run e2e:baseline` stores screenshots + axe results.
+Verify in order: `npm run lint` → `npx tsc --noEmit` → `npm run format:check` → `npx vitest run` → `npm run ui:audit` → `npm run e2e` (UI changes).
 
 ## Golden Rules for Agents
 
@@ -57,16 +57,13 @@ React 19 with `react-router-dom`. State management encapsulated in custom hooks 
 
 Shared interfaces (`User`, `EventData`, `EventOption`, `EventVote`, `EventComment`, `OptionPayload`, `CommentPayload`, `LockPayload`) are exported from `src/types/index.ts`. Import them from `'../types'` (relative to `src/components/`).
 
-## Styling: Global CSS, no framework
+## Styling: Craft Pollen tokens + Tailwind v4
 
-- **No CSS framework** (no Tailwind, no CSS modules, no styled-components).
-- All styles are global, concentrated in two files:
-  - `src/App.css` (~1819 lines) — component styles, responsive breakpoints, animations, modals
-  - `src/index.css` (~104 lines) — `:root` CSS variables, resets, base styles
-- CSS variables in `:root` (`index.css`) define the dark amber/gold glassmorphism theme. Use `var(--accent-gold)`, `var(--bg-card)`, etc.
-- Common class patterns: `.card-pub`, `.btn-primary`, `.btn-secondary`, `.modal-overlay`, `.modal-pub`, `.form-group`
-- Responsive: 4 breakpoints at 1024px, 768px, 480px, 360px + iOS `@supports (padding: max(0px))` for safe-area insets
-- When adding a new component, add its CSS to `App.css` (not a separate file) and use existing patterns
+- **[design.md](design.md) is the rulebook** (tokens, components, copy, flows). Read it before any UI change.
+- Light **Craft Pollen** theme only. Tokens live in `src/index.css` (`:root` + Tailwind `@theme`): `bg-gold` (primary fill), `text-gold-text` (amber as text), `text-text-muted`, `border-input`, etc.
+- New UI uses Tailwind classes and the primitives in `src/components/ui/`. Do not add new rules to `src/App.css`; it is being reduced to base styles and keyframes (spec 003).
+- Lint warns on `alert`/`confirm`, raw `<button>` outside `ui/`, `i18n.language === …` ternaries and hex colours. Do not add new ones; `npm run ui:audit` fails CI if a count goes up.
+- Responsive: phone-first, breakpoints 360 / 480 / 768 / 1024 px, plus iOS safe-area insets.
 
 ### Font
 

@@ -132,11 +132,11 @@ ESLint (`eslint.config.js`):
   - `JSXOpeningElement[name.name='button']` outside `src/components/ui/**`.
   - `BinaryExpression[left.property.name='language'][operator='===']` (i18n ternary).
   - `Literal[value=/#[0-9a-fA-F]{3,8}\b/]` in `src/components/**`.
-- `jsx-a11y` recommended rules.
+- `eslint-plugin-jsx-a11y` was planned but does not support ESLint 10 yet; axe in E2E covers it.
 
 Rules are introduced as `warn` in M0 and switched to `error` per folder as each folder is migrated, so the build never breaks mid-way. No `eslint-disable` (GOLDEN_RULES).
 
-`scripts/ui-audit.sh` prints the PRD §1.1 counts; CI fails if a count goes up.
+`scripts/ui-audit.mjs (`npm run ui:audit`)` prints the PRD §1.1 counts; CI fails if a count goes up.
 
 Playwright (`tests/e2e/`): starts `npm run build && npm start` on `127.0.0.1` with a seeded `db.json` copy, two projects (phone 390×844, desktop 1280×800), `@axe-core/playwright` on each screen, `toHaveScreenshot` for key states.
 
@@ -150,7 +150,7 @@ Each task: tests first, then code; one conventional commit; lint → `npx tsc --
 | :---------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------- |
 | T0.1        | Playwright + axe harness, F1–F5 characterization tests of **current** behaviour                                                                                         | —          |
 | T0.2        | Token changes §1 + before/after screenshots for the gate                                                                                                                | T0.1       |
-| T0.3        | ESLint guards (warn) + `scripts/ui-audit.sh` + CI step                                                                                                                  | —          |
+| T0.3        | ESLint guards (warn) + `scripts/ui-audit.mjs (`npm run ui:audit`)` + CI step                                                                                            | —          |
 | T0.4        | `design.md` rewritten as rulebook; `AGENTS.md`, `GOLDEN_RULES.md` point to it                                                                                           | T0.2       |
 | **Gate M0** | User reviews flow map, state matrix, token screenshots                                                                                                                  |            |
 | T1.1        | Toast provider + queue; replace `toastMsg`                                                                                                                              | T0.3       |

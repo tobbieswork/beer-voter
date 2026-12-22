@@ -1,185 +1,128 @@
-# 🍻 BeerVote — Design System & UI Specification for Stitch
+# BeerVote Design Rulebook (Craft Pollen)
 
-> **Document Purpose**: This specification provides complete design guidance, component hierarchy, visual tokens, layout architectures, and screen-by-screen blueprints for **Stitch** to generate cohesive, high-fidelity UI designs for **BeerVote**.
->
-> **Active Design System**: **Craft Pollen (Material Design 3)** (`assets/184dc696cd5c4eb2bf1d74b487a84659`)  
-> **Nocturnal Companion**: **Cyber Pub Glassmorphism** (`assets/8bbc9a62b14d435f9377b256d08b0ef7`)
+This file is the **single source of truth** for BeerVote UI. Code, `AGENTS.md`, `docs/GOLDEN_RULES.md` and Stitch prompts follow it. When this file and the code disagree, fix the code or update this file in the same commit.
 
----
-
-## 1. Executive Summary & Brand Identity
-
-### 1.1 Product Overview
-
-**BeerVote** (_"Kèo Nhậu Tới Bến"_) is a real-time, social decision-making web application tailored for friend groups, colleagues, and beer enthusiasts. It eliminates endless group chat debates by turning happy-hour planning into a fast, fun, and democratic voting game.
-
-### 1.2 Core Value Proposition
-
-- **Frictionless Onboarding**: No account required. Friends join instantly with 1-click humorous nicknames (e.g., _"Chiến Thần Diệt Mồi"_, _"Beer Master"_) or Google OAuth.
-- **Real-Time Multiplayer Voting**: Live WebSockets synchronize votes, newly proposed pub venues, beer choices, and banter across all devices instantly without page refresh.
-- **The "Chốt Kèo" (Lock-In) Climax**: Event hosts freeze voting with a celebratory lock-in, crowned with winning selections and a real-time countdown timer with humorous drinking slogans.
-- **PIN-Protected Pub Rooms**: 6-digit party PINs for private groups with seamless device sharing via QR codes.
-
-### 1.3 Brand Persona & Atmosphere
-
-- **Aesthetic**: _Craft Pollen (Material Design 3)_ — channels the warmth, communal hospitality, and artisanal craftsmanship of craft brewing through the disciplined, expressive framework of Material Design 3.
-- **Tone & Voice**: Celebratory, witty, energetic, warm, and distinctly Vietnamese drinking culture blended with modern craft brewery aesthetics.
-- **Metaphors**: Foaming pint glasses, golden malt grains, roasted chestnuts, clinking mugs (🍻), pub meters, and diamond beer ranks (💎).
+- Theme: **Craft Pollen**, light only. Warm cream canvas, amber primary, rounded pill shapes. No dark theme.
+- Tone: warm, witty, Vietnamese drinking culture ("Kèo Nhậu Tới Bến"). Fun lives in copy and illustration, never in broken or surprising UI.
+- Scope and roadmap: [docs/specs/003-ui-ux-standardization](docs/specs/003-ui-ux-standardization/prd.md).
 
 ---
 
-## 2. Visual Design System: Craft Pollen (Material Design 3)
+## 1. Tokens
 
-### 2.1 Color Palette & Role Mapping
+Defined once in `src/index.css` (`:root` + Tailwind `@theme`). Use the Tailwind class or `var(--…)`. Never a hex in `.tsx` (lint warns, will error).
 
-```
-+--------------------------------------------------------------------------+
-|  SURFACE CONTAINERS & CANVAS                                             |
-|  [#FFF8F6] Surface Canvas     [#FFF1EB] Container Low  [#FEEAE1] Default |
-|  [#F8E4DC] Container High     [#F2DFD6] Highest        [#FFFFFF] Lowest  |
-+--------------------------------------------------------------------------+
-|  ARTISANAL CRAFT BREWERY ACCENTS                                         |
-|  [#8E4A00] / [#B86200] Warm Amber Primary                                |
-|  [#77574E] Roasted Chestnut Secondary                                    |
-|  [#6C5D2F] Harvest Grain / Hops Gold Tertiary                            |
-+--------------------------------------------------------------------------+
-|  OUTLINES & TYPOGRAPHY                                                   |
-|  [#231914] On-Surface Text    [#554337] On-Surface Variant                |
-|  [#887365] Outline            [#DBC2B1] Outline Variant                  |
-+--------------------------------------------------------------------------+
-```
+### 1.1 Colour
 
-| Token Name                                | Hex Value | Usage / Description                                                         |
-| :---------------------------------------- | :-------- | :-------------------------------------------------------------------------- |
-| `surface` / `--bg-primary`                | `#FFF8F6` | Soft, warm cream canvas establishing a welcoming, luminous backdrop         |
-| `surface-container-low`                   | `#FFF1EB` | Subtle background grouping layer for list items and section clusters        |
-| `surface-container` / `--bg-card`         | `#FEEAE1` | Default card background and floating action bar backdrop                    |
-| `surface-container-high`                  | `#F8E4DC` | Elevated modules, nested sheets, and interactive item wells                 |
-| `surface-container-highest`               | `#F2DFD6` | Active pressed states, search bars, and segmented button wells              |
-| `primary` / `--accent-gold`               | `#B86200` | Drives primary voting actions, key callouts, and main CTA buttons           |
-| `primary-hover`                           | `#8E4A00` | Deep honey amber for active hover and press states                          |
-| `secondary`                               | `#77574E` | Roasted chestnut: handles secondary buttons and supporting UI elements      |
-| `tertiary`                                | `#6C5D2F` | Harvest grain / hops gold: tasting notes, award badges, ABV/IBU micro-stats |
-| `on-surface` / `--text-primary`           | `#231914` | Deep espresso high-contrast text for headlines and titles                   |
-| `on-surface-variant` / `--text-secondary` | `#554337` | Roasted chestnut text for body copy, subtitles, and labels                  |
-| `outline` / `--text-muted`                | `#887365` | Boundary definition for unfocused inputs and structural dividing lines      |
-| `outline-variant` / `--border-glass`      | `#DBC2B1` | Soft, low-contrast borders for resting cards, chips, and dividers           |
-| `error` / `--accent-red`                  | `#BA1A1A` | Danger state, locked badges, and destructive actions                        |
-| `success` / `--accent-green`              | `#2E6C38` | Active session indicators and confirmed checkmarks                          |
+| Role              | CSS var               | Tailwind              | Value     | Use                                                 |
+| :---------------- | :-------------------- | :-------------------- | :-------- | :-------------------------------------------------- |
+| Canvas            | `--bg-primary`        | `bg-bg-primary`       | `#FFF8F6` | Page background                                     |
+| Container low     | `--bg-secondary`      | `bg-bg-secondary`     | `#FFF1EB` | Section wells, list groups                          |
+| Card              | `--bg-card`           | `bg-bg-card`          | `#FEEAE1` | Cards, dialogs, sheets                              |
+| Card hover / high | `--bg-card-hover`     | `bg-bg-card-hover`    | `#F8E4DC` | Hover, pressed wells                                |
+| Input fill        | `--bg-input`          | `bg-white`            | `#FFFFFF` | Text fields                                         |
+| Primary fill      | `--accent-gold`       | `bg-gold`             | `#A35700` | Primary buttons, active chips, focus border         |
+| Primary hover     | `--accent-gold-hover` | `bg-gold-hover`       | `#8E4A00` | Hover / pressed on primary                          |
+| Primary as text   | `--accent-gold-text`  | `text-gold-text`      | `#8E4A00` | Links, active tab label, amber headings, badge text |
+| Text              | `--text-primary`      | `text-text-primary`   | `#231914` | Titles, body                                        |
+| Text secondary    | `--text-secondary`    | `text-text-secondary` | `#554337` | Supporting text, labels                             |
+| Text muted        | `--text-muted`        | `text-text-muted`     | `#73604F` | Hints, metadata, placeholders                       |
+| Input border      | `--border-input`      | `border-input`        | `#887365` | Text fields, PIN digits, checkboxes                 |
+| Decorative border | `--border-glass`      | `border-glass`        | `#DBC2B1` | Card outlines, dividers (never the only cue)        |
+| Success           | `--accent-green`      | `text-green`          | `#2E6C38` | Confirmed, live                                     |
+| Error / danger    | `--accent-red`        | `text-red`            | `#BA1A1A` | Errors, destructive buttons, locked badge           |
 
-### 2.2 Elevation & Depth (M3 Tonal Stepped Paradigm)
+Rules:
 
-- **Level 0 (Flat)**: `Surface` (`#FFF8F6`). Unraised background views, clean sheet backdrops. Zero shadow.
-- **Level 1 (Card & In-List Surfaces)**: `Surface Container Low` (`#FFF1EB`) with a crisp `1px` border of `Outline Variant` (`#DBC2B1`). Ambient shadow: `0px 1px 3px 1px rgba(119, 87, 78, 0.08)`.
-- **Level 2 (Active Interactive Cards & Scrolled Bars)**: `Surface Container` (`#FEEAE1`). Ambient shadow: `0px 2px 6px 2px rgba(119, 87, 78, 0.12)`.
-- **Level 3 (Floating Action Button & Bottom Sheets)**: `Surface Container High` (`#F8E4DC`). Ambient shadow: `0px 4px 12px 3px rgba(184, 98, 0, 0.16)`. Warm amber radiance provides physical lift.
-- **Level 4 & 5 (Dialogs, Overlays)**: `Surface Container Highest` (`#F2DFD6`) with deep ambient diffusion: `0px 8px 24px 4px rgba(119, 87, 78, 0.20)`.
+- **Contrast**: text ≥ 4.5:1 on its background; input borders, focus rings and icons that carry meaning ≥ 3:1. The values above pass on every surface in the table; a new pair must be checked before use (`axe` runs in E2E).
+- **Primary fill vs primary text**: `bg-gold` with white text for buttons. For amber _text_ always use `text-gold-text`, because `#A35700` text drops below 4.5:1 on darker cards.
+- Do not use raw Tailwind palettes (`amber-500`, `stone-*`, `gray-*`) in components.
 
-### 2.3 Typography
+### 1.2 Type
 
-- **Headlines & Display**: `Outfit` (Rounded geometric curves that mirror pill shapes and beer foam).
-- **Body & Technical Data**: `Inter` or `Outfit` (Optimal readability for vote counts, timestamps, and venue addresses).
-- **Hierarchy Scale**:
-  - **Display 1 (Hero Title)**: 32px–40px / Weight 800 / Letter-spacing: -0.02em
-  - **Headline 2 (Section Title)**: 22px–26px / Weight 700 / Line-height 1.25
-  - **Title (Card Header)**: 18px–20px / Weight 600 / Line-height 1.3
-  - **Body 1 (Main Text, Options)**: 15px–16px / Weight 400–500
-  - **Body 2 (Metadata, Labels)**: 13px–14px / Weight 400
-  - **Badge / Micro (Status, Counters)**: 11px–12px / Weight 700 / Uppercase / Letter-spacing: 0.04em
+Font: `Outfit` (300–800), fallback `Inter`, system UI.
 
-### 2.4 Shapes & Curvature
+| Style    | Size / weight                              | Use                     |
+| :------- | :----------------------------------------- | :---------------------- |
+| Display  | 32–40 px / 800, tracking -0.02em           | Page hero               |
+| Headline | 22–26 px / 700                             | Section and page titles |
+| Title    | 18–20 px / 600                             | Card titles             |
+| Body     | 15–16 px / 400–500                         | Main text, options      |
+| Label    | 13–14 px / 500                             | Form labels, metadata   |
+| Micro    | 11–12 px / 700, uppercase, tracking 0.04em | Badges, counters        |
 
-- **Pill / Fully Rounded (`rounded-full` / `9999px`)**: Primary CTA buttons, voting tally pills, search bars, filter chips, navigation indicators, and FABs.
-- **Extra Large Containers (`rounded-2xl` / `1.5rem` / `24px`)**: Applied to primary cards, modal dialogs, and bottom sheets.
-- **Medium Elements (`rounded-lg` / `12px`–`16px`)**: Secondary input fields and tag wrappers.
+Minimum body size on phone is 15 px. Inputs are ≥ 16 px so iOS does not zoom.
+
+### 1.3 Space, size, shape
+
+- Spacing steps (px): 4, 8, 12, 16, 24, 32, 48. Page padding 16 phone, 24 from 768 px.
+- Touch targets ≥ 44 × 44 px, including icon buttons and vote buttons.
+- Radius: pill (`rounded-full`) for buttons, chips, inputs, search; 24 px for cards, dialogs, sheets; 12 px for small wells.
+- Elevation: flat canvas, card = border + `shadow-glass`, floating (dock, sheet) = `shadow-gold`.
+- Breakpoints: 360, 480, 768, 1024 px. Layout is phone-first.
+
+### 1.4 Motion
+
+- UI transitions 150–200 ms ease-out. Nothing that blocks input.
+- Decorative motion (`BeerBubbles`, rock, pulse) stops under `prefers-reduced-motion: reduce`.
+
+### 1.5 Focus
+
+One focus style everywhere: `2px solid var(--accent-gold-text)` outline, 2 px offset, on `:focus-visible`. Never remove the outline without this replacement.
 
 ---
 
-## 3. Screen Specifications: Home Lounge (`a82883fcf8a64573a4c9cd19cf6c766e`)
+## 2. Components
 
-### 3.1 Top Bar / Header
+Shared primitives live in `src/components/ui/` and are the only place allowed to render raw `<button>` (lint).
 
-- **Brand Mark**: Minimalist geometric beer mug merged with vote badge ("🍻 BeerVote") + subtitle _"Kèo Nhậu Tới Bến"_.
-- **Language Selector**: Pill toggle (`🇻🇳 VI | 🇬🇧 EN`).
-- **User Profile Capsule**: Pill container displaying active user nickname (e.g. _"🍗 Chiến Thần Diệt Mồi"_ or Google Avatar) + status indicator.
+| Component                                                 | Status | Required states                                                                          |
+| :-------------------------------------------------------- | :----- | :--------------------------------------------------------------------------------------- |
+| Button (primary, secondary, outline, ghost, danger, link) | exists | default, hover, focus-visible, active, disabled, loading (`aria-busy`, no double submit) |
+| IconButton                                                | M1     | as Button + required `aria-label`                                                        |
+| Card, Badge, Chip                                         | exist  | Chip: selected / unselected, `aria-pressed`                                              |
+| TextField, PinField                                       | M1     | label, hint, error (`aria-invalid`, `aria-describedby`), disabled                        |
+| Modal                                                     | exists | focus trap, return focus, Esc, backdrop click; used only for short confirmations         |
+| ConfirmDialog                                             | M1     | title, consequence text, cancel + confirm; destructive uses danger button                |
+| Sheet                                                     | M1     | bottom sheet on phone, centred panel ≥ 768 px; sign-in, lock, bill splitter, share       |
+| Toast                                                     | M1     | success / error / info, queued, `aria-live="polite"`, auto-dismiss 4 s, never blocks     |
+| EmptyState, Skeleton, Banner                              | M1     | Banner: offline / reconnecting, info, warning                                            |
 
-### 3.2 Hero Welcoming & Action Section
+Rules:
 
-- **Greeting**: _"Sẵn sàng cạn ly chưa, Chiến Thần? 🍻"_
-- **Tagline**: _"Lên kèo nhanh chóng, chọn quán đỉnh cao, không lo bàn lùi."_
-- **Primary CTA**: **"+ Tạo Kèo Mới"** in radiant Warm Amber (`#B86200`), full pill shape, white text, ambient warm shadow.
-- **Quick PIN Room Entry Card**:
-  - Container: Soft container fill (`#FFF1EB`) with outline (`#DBC2B1`).
-  - Title: _"🔑 Vào nhanh bằng mã PIN 6 số"_
-  - Input: 6-digit numeric input with placeholder _"Nhập mã PIN phòng..."_.
-  - Action Button: _"Vào Phòng →"_.
-
-### 3.3 "Kèo Đang Chờ Bạn" (Active Sessions / Bento Cards)
-
-- **Card 1: Active Live Voting Session**:
-  - Title: _"Thứ Sáu Bùng Nổ 🚀"_
-  - Creator Tag: _"👑 Tạo bởi Alex"_
-  - Status Pill: Glowing green pulse dot + _"🟢 Đang Vote (Live)"_ + vote tally.
-  - Top Leading Picks Preview (with beer foam progress meters):
-    - 🕒 `19:30 Thứ 6 (67% • 6 votes)`
-    - 📍 `Bia Hơi Vỉa Hè Bờ Sông (70% • 7 votes)`
-    - 🍺 `Craft IPA Hoa Bia Thơm Nồng (5 votes)`
-  - Attendees Stack: Overlapping avatar bubbles.
-  - Action: _"Vào Bình Chọn Ngay →"_.
-- **Card 2: Locked / Finalized Session ("Chốt Kèo")**:
-  - Title: _"Mừng Lương Về 🎉"_
-  - Creator Tag: _"👑 Tạo bởi Bảo"_
-  - Status Pill: _"🔒 ĐÃ CHỐT KÈO"_
-  - Countdown Snippet: `[02 Giờ : 15 Phút]` nữa khai tiệc.
-  - Confirmed Winner: _"🏆 Quán Lẩu Dê Đồng Quê • 19:00 Hôm Nay"_.
-  - Action: _"Xem Địa Điểm & Chỉ Đường 📍"_.
-
-### 3.4 Drinking Stats Widget (Pub Meter)
-
-- Frosted container banner:
-  - _"🍻 3 kèo đã tham gia • 48 ly cạn cùng anh em tuần này! Cấp bậc: Bợm Nhậu Kim Cương 💎"_
-
-### 3.5 Past Events Accordion ("Kèo Cũ Đã Tàn")
-
-- Muted cards displaying historical parties with participant totals and dates.
-
-### 3.6 Bottom Navigation Dock
-
-- Fixed bottom M3 navigation dock with frosted pill:
-  - **Lounge** (Active pill indicator)
-  - **Kèo Của Tôi**
-  - **Quán Ngon**
-  - **Hồ Sơ**
+- **No `alert()` / `confirm()`**. Use Toast, inline error, or ConfirmDialog.
+- **No stacked modals.** At most one dialog or sheet at a time. Steps of a flow are routes, not modals.
+- Every async action shows progress on the control that started it and is idempotent from the user's view.
+- Icons come from `lucide-react`. Emoji are decoration in copy only, never the only label of a control.
 
 ---
 
-## 4. Screen Specifications: Voting Room (`c3a788dba19e43c082609b2744e0ed01`)
+## 3. Copy and language
 
-- **Top Bar**: Back navigation to Lounge, party title, host badge, QR share button.
-- **Winner / Countdown Banner**: Real-time flip countdown blocks with rotating slogans.
-- **3 Voting Pillars**:
-  1. 🕒 **Thời Gian (When)**: Leading date option cards with vote counts, avatar stacks, and "+1 Vote" / "✓ Đã vote" toggles.
-  2. 📍 **Địa Điểm (Where)**: Venue cards with Google Maps links and address badges.
-  3. 🍺 **Loại Bia (Drink)**: Craft & draught beer option chips.
-- **Inline Proposal Bar**: Quick "+ Đề xuất quán / giờ mới" input.
-- **Banter Drawer**: Live commentary feed with 1-tap reaction chips (`🍻 Cạn ly!`, `🏃‍♂️ Đang tới!`, `🍕 Gọi mồi đê!`).
-- **Sticky Host Action**: Floating Amber **"🔒 Chốt Kèo"** button.
+- Vietnamese first, English second. All UI strings live in `src/locales/vi.json` and `en.json` and are read with `t()`. No `i18n.language === 'en' ? … : …` in components (lint).
+- Same word for the same thing everywhere: **Kèo** (event), **Chủ Kèo** (host), **Chốt kèo** (lock), **Đề xuất** (propose), **Bình chọn / Vote**.
+- Error messages say what happened and what to do next ("Sai mã PIN. Kiểm tra lại với Chủ Kèo.").
+- `aria-label`s are translated too.
 
 ---
 
-## 5. Technical Implementation Mapping
+## 4. Flows and states
 
-```
-Stitch Token                   CSS Variable                Tailwind Utility
------------------------------------------------------------------------------
-surface                        --bg-primary                bg-bg-primary
-surface-container-low          --bg-secondary              bg-bg-secondary
-surface-container              --bg-card                   bg-bg-card
-surface-container-high         --bg-card-hover             bg-bg-card-hover
-primary (#B86200)              --accent-gold               bg-gold, text-gold
-primary-hover (#8E4A00)        --accent-gold-hover         hover:bg-gold-hover
-on-surface (#231914)           --text-primary              text-text-primary
-on-surface-variant (#554337)   --text-secondary            text-text-secondary
-outline (#887365)              --text-muted                text-text-muted
-outline-variant (#DBC2B1)      --border-glass              border-border-glass
-```
+The five core flows (Lounge, Create, Join/PIN, Vote-Propose-Comment, Lock-Result-Bill) and the state matrix every screen must cover are defined in [tech-spec §2–3](docs/specs/003-ui-ux-standardization/tech-spec.md). Key rules:
+
+- **Viewing needs no identity.** Ask for a nickname or login only when the user acts; after sign-in, resume the action they started.
+- Party **PIN** is still required before viewing a protected event (server-enforced).
+- Back and reload never lose the user's place. Drafts survive reload.
+- Navigation dock has **2 tabs**: Lounge and Kèo Của Tôi.
+- Each screen designs: loading, empty, error, offline/reconnecting, and where relevant locked, PIN-required, not-found.
+
+---
+
+## 5. Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run format:check`, `npx vitest run`, `npm run ui:audit`, `npm run e2e` (Playwright phone 390×844 + desktop 1280×800, axe: 0 serious/critical as the target).
+- `npm run e2e:baseline` stores screenshots for before/after review in `docs/specs/003-ui-ux-standardization/baseline/`.
+
+## 6. Stitch
+
+When generating mockups in Stitch, paste §1 tokens and §2 rules into the prompt. Stitch output is a proposal; this file decides.

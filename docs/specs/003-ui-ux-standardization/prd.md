@@ -115,7 +115,7 @@ Note on D3: the **party PIN** stays required before viewing a PIN-protected even
 
 ## 5. Success Metrics
 
-- All targets in §1.1 met, measured by a script in CI (`scripts/ui-audit.sh`).
+- All targets in §1.1 met, measured by a script in CI (`scripts/ui-audit.mjs (`npm run ui:audit`)`).
 - 0 failing contrast pairs from §1.2.
 - 0 console errors during the 5 E2E flows.
 
