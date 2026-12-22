@@ -1,5 +1,11 @@
 import { test, expect, Page, Locator } from '@playwright/test';
-import { registerGuest, createEvent, signInAs, trackConsoleErrors } from './helpers';
+import {
+  registerGuest,
+  createEvent,
+  signInAs,
+  trackConsoleErrors,
+  seriousA11yViolations,
+} from './helpers';
 
 /*
  * Test đặc tả hành vi HIỆN TẠI (characterization) cho 5 luồng chính F1–F5.
@@ -20,6 +26,78 @@ const optionRow = (page: Page, text: string) =>
 // Bỏ qua lỗi tải tài nguyên Google (không có mạng hoặc client ID trong test).
 const IGNORED = [/accounts\.google\.com|gsi|Failed to load resource/i];
 const relevant = (errors: string[]) => errors.filter((e) => !IGNORED.some((re) => re.test(e)));
+
+test.describe('Routes (spec 003 T2.3)', () => {
+  test('/mine mở thẳng được, nút Back về Lounge', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ Mine');
+    const mine = await createEvent(request, host);
+    await signInAs(page, host);
+    await page.goto('/');
+    await page.getByRole('navigation').getByRole('link', { name: 'Kèo Của Tôi' }).click();
+    await expect(page).toHaveURL(/\/mine$/);
+    await expect(page.getByRole('heading', { name: mine.title })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto('/mine');
+    await expect(page.getByRole('heading', { name: mine.title })).toBeVisible();
+  });
+
+  test('/new khi chưa đăng nhập: nhắc đăng nhập và mở hộp đăng nhập', async ({ page }) => {
+    await page.goto('/new');
+    await expect(page.getByRole('heading', { name: 'Đăng nhập để tạo kèo' })).toBeVisible();
+    await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: /Vào Sòng Nhậu/ })).toBeVisible();
+  });
+
+  test('/new giữ bản nháp khi tải lại; Hủy khi đã nhập dở thì hỏi', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ Nháp');
+    await signInAs(page, host);
+    await page.goto('/new');
+    await page.getByRole('textbox', { name: /Tên Buổi Tiệc/ }).fill('Nháp thử');
+    await page.reload();
+    await expect(page.getByRole('textbox', { name: /Tên Buổi Tiệc/ })).toHaveValue('Nháp thử');
+
+    await page.getByRole('button', { name: /^Hủy$/ }).click();
+    const ask = page.getByRole('alertdialog', { name: /Bỏ bản nháp/ });
+    await expect(ask).toBeVisible();
+    await ask.getByRole('button', { name: 'Tiếp tục soạn' }).click();
+    await expect(page).toHaveURL(/\/new$/);
+
+    await page.getByRole('button', { name: /^Hủy$/ }).click();
+    await page.getByRole('button', { name: 'Bỏ bản nháp', exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto('/new');
+    await expect(page.getByRole('textbox', { name: /Tên Buổi Tiệc/ })).toHaveValue('');
+  });
+
+  test('/join: mã sai báo lỗi tại ô nhập và ở lại trang', async ({ page }) => {
+    await page.goto('/join');
+    await page.getByRole('textbox', { name: /Mã phòng/ }).fill('khongcoma');
+    await page.getByRole('button', { name: 'Vào', exact: true }).click();
+    await expect(page.getByText(/Không tìm thấy kèo với mã này/)).toBeVisible();
+    await expect(page).toHaveURL(/\/join$/);
+  });
+
+  test('/new, /join và trang không tìm thấy không có lỗi a11y nghiêm trọng', async ({
+    page,
+    request,
+  }) => {
+    const host = await registerGuest(request, 'Chủ A11y');
+    await signInAs(page, host);
+    for (const route of ['/new', '/join', '/khong/co']) {
+      await page.goto(route);
+      await page.getByRole('heading', { level: 2 }).first().waitFor();
+      expect(await seriousA11yViolations(page), route).toEqual([]);
+    }
+  });
+
+  test('đường dẫn không có thật hiện trang không tìm thấy', async ({ page }) => {
+    await page.goto('/khong/co/trang/nay');
+    await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible();
+    await page.getByRole('button', { name: 'Về Lounge' }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+});
 
 test('/api/ping báo nơi lưu dữ liệu (test chạy không có Supabase nên là local)', async ({
   request,
@@ -52,7 +130,8 @@ test.describe('F1 Lounge', () => {
     await signInAs(page, host);
 
     await page.goto('/');
-    await page.getByRole('navigation').getByRole('button', { name: 'Kèo Của Tôi' }).click();
+    await page.getByRole('navigation').getByRole('link', { name: 'Kèo Của Tôi' }).click();
+    await expect(page).toHaveURL(/\/mine$/);
     await expect(page.getByRole('heading', { name: mine.title })).toBeVisible();
     await expect(page.getByRole('heading', { name: theirs.title })).toHaveCount(0);
   });
@@ -67,7 +146,9 @@ test.describe('F2 Tạo kèo', () => {
 
     await page.goto('/');
     await page.getByRole('button', { name: /Tạo Tiệc Mới/ }).click();
-    const dialog = page.getByRole('dialog', { name: /Tạo Tiệc Mới/ });
+    await expect(page).toHaveURL(/\/new$/);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    const dialog = page.locator('main');
     await dialog.getByRole('textbox', { name: /Tên Buổi Tiệc/ }).fill(title);
     await dialog.getByRole('button', { name: /^Hôm nay/ }).click();
     await dialog.getByRole('button', { name: /^Bia Hơi Vỉa Hè/ }).click();
@@ -97,7 +178,8 @@ test.describe('F2 Tạo kèo', () => {
     await join.getByRole('textbox', { name: /Biệt Danh/ }).fill('Thử Nghiệm');
     await join.getByRole('button', { name: /XÁC NHẬN ĐĂNG KÝ/ }).click();
 
-    await expect(page.getByRole('dialog', { name: /Tạo Tiệc Mới/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/new$/);
+    await expect(page.getByRole('heading', { name: /Tạo Tiệc Mới/ })).toBeVisible();
     // Trên điện thoại header ẩn biệt danh, nên kiểm tra danh tính đã lưu
     expect(await page.evaluate(() => localStorage.getItem('beervote_user_nickname'))).toBe(
       'Thử Nghiệm'
@@ -225,8 +307,10 @@ test.describe('F3 Mở link / vào kèo', () => {
     const ev = await createEvent(request, host);
     await signInAs(page, host);
     await page.goto('/');
+    await page.getByRole('link', { name: /Vào bằng mã phòng/ }).click();
+    await expect(page).toHaveURL(/\/join$/);
     await page.getByRole('textbox', { name: /Mã phòng/ }).fill(ev.id);
-    await page.getByRole('button', { name: 'Vào →' }).click();
+    await page.getByRole('button', { name: 'Vào', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/events/${ev.id}`));
     await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
   });

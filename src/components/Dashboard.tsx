@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Beer, KeyRound, Flame, Search, Plus, Lock, AlertCircle } from 'lucide-react';
+import { Beer, KeyRound, Flame, Search, Plus, Lock } from 'lucide-react';
 import { PubMeter } from './dashboard/PubMeter';
 import { EventCard } from './dashboard/EventCard';
 import { NavigationDock, NavTab } from './NavigationDock';
@@ -10,6 +11,8 @@ import { getVisitedEvents } from '../utils/storage';
 
 interface DashboardProps {
   events: EventData[];
+  // Lounge (/) hoặc Kèo Của Tôi (/mine), do route quyết định
+  view: NavTab;
   onSelectEvent: (eventId: string | null) => void;
   onCreateEventClick: () => void;
   currentUser?: User | null;
@@ -17,16 +20,15 @@ interface DashboardProps {
 
 export default function Dashboard({
   events,
+  view,
   onSelectEvent,
   onCreateEventClick,
   currentUser,
 }: DashboardProps) {
   const { t, i18n } = useTranslation();
-  const [activeTab, setActiveTab] = useState<NavTab>('lounge');
+  const activeTab = view;
   const [filterStatus, setFilterStatus] = useState<'all' | 'voting' | 'locked'>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [pinInput, setPinInput] = useState('');
-  const [pinError, setPinError] = useState('');
 
   const formatDate = (isoStr: string) => {
     try {
@@ -91,27 +93,6 @@ export default function Dashboard({
     return matchesFilter && matchesSearch;
   });
 
-  const handlePinSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = pinInput.trim();
-    if (!trimmed) {
-      setPinError(
-        i18n.language === 'en'
-          ? 'Please enter a Room ID or PIN!'
-          : 'Vui lòng nhập mã phòng hoặc mã PIN!'
-      );
-      return;
-    }
-    const found = events.find((ev) => ev.id === trimmed || ev.id.startsWith(trimmed));
-    if (found) {
-      setPinError('');
-      onSelectEvent(found.id);
-    } else {
-      setPinError('');
-      onSelectEvent(trimmed);
-    }
-  };
-
   return (
     <div className="dashboard-container pb-20">
       {/* 1. Hero Section */}
@@ -140,51 +121,25 @@ export default function Dashboard({
           </Button>
         </div>
 
-        {/* Quick PIN Room Entry Card */}
+        {/* Lối vào bằng mã phòng: trang /join */}
         <div className="quick-pin-card mt-6">
-          <form
-            onSubmit={handlePinSubmit}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-          >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0 shadow-sm">
+              <div
+                aria-hidden="true"
+                className="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0 shadow-sm"
+              >
                 <KeyRound className="w-5 h-5 text-primary" />
               </div>
-              <div className="min-w-0 flex-1">
-                <h4 className="font-bold text-sm text-text-primary">
-                  {i18n.language === 'en'
-                    ? 'Quick Join via Room ID / PIN'
-                    : 'Vào nhanh bằng Mã Phòng / PIN'}
-                </h4>
-                <p className="text-xs text-text-secondary">
-                  {i18n.language === 'en'
-                    ? 'Enter the room code or PIN to jump straight in'
-                    : 'Nhập mã phòng ví dụ: evt_... để vào tiệc ngay'}
-                </p>
-              </div>
+              <p className="min-w-0 flex-1 text-sm text-text-secondary">{t('join.link_hint')}</p>
             </div>
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <input
-                type="text"
-                placeholder={i18n.language === 'en' ? 'Room ID / PIN...' : 'Mã phòng / PIN...'}
-                value={pinInput}
-                onChange={(e) => {
-                  setPinInput(e.target.value);
-                  setPinError('');
-                }}
-                className="rounded-full border border-glass bg-white px-4 py-2 text-xs font-medium text-text-primary outline-none transition-colors focus:border-gold w-full sm:w-48 shadow-sm"
-              />
-              <Button type="submit" variant="primary" size="sm">
-                {i18n.language === 'en' ? 'Join →' : 'Vào →'}
-              </Button>
-            </div>
-          </form>
-          {pinError && (
-            <div className="text-xs text-red mt-2 font-medium flex items-center gap-1">
-              <AlertCircle className="w-3.5 h-3.5" />
-              <span>{pinError}</span>
-            </div>
-          )}
+            <Link
+              to="/join"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-input px-5 text-sm font-bold text-gold-text"
+            >
+              {t('join.link')}
+            </Link>
+          </div>
         </div>
       </Card>
 
@@ -292,11 +247,7 @@ export default function Dashboard({
       )}
 
       {/* Floating Bottom Navigation Dock (Craft Pollen M3) */}
-      <NavigationDock
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        onCreateEventClick={onCreateEventClick}
-      />
+      <NavigationDock activeTab={activeTab} onCreateEventClick={onCreateEventClick} />
     </div>
   );
 }

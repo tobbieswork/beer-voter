@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import React from 'react';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import Dashboard from '../../src/components/Dashboard';
 import { EventData, User } from '../../src/types';
 
@@ -63,50 +63,49 @@ describe('Dashboard Component - Navigation Dock & Filtering (US-5)', () => {
     },
   ];
 
-  it('switches between Lounge and My Events correctly filtering to exactly the hosted and visited events', () => {
-    // Setup visited events in storage
-    localStorage.setItem(
-      'beervote_visited_events',
-      JSON.stringify(['ev_2_visited', 'ev_3_visited'])
-    );
-
+  const renderDashboard = (view: 'lounge' | 'my-events') =>
     render(
-      <Dashboard
-        events={mockEvents}
-        onSelectEvent={vi.fn()}
-        onCreateEventClick={vi.fn()}
-        currentUser={mockUser}
-      />
+      <MemoryRouter>
+        <Dashboard
+          events={mockEvents}
+          view={view}
+          onSelectEvent={vi.fn()}
+          onCreateEventClick={vi.fn()}
+          currentUser={mockUser}
+        />
+      </MemoryRouter>
     );
 
-    // In default "Lounge" tab: all 5 parties are visible
+  it('Lounge hiện cả 5 kèo', () => {
+    renderDashboard('lounge');
     expect(screen.getByText('Alice Hosted Party')).toBeInTheDocument();
     expect(screen.getByText('Visited Party A')).toBeInTheDocument();
     expect(screen.getByText('Visited Party B')).toBeInTheDocument();
     expect(screen.getByText('Unvisited Party C')).toBeInTheDocument();
     expect(screen.getByText('Unvisited Party D')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /lounge/i })).toHaveAttribute('aria-current', 'page');
+  });
 
-    // Click "My Parties" / "Kèo Của Tôi" in the bottom dock
-    const myEventsTab = screen.getByRole('button', { name: /my parties|kèo của tôi/i });
-    fireEvent.click(myEventsTab);
-
-    // US-5 scenario: Alice sees exactly the 1 hosted event and 2 visited events (3 events total)
+  it('Kèo Của Tôi chỉ hiện kèo đã tạo và kèo đã ghé (US-5)', () => {
+    localStorage.setItem(
+      'beervote_visited_events',
+      JSON.stringify(['ev_2_visited', 'ev_3_visited'])
+    );
+    renderDashboard('my-events');
     expect(screen.getByText('Alice Hosted Party')).toBeInTheDocument();
     expect(screen.getByText('Visited Party A')).toBeInTheDocument();
     expect(screen.getByText('Visited Party B')).toBeInTheDocument();
     expect(screen.queryByText('Unvisited Party C')).not.toBeInTheDocument();
     expect(screen.queryByText('Unvisited Party D')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /my parties|kèo của tôi/i })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+  });
 
-    // Dock shows "My Parties" as active
-    expect(myEventsTab.className).toContain('active');
-
-    // Switch back to "Lounge"
-    const loungeTab = screen.getByRole('button', { name: /lounge/i });
-    fireEvent.click(loungeTab);
-
-    // All events are visible again
-    expect(screen.getByText('Unvisited Party C')).toBeInTheDocument();
-    expect(screen.getByText('Unvisited Party D')).toBeInTheDocument();
-    expect(loungeTab.className).toContain('active');
+  it('không còn ô nhập mã phòng trong Lounge; có link sang /join', () => {
+    renderDashboard('lounge');
+    expect(screen.queryByRole('textbox', { name: /mã phòng|room/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /mã phòng|room/i })).toHaveAttribute('href', '/join');
   });
 });

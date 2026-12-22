@@ -1,56 +1,51 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import React from 'react';
-import { NavigationDock } from '../../src/components/NavigationDock';
+import { MemoryRouter } from 'react-router-dom';
+import { NavigationDock, NavTab } from '../../src/components/NavigationDock';
 
-describe('NavigationDock Component', () => {
-  it('renders both Lounge and My Events tabs with Lounge active by default', () => {
-    const handleTabChange = vi.fn();
-    render(<NavigationDock activeTab="lounge" onTabChange={handleTabChange} />);
+const renderDock = (activeTab: NavTab, onCreateEventClick?: () => void) =>
+  render(
+    <MemoryRouter>
+      <NavigationDock activeTab={activeTab} onCreateEventClick={onCreateEventClick} />
+    </MemoryRouter>
+  );
 
-    const loungeBtn = screen.getByRole('button', { name: /lounge/i });
-    const myEventsBtn = screen.getByRole('button', { name: /my parties|kèo của tôi/i });
-
-    expect(loungeBtn).toBeInTheDocument();
-    expect(myEventsBtn).toBeInTheDocument();
-    expect(loungeBtn.className).toContain('active');
-    expect(myEventsBtn.className).not.toContain('active');
-    expect(loungeBtn).toHaveAttribute('aria-current', 'page');
-    expect(myEventsBtn).not.toHaveAttribute('aria-current');
-  });
-
-  it('renders My Events as active when activeTab is my-events', () => {
-    const handleTabChange = vi.fn();
-    render(<NavigationDock activeTab="my-events" onTabChange={handleTabChange} />);
-
-    const loungeBtn = screen.getByRole('button', { name: /lounge/i });
-    const myEventsBtn = screen.getByRole('button', { name: /my parties|kèo của tôi/i });
-
-    expect(myEventsBtn.className).toContain('active');
-    expect(loungeBtn.className).not.toContain('active');
-    expect(myEventsBtn).toHaveAttribute('aria-current', 'page');
-  });
-
-  it('triggers onTabChange when tabs are clicked', () => {
-    const handleTabChange = vi.fn();
-    render(<NavigationDock activeTab="lounge" onTabChange={handleTabChange} />);
-
-    fireEvent.click(screen.getByRole('button', { name: /my parties|kèo của tôi/i }));
-    expect(handleTabChange).toHaveBeenCalledWith('my-events');
-
-    fireEvent.click(screen.getByRole('button', { name: /lounge/i }));
-    expect(handleTabChange).toHaveBeenCalledWith('lounge');
-  });
-
-  it('renders optional create event button when prop is provided', () => {
-    const handleCreate = vi.fn();
-    render(
-      <NavigationDock activeTab="lounge" onTabChange={vi.fn()} onCreateEventClick={handleCreate} />
+describe('NavigationDock', () => {
+  it('Lounge và Kèo Của Tôi là link tới / và /mine', () => {
+    renderDock('lounge');
+    expect(screen.getByRole('link', { name: /lounge/i })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /my parties|kèo của tôi/i })).toHaveAttribute(
+      'href',
+      '/mine'
     );
+  });
 
-    const createBtn = screen.getByRole('button', { name: /new party|tạo kèo/i });
-    expect(createBtn).toBeInTheDocument();
-    fireEvent.click(createBtn);
-    expect(handleCreate).toHaveBeenCalledTimes(1);
+  it('đánh dấu tab đang mở bằng aria-current và class active', () => {
+    renderDock('lounge');
+    const lounge = screen.getByRole('link', { name: /lounge/i });
+    const mine = screen.getByRole('link', { name: /my parties|kèo của tôi/i });
+    expect(lounge).toHaveAttribute('aria-current', 'page');
+    expect(lounge.className).toContain('active');
+    expect(mine).not.toHaveAttribute('aria-current');
+    expect(mine.className).not.toContain('active');
+  });
+
+  it('tab Kèo Của Tôi active khi activeTab là my-events', () => {
+    renderDock('my-events');
+    const mine = screen.getByRole('link', { name: /my parties|kèo của tôi/i });
+    expect(mine).toHaveAttribute('aria-current', 'page');
+    expect(mine.className).toContain('active');
+  });
+
+  it('nút Tạo Kèo gọi onCreateEventClick (kiểm tra danh tính ở App)', () => {
+    const onCreate = vi.fn();
+    renderDock('lounge', onCreate);
+    fireEvent.click(screen.getByRole('button', { name: /new party|tạo kèo/i }));
+    expect(onCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('không có nút Tạo Kèo khi không truyền onCreateEventClick', () => {
+    renderDock('lounge');
+    expect(screen.queryByRole('button', { name: /new party|tạo kèo/i })).not.toBeInTheDocument();
   });
 });

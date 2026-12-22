@@ -95,7 +95,14 @@
     "pin_optional": "Tùy chọn, 6 chữ số",
     "pin_set": "Đã đặt mã PIN, chỉ người biết mã mới vào được!",
     "pin_missing": "Còn thiếu {{count}} chữ số",
-    "remove_option": "Xoá {{label}} {{n}}"
+    "remove_option": "Xoá {{label}} {{n}}",
+    "discard_title": "Bỏ bản nháp?",
+    "discard_message": "Những gì bạn đã nhập cho kèo này sẽ bị xoá.",
+    "discard_confirm": "Bỏ bản nháp",
+    "discard_keep": "Tiếp tục soạn",
+    "sign_in_title": "Đăng nhập để tạo kèo",
+    "sign_in_message": "Bạn cần một biệt danh hoặc tài khoản để làm chủ kèo.",
+    "sign_in_action": "Đăng nhập"
   },
   "guest_modal": {
     "title": "Nhập Biệt Danh Của Bạn",
@@ -175,5 +182,22 @@
     "switch_message": "Thiết bị này đang đăng nhập bằng {{current}}. Chuyển sang {{next}}?",
     "switch_confirm": "Chuyển tài khoản",
     "switch_cancel": "Giữ tài khoản hiện tại"
+  },
+  "join": {
+    "title": "Vào kèo bằng mã phòng",
+    "subtitle": "Dán mã phòng bạn được chia sẻ, hoặc chỉ cần phần đầu của mã.",
+    "label": "Mã phòng",
+    "placeholder": "Ví dụ: 3f9a1c2e",
+    "submit": "Vào",
+    "link": "Vào bằng mã phòng",
+    "link_hint": "Có mã phòng trong tay? Vào thẳng kèo của bạn bè.",
+    "error_empty": "Nhập mã phòng để vào kèo.",
+    "error_short": "Nhập ít nhất 4 ký tự của mã phòng.",
+    "error_not_found": "Không tìm thấy kèo với mã này. Kiểm tra lại mã và thử lần nữa."
+  },
+  "not_found": {
+    "title": "Không tìm thấy trang",
+    "message": "Đường dẫn này không có thật hoặc đã bị xoá.",
+    "action": "Về Lounge"
   }
 }

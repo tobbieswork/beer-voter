@@ -52,8 +52,8 @@ test('@baseline chụp 5 màn hình chính', async ({ page, request }, testInfo)
   await capture(page, '1-lounge', project, report);
 
   await page.getByRole('button', { name: /Tạo Tiệc Mới/ }).click();
+  await page.waitForURL('**/new');
   await capture(page, '2-create', project, report);
-  await page.keyboard.press('Escape');
 
   await page.goto(`/events/${ev.id}`);
   await page.getByRole('heading', { level: 2, name: ev.title }).waitFor();

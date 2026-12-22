@@ -17,6 +17,7 @@ Branch `feat/003-m1-primitives` (on top of `docs/003-ui-ux-standardization` and 
 | T2.1         | Proven: guests without identity get real-time updates (no server change needed)                                                                                                           |
 | T2.2         | `useRequireIdentity` (intent in sessionStorage, survives OAuth reload)                                                                                                                    |
 | D3 wiring    | Event links open without sign-in. Vote, propose, comment, create ask for identity and continue after sign-in. Stale intents are dropped. OAuth returns to the page the user was on (K-16) |
+| T2.3         | Routes `/mine`, `/new` (draft in sessionStorage, discard confirm), `/join`, not-found. Create modal and Lounge room-code box removed; the sign-in dialog stays (identity guard)           |
 | Delete       | Delete event uses ConfirmDialog (safe button focused, clear consequence)                                                                                                                  |
 | Known issues | K-1…K-13, K-15, K-16 fixed (see `known-issues.md`); K-14 downgraded                                                                                                                       |
 
@@ -26,7 +27,6 @@ Checks at the last commit: lint 0 errors, `tsc` clean, Prettier clean, 94 unit t
 
 | Task               | Note                                                                                                                                           |
 | :----------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| T2.3               | Routes `/new`, `/join`, `/mine`, not-found (create is still a modal)                                                                           |
 | M3                 | Screen migration: 35 raw `<button>`, 139 `i18n.language` ternaries, 22 hex colours, 5 inline styles, `window.confirm` in the account-sync flow |
 | M4                 | State matrix (loading / empty / error / offline banners per screen)                                                                            |
 | M5                 | `App.css` 2063 → ≤ 300 lines, visual snapshots, final docs                                                                                     |

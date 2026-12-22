@@ -1,8 +1,8 @@
-import { useState, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Beer, Lightbulb, AlertTriangle, Rocket } from 'lucide-react';
 import { User } from '../types';
-import { Modal, Button } from './ui';
+import { Button, ConfirmDialog } from './ui';
 import {
   VI_TITLE_PRESETS,
   EN_TITLE_PRESETS,
@@ -16,23 +16,80 @@ import { PinInput } from './create-event/PinInput';
 import { OptionsSection } from './create-event/OptionsSection';
 
 interface CreateEventProps {
-  isOpen?: boolean;
   currentUser: User | null;
-  onClose: () => void;
+  onCancel: () => void;
   onCreateSuccess: (newEventId: string) => void;
 }
 
-export default function CreateEvent({
-  isOpen = true,
-  currentUser,
-  onClose,
-  onCreateSuccess,
-}: CreateEventProps) {
+// Bản nháp giữ trong sessionStorage để tải lại trang không mất; không lưu mã PIN
+export const CREATE_DRAFT_KEY = 'beervote_create_draft';
+
+interface CreateDraft {
+  title: string;
+  dateOpts: string[];
+  locOpts: string[];
+  beerOpts: string[];
+}
+
+const isStringList = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'string');
+
+function loadDraft(): CreateDraft {
+  const empty: CreateDraft = { title: '', dateOpts: [''], locOpts: [''], beerOpts: [''] };
+  try {
+    const raw = sessionStorage.getItem(CREATE_DRAFT_KEY);
+    if (!raw) return empty;
+    const d = JSON.parse(raw) as Partial<CreateDraft>;
+    return {
+      title: typeof d.title === 'string' ? d.title : '',
+      dateOpts: isStringList(d.dateOpts) ? d.dateOpts : [''],
+      locOpts: isStringList(d.locOpts) ? d.locOpts : [''],
+      beerOpts: isStringList(d.beerOpts) ? d.beerOpts : [''],
+    };
+  } catch {
+    return empty;
+  }
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(CREATE_DRAFT_KEY);
+  } catch {
+    // sessionStorage bị chặn: bỏ qua, chỉ mất tính năng nháp
+  }
+}
+
+export default function CreateEvent({ currentUser, onCancel, onCreateSuccess }: CreateEventProps) {
   const { t, i18n } = useTranslation();
-  const [title, setTitle] = useState('');
-  const [dateOpts, setDateOpts] = useState<string[]>(['']);
-  const [locOpts, setLocOpts] = useState<string[]>(['']);
-  const [beerOpts, setBeerOpts] = useState<string[]>(['']);
+  const [draft] = useState(loadDraft);
+  const [title, setTitle] = useState(draft.title);
+  const [dateOpts, setDateOpts] = useState<string[]>(draft.dateOpts);
+  const [locOpts, setLocOpts] = useState<string[]>(draft.locOpts);
+  const [beerOpts, setBeerOpts] = useState<string[]>(draft.beerOpts);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+
+  const isDirty = [title, ...dateOpts, ...locOpts, ...beerOpts].some((v) => v.trim() !== '');
+
+  // Ghi nháp mỗi khi form đổi; form trống thì xoá nháp
+  useEffect(() => {
+    try {
+      if (isDirty) {
+        sessionStorage.setItem(
+          CREATE_DRAFT_KEY,
+          JSON.stringify({ title, dateOpts, locOpts, beerOpts })
+        );
+      } else {
+        sessionStorage.removeItem(CREATE_DRAFT_KEY);
+      }
+    } catch {
+      // sessionStorage bị chặn: bỏ qua
+    }
+  }, [isDirty, title, dateOpts, locOpts, beerOpts]);
+
+  const handleCancel = () => {
+    if (isDirty) setConfirmDiscard(true);
+    else onCancel();
+  };
   const [pinDigits, setPinDigits] = useState<string[]>(['', '', '', '', '', '']);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -168,8 +225,8 @@ export default function CreateEvent({
       }
 
       const newEvent = await response.json();
+      clearDraft();
       onCreateSuccess(newEvent.id);
-      onClose();
     } catch (err) {
       console.error(err);
       setError(
@@ -183,12 +240,10 @@ export default function CreateEvent({
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={t('create_event.title')}
-      maxWidth="max-w-[620px]"
-    >
+    <section className="mx-auto w-full max-w-[620px] pb-16">
+      <h2 className="mb-3 text-2xl font-extrabold tracking-tight text-text-primary">
+        {t('create_event.title')}
+      </h2>
       <div className="flex items-center gap-2.5 mb-2">
         <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-primary shrink-0 shadow-sm">
           <Beer className="w-5 h-5" />
@@ -311,7 +366,7 @@ export default function CreateEvent({
           <Button
             variant="secondary"
             className="flex-1 justify-center min-h-[44px]"
-            onClick={onClose}
+            onClick={handleCancel}
             disabled={isSubmitting}
           >
             {t('create_event.cancel')}
@@ -331,6 +386,21 @@ export default function CreateEvent({
           </Button>
         </div>
       </form>
-    </Modal>
+
+      <ConfirmDialog
+        isOpen={confirmDiscard}
+        title={t('create_event.discard_title')}
+        message={t('create_event.discard_message')}
+        confirmLabel={t('create_event.discard_confirm')}
+        cancelLabel={t('create_event.discard_keep')}
+        destructive
+        onCancel={() => setConfirmDiscard(false)}
+        onConfirm={() => {
+          clearDraft();
+          setConfirmDiscard(false);
+          onCancel();
+        }}
+      />
+    </section>
   );
 }

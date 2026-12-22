@@ -8,6 +8,8 @@ import Dashboard from './components/Dashboard';
 import EventDetail from './components/EventDetail';
 import GuestJoinModal from './components/GuestJoinModal';
 import CreateEvent from './components/CreateEvent';
+import JoinPage from './components/JoinPage';
+import NotFoundPage from './components/NotFoundPage';
 import PartyPinModal from './components/PartyPinModal';
 
 import { User, EventData } from './types';
@@ -24,6 +26,7 @@ import { buildOptionPayload, buildCommentPayload } from './utils/payloads';
 import { useWebSocket } from './hooks/useWebSocket';
 import { useToast } from './components/ui/toastContext';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
+import { EmptyState } from './components/ui';
 import { addVisitedEvent, getPinToken, savePinToken, clearPinToken } from './utils/storage';
 
 function AppContent() {
@@ -43,7 +46,6 @@ function AppContent() {
   const [currentEventData, setCurrentEventData] = useState<EventData | null>(null);
   // Xem kèo không cần danh tính (spec 003 D3): chỉ mở khi người dùng thao tác
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [needsPinModal, setNeedsPinModal] = useState(false);
 
   // Thông báo dùng ToastProvider chung (xếp hàng, aria-live)
@@ -157,7 +159,7 @@ function AppContent() {
   // Chỉ hỏi danh tính khi thao tác; đăng nhập xong thì làm tiếp đúng thao tác đó (T2.2)
   const runIntent = (intent: IdentityIntent) => {
     if (intent.type === 'CREATE_EVENT') {
-      setIsCreateModalOpen(true);
+      navigate('/new');
       return;
     }
     // Chỉ làm tiếp khi người dùng vẫn đang ở đúng kèo đã bấm
@@ -337,7 +339,7 @@ function AppContent() {
     };
   }, [currentEventId, currentUser, wsRef]);
 
-  // Xử lý mở Modal tạo kèo nhậu (kiểm tra hồ sơ)
+  // Bấm "Tạo kèo": có danh tính thì sang /new, chưa có thì hỏi trước rồi sang /new
   const handleCreateEventClick = () => requireIdentity({ type: 'CREATE_EVENT' });
 
   const handleGuestJoinSubmit = ({
@@ -465,11 +467,53 @@ function AppContent() {
             element={
               <Dashboard
                 events={events}
+                view="lounge"
                 onSelectEvent={navigateToEvent}
                 onCreateEventClick={handleCreateEventClick}
                 currentUser={currentUser}
               />
             }
+          />
+          <Route
+            path="/mine"
+            element={
+              <Dashboard
+                events={events}
+                view="my-events"
+                onSelectEvent={navigateToEvent}
+                onCreateEventClick={handleCreateEventClick}
+                currentUser={currentUser}
+              />
+            }
+          />
+          <Route
+            path="/new"
+            element={
+              currentUser ? (
+                <CreateEvent
+                  currentUser={currentUser}
+                  onCancel={() => navigateToEvent(null)}
+                  onCreateSuccess={(newEventId) => {
+                    fetchEvents(); // Tải lại danh sách
+                    navigateToEvent(newEventId); // Chuyển thẳng tới chi tiết kèo mới tạo
+                  }}
+                />
+              ) : (
+                <section className="mx-auto w-full max-w-[520px] py-10">
+                  <EmptyState
+                    headingLevel={2}
+                    title={t('create_event.sign_in_title')}
+                    description={t('create_event.sign_in_message')}
+                    actionLabel={t('create_event.sign_in_action')}
+                    onAction={handleCreateEventClick}
+                  />
+                </section>
+              )
+            }
+          />
+          <Route
+            path="/join"
+            element={<JoinPage events={events} onSelectEvent={navigateToEvent} />}
           />
           <Route
             path="/events/:id"
@@ -514,6 +558,7 @@ function AppContent() {
               ) : null
             }
           />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
 
@@ -547,17 +592,6 @@ function AppContent() {
         onSubmit={handleGuestJoinSubmit}
         onGoogleSuccess={handleGoogleAuthSuccess}
         usedNicknames={currentEventData ? getUsedNicknames(currentEventData) : []}
-      />
-
-      {/* Modal tạo Kèo mới dành cho mọi người */}
-      <CreateEvent
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        onCreateSuccess={(newEventId) => {
-          fetchEvents(); // Tải lại danh sách
-          navigateToEvent(newEventId); // Chuyển thẳng tới chi tiết kèo mới tạo
-        }}
-        currentUser={currentUser}
       />
     </>
   );

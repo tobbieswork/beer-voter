@@ -95,7 +95,14 @@
     "pin_optional": "Optional, 6 digits",
     "pin_set": "PIN set, only people with the code can join!",
     "pin_missing": "{{count}} digits missing",
-    "remove_option": "Remove {{label}} {{n}}"
+    "remove_option": "Remove {{label}} {{n}}",
+    "discard_title": "Discard draft?",
+    "discard_message": "What you entered for this party will be deleted.",
+    "discard_confirm": "Discard draft",
+    "discard_keep": "Keep editing",
+    "sign_in_title": "Sign in to create a party",
+    "sign_in_message": "You need a nickname or an account to host a party.",
+    "sign_in_action": "Sign in"
   },
   "guest_modal": {
     "title": "Enter Your Nickname",
@@ -175,5 +182,22 @@
     "switch_message": "This device is signed in as {{current}}. Switch to {{next}}?",
     "switch_confirm": "Switch account",
     "switch_cancel": "Keep current account"
+  },
+  "join": {
+    "title": "Join with a room code",
+    "subtitle": "Paste the room code you were given, or just the first part of it.",
+    "label": "Room code",
+    "placeholder": "e.g. 3f9a1c2e",
+    "submit": "Join",
+    "link": "Join with a room code",
+    "link_hint": "Got a room code? Jump straight into a friend's party.",
+    "error_empty": "Enter a room code to join.",
+    "error_short": "Enter at least 4 characters of the room code.",
+    "error_not_found": "No party found with this code. Check it and try again."
+  },
+  "not_found": {
+    "title": "Page not found",
+    "message": "This link does not exist or was removed.",
+    "action": "Back to Lounge"
   }
 }
