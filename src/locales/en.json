@@ -9,7 +9,11 @@
     "qr_description_1": "Scan this QR code with your phone camera or other device to sync your account:",
     "qr_description_2": "Please keep this QR secret to protect your account.",
     "qr_close": "Close",
-    "sync_confirm": "You are currently logged in with a different account. Do you want to log out and log in with the shared account?"
+    "sync_confirm": "You are currently logged in with a different account. Do you want to log out and log in with the shared account?",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "switch_lang": "Chuyển sang Tiếng Việt",
+    "lang_code": "VI"
   },
   "dashboard": {
     "hero_tag": "Plan the night out together",
@@ -32,7 +36,21 @@
     "comment_count": "{{count}} comments",
     "creator": "Created by",
     "visit": "Join ➜",
-    "filter_voting": "Voting"
+    "filter_voting": "Voting",
+    "hero_greeting": "Ready to cheers, {{name}}?",
+    "no_match_title": "No matching gatherings found!",
+    "no_match_desc": "Try changing keywords or status filter to find other active sessions.",
+    "empty_desc": "Be the pioneer and fire the first shot by launching a new gathering!",
+    "create_first": "Create First Party",
+    "filters_label": "Filter by status",
+    "search_label": "Search gatherings",
+    "host_label": "Host: ",
+    "created_label": "Date Created: ",
+    "voting_hint": "Partners are actively voting and proposing options...",
+    "votes_short": "{{count}} votes",
+    "chats_short": "{{count}} chats",
+    "vote_now": "Vote Now",
+    "view_schedule": "View Schedule"
   },
   "event_detail": {
     "back": "⬅ Back",
@@ -160,7 +178,8 @@
     "confirm": "Confirm",
     "loading": "Loading…",
     "retry": "Try again",
-    "offline": "Connection lost. Reconnecting…"
+    "offline": "Connection lost. Reconnecting…",
+    "locale": "en-US"
   },
   "device_link": {
     "description": "Open the camera on the other device and scan this code to sign in to the same account.",

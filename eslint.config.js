@@ -6,6 +6,33 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import ts from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
+const COLOR_MSG = 'Không viết cứng mã màu; dùng token trong src/index.css (xem design.md).';
+const BASE_RESTRICTED = [
+  {
+    selector:
+      "BinaryExpression[operator='==='][left.type='MemberExpression'][left.property.name='language']",
+    message:
+      'Không viết chữ song ngữ bằng i18n.language === ...; thêm key vào src/locales và dùng t().',
+  },
+  { selector: 'Literal[value=/#[0-9a-fA-F]{6}\\b/]', message: COLOR_MSG },
+  { selector: 'TemplateElement[value.raw=/#[0-9a-fA-F]{6}\\b/]', message: COLOR_MSG },
+  {
+    selector: "JSXAttribute[name.name='style'][value.type='JSXExpressionContainer']",
+    message: 'Không dùng style={{…}}; dùng class Tailwind (trừ giá trị tính toán, xem design.md).',
+  },
+];
+const RAW_BUTTON = {
+  selector: "JSXOpeningElement[name.name='button']",
+  message: 'Dùng <Button> hoặc <IconButton> trong src/components/ui thay cho <button>.',
+};
+// Đã chuẩn hoá: lỗi thay vì cảnh báo
+const MIGRATED = [
+  'src/components/Header.tsx',
+  'src/components/NavigationDock.tsx',
+  'src/components/Dashboard.tsx',
+  'src/components/dashboard/**/*.tsx',
+];
+
 export default defineConfig([
   globalIgnores(['dist']),
   {
@@ -48,56 +75,28 @@ export default defineConfig([
     files: ['tests/**/*.{ts,tsx}'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
-  // Spec 003 §6: chặn các lỗi UI hay tái phát. Đang ở mức 'warn'; mỗi thư mục chuyển sang
-  // 'error' khi đã được chuẩn hoá (M3). Không dùng eslint-disable để né (GOLDEN_RULES).
+  // Spec 003 §6: chặn các lỗi UI hay tái phát. Mặc định 'warn'; thư mục/tệp nào đã chuẩn hoá
+  // (M3) thì liệt kê trong MIGRATED để chuyển sang 'error'. Không dùng eslint-disable (GOLDEN_RULES).
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: {
       'no-alert': 'warn',
-      'no-restricted-syntax': [
-        'warn',
-        {
-          selector:
-            "BinaryExpression[operator='==='][left.type='MemberExpression'][left.property.name='language']",
-          message:
-            'Không viết chữ song ngữ bằng i18n.language === ...; thêm key vào src/locales và dùng t().',
-        },
-        {
-          selector: 'Literal[value=/#[0-9a-fA-F]{6}\\b/]',
-          message: 'Không viết cứng mã màu; dùng token trong src/index.css (xem design.md).',
-        },
-        {
-          selector: 'TemplateElement[value.raw=/#[0-9a-fA-F]{6}\\b/]',
-          message: 'Không viết cứng mã màu; dùng token trong src/index.css (xem design.md).',
-        },
-      ],
+      'no-restricted-syntax': ['warn', ...BASE_RESTRICTED],
     },
   },
   {
     files: ['src/**/*.tsx'],
     ignores: ['src/components/ui/**'],
     rules: {
-      'no-restricted-syntax': [
-        'warn',
-        {
-          selector: "JSXOpeningElement[name.name='button']",
-          message: 'Dùng <Button> hoặc <IconButton> trong src/components/ui thay cho <button>.',
-        },
-        {
-          selector:
-            "BinaryExpression[operator='==='][left.type='MemberExpression'][left.property.name='language']",
-          message:
-            'Không viết chữ song ngữ bằng i18n.language === ...; thêm key vào src/locales và dùng t().',
-        },
-        {
-          selector: 'Literal[value=/#[0-9a-fA-F]{6}\\b/]',
-          message: 'Không viết cứng mã màu; dùng token trong src/index.css (xem design.md).',
-        },
-        {
-          selector: 'TemplateElement[value.raw=/#[0-9a-fA-F]{6}\\b/]',
-          message: 'Không viết cứng mã màu; dùng token trong src/index.css (xem design.md).',
-        },
-      ],
+      'no-restricted-syntax': ['warn', ...BASE_RESTRICTED, RAW_BUTTON],
+    },
+  },
+  {
+    files: MIGRATED,
+    ignores: ['src/components/ui/**'],
+    rules: {
+      'no-alert': 'error',
+      'no-restricted-syntax': ['error', ...BASE_RESTRICTED, RAW_BUTTON],
     },
   },
   prettier,

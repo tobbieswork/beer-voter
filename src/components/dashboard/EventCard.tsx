@@ -44,11 +44,11 @@ export function EventCard({ event, onSelectEvent, formatDate }: EventCardProps) 
         <h3 className="mb-2 text-xl font-bold text-text-primary leading-snug">{event.title}</h3>
         <div className="flex flex-col gap-1 text-text-secondary text-[0.85rem]">
           <span>
-            {i18n.language === 'en' ? 'Host: ' : 'Chủ sòng: '}
+            {t('dashboard.host_label')}
             <strong className="text-text-primary">{event.creatorName}</strong>
           </span>
           <span>
-            {i18n.language === 'en' ? 'Date Created: ' : 'Ngày lên kèo: '}
+            {t('dashboard.created_label')}
             {formatDate(event.createdAt)}
           </span>
         </div>
@@ -58,9 +58,7 @@ export function EventCard({ event, onSelectEvent, formatDate }: EventCardProps) 
         {event.status === 'voting' ? (
           <div className="flex items-center gap-2 italic text-text-secondary text-[0.85rem] current-status-hint">
             <Sparkles className="w-3.5 h-3.5 text-gold-text shrink-0" />
-            {i18n.language === 'en'
-              ? 'Partners are actively voting and proposing options...'
-              : 'Anh em đang tích cực vote và đề xuất ý tưởng...'}
+            {t('dashboard.voting_hint')}
           </div>
         ) : (
           <div className="flex flex-col gap-2 text-[0.85rem] locked-summary-box">
@@ -88,12 +86,12 @@ export function EventCard({ event, onSelectEvent, formatDate }: EventCardProps) 
         <div className="flex gap-3 text-text-muted text-[0.85rem] stats-row">
           <span className="stat-item flex items-center gap-1">
             <ThumbsUp className="w-3.5 h-3.5 text-green" />
-            {event.votesCount || 0} {i18n.language === 'en' ? 'votes' : 'vote'}
+            {t('dashboard.votes_short', { count: event.votesCount || 0 })}
           </span>
           <span>•</span>
           <span className="stat-item flex items-center gap-1">
             <MessageSquare className="w-3.5 h-3.5 text-gold-text" />
-            {event.commentsCount || 0} {i18n.language === 'en' ? 'chats' : 'chat'}
+            {t('dashboard.chats_short', { count: event.commentsCount || 0 })}
           </span>
         </div>
 
@@ -109,13 +107,7 @@ export function EventCard({ event, onSelectEvent, formatDate }: EventCardProps) 
             )
           }
         >
-          {event.status === 'voting'
-            ? i18n.language === 'en'
-              ? 'Vote Now'
-              : 'Vào Vote Ngay'
-            : i18n.language === 'en'
-              ? 'View Schedule'
-              : 'Xem Lịch'}
+          {event.status === 'voting' ? t('dashboard.vote_now') : t('dashboard.view_schedule')}
         </Button>
       </div>
     </div>

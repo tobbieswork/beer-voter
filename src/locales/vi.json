@@ -9,7 +9,11 @@
     "qr_description_1": "Quét mã QR này bằng camera điện thoại của bạn hoặc thiết bị khác để đồng bộ tài khoản:",
     "qr_description_2": "Vui lòng giữ bí mật mã này để bảo vệ tài khoản của bạn.",
     "qr_close": "Đóng",
-    "sync_confirm": "Bạn đang đăng nhập bằng tài khoản khác. Bạn có muốn đăng xuất và đăng nhập bằng tài khoản được chia sẻ không?"
+    "sync_confirm": "Bạn đang đăng nhập bằng tài khoản khác. Bạn có muốn đăng xuất và đăng nhập bằng tài khoản được chia sẻ không?",
+    "open_menu": "Mở menu",
+    "close_menu": "Đóng menu",
+    "switch_lang": "Switch to English",
+    "lang_code": "EN"
   },
   "dashboard": {
     "hero_tag": "Kèo Nhậu Tới Bến",
@@ -32,7 +36,21 @@
     "comment_count": "{{count}} bình luận",
     "creator": "Tạo bởi",
     "visit": "Tham gia ➜",
-    "filter_voting": "Đang bình chọn"
+    "filter_voting": "Đang bình chọn",
+    "hero_greeting": "Sẵn sàng cạn ly chưa, {{name}}?",
+    "no_match_title": "Không tìm thấy kèo nhậu phù hợp!",
+    "no_match_desc": "Thử thay đổi từ khóa hoặc bộ lọc để tìm được các kèo nhậu hấp dẫn khác.",
+    "empty_desc": "Hãy là người tiên phong phát súng lệnh bằng cách tạo một kèo nhậu mới rực rỡ!",
+    "create_first": "Tạo Kèo Nhậu Đầu Tiên",
+    "filters_label": "Lọc theo trạng thái",
+    "search_label": "Tìm kiếm kèo",
+    "host_label": "Chủ sòng: ",
+    "created_label": "Ngày lên kèo: ",
+    "voting_hint": "Anh em đang tích cực vote và đề xuất ý tưởng...",
+    "votes_short": "{{count}} vote",
+    "chats_short": "{{count}} chat",
+    "vote_now": "Vào Vote Ngay",
+    "view_schedule": "Xem Lịch"
   },
   "event_detail": {
     "back": "⬅ Quay Lại",
@@ -160,7 +178,8 @@
     "confirm": "Xác nhận",
     "loading": "Đang tải…",
     "retry": "Thử lại",
-    "offline": "Mất kết nối. Đang kết nối lại…"
+    "offline": "Mất kết nối. Đang kết nối lại…",
+    "locale": "vi-VN"
   },
   "device_link": {
     "description": "Mở camera trên thiết bị kia và quét mã này để đăng nhập cùng tài khoản.",

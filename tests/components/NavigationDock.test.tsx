@@ -25,16 +25,13 @@ describe('NavigationDock', () => {
     const lounge = screen.getByRole('link', { name: /lounge/i });
     const mine = screen.getByRole('link', { name: /my parties|kèo của tôi/i });
     expect(lounge).toHaveAttribute('aria-current', 'page');
-    expect(lounge.className).toContain('active');
     expect(mine).not.toHaveAttribute('aria-current');
-    expect(mine.className).not.toContain('active');
   });
 
   it('tab Kèo Của Tôi active khi activeTab là my-events', () => {
     renderDock('my-events');
     const mine = screen.getByRole('link', { name: /my parties|kèo của tôi/i });
     expect(mine).toHaveAttribute('aria-current', 'page');
-    expect(mine.className).toContain('active');
   });
 
   it('nút Tạo Kèo gọi onCreateEventClick (kiểm tra danh tính ở App)', () => {
