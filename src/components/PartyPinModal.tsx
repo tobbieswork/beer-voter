@@ -1,7 +1,7 @@
-import { useState, useRef, KeyboardEvent, ClipboardEvent } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LockKeyhole, AlertCircle, KeyRound } from 'lucide-react';
-import { Modal, Button } from './ui';
+import { LockKeyhole, KeyRound } from 'lucide-react';
+import { Modal, Button, PinField } from './ui';
 
 interface PartyPinModalProps {
   eventId: string;
@@ -16,76 +16,41 @@ export default function PartyPinModal({
   onSuccess,
   onBack,
 }: PartyPinModalProps) {
-  const { t, i18n } = useTranslation();
-  const [digits, setDigits] = useState(['', '', '', '', '', '']);
+  const { t } = useTranslation();
+  const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [isChecking, setIsChecking] = useState(false);
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  // Đổi key để PinField gắn lại và tự focus ô đầu sau khi nhập sai
+  const [attempt, setAttempt] = useState(0);
 
-  const handleDigitChange = (index: number, value: string) => {
-    const clean = value.replace(/\D/g, '').slice(-1);
-    const next = [...digits];
-    next[index] = clean;
-    setDigits(next);
-    setError('');
-    if (clean && index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
-    if (next.every((d) => d !== '') && next.join('').length === 6) {
-      verifyPin(next.join(''));
-    }
-  };
-
-  const handleKeyDown = (index: number, e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !digits[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-    if (pasted.length === 6) {
-      setDigits(pasted.split(''));
-      inputRefs.current[5]?.focus();
-      verifyPin(pasted);
-    }
-    e.preventDefault();
-  };
-
-  const verifyPin = async (pin: string) => {
+  const verifyPin = async (value: string) => {
+    if (isChecking) return;
     setIsChecking(true);
     setError('');
     try {
       const res = await fetch(`/api/events/${eventId}/verify-pin`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin }),
+        body: JSON.stringify({ pin: value }),
       });
-      const data = await res.json();
-      if (data.valid) {
+      const data = (await res.json()) as { valid?: boolean; pinToken?: string };
+      if (data.valid && data.pinToken) {
         onSuccess(data.pinToken);
-      } else {
-        setError(t('party_pin.error_invalid'));
-        setDigits(['', '', '', '', '', '']);
-        setTimeout(() => inputRefs.current[0]?.focus(), 50);
+        return;
       }
+      setError(t('party_pin.error_invalid'));
+      setPin('');
+      setAttempt((n) => n + 1);
     } catch {
-      setError(
-        i18n.language === 'en'
-          ? 'Connection error. Please try again!'
-          : 'Lỗi kết nối. Vui lòng thử lại!'
-      );
+      setError(t('party_pin.error_network'));
     } finally {
       setIsChecking(false);
     }
   };
 
   const handleSubmit = () => {
-    const pin = digits.join('');
     if (pin.length !== 6) {
-      setError(
-        i18n.language === 'en' ? 'Please enter all 6 digits!' : 'Vui lòng nhập đủ 6 chữ số!'
-      );
+      setError(t('party_pin.error_incomplete'));
       return;
     }
     verifyPin(pin);
@@ -96,10 +61,11 @@ export default function PartyPinModal({
       isOpen={true}
       onClose={onBack}
       maxWidth="sm"
+      ariaLabel={t('party_pin.title')}
       title={
         <div className="flex flex-col items-center">
           <div className="w-14 h-14 rounded-2xl bg-primary-container text-primary flex items-center justify-center shadow-sm mb-3">
-            <LockKeyhole className="w-7 h-7" />
+            <LockKeyhole aria-hidden="true" className="w-7 h-7" />
           </div>
           <span>{t('party_pin.title')}</span>
         </div>
@@ -116,48 +82,43 @@ export default function PartyPinModal({
         )
       }
     >
-      <div className="text-center">
-        {error && (
-          <div className="rounded-xl border border-[rgba(186,26,26,0.3)] bg-[rgba(186,26,26,0.1)] p-3 text-sm font-medium text-red mb-4 flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 text-red shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <div className="mb-6 mt-2 flex justify-center gap-1.5 sm:gap-2.5">
-          {digits.map((d, i) => (
-            <input
-              key={i}
-              ref={(el) => {
-                inputRefs.current[i] = el;
-              }}
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength={1}
-              value={d}
-              onChange={(e) => handleDigitChange(i, e.target.value)}
-              onKeyDown={(e) => handleKeyDown(i, e)}
-              onPaste={handlePaste}
-              className="h-12 w-9 sm:h-14 sm:w-12 rounded-xl border-2 border-input bg-white shadow-sm text-2xl sm:text-3xl font-bold text-text-primary text-center outline-none transition-all duration-200 focus:border-gold focus:ring-2 focus:ring-[rgba(184,98,0,0.15)] disabled:opacity-50"
-              disabled={isChecking}
-              aria-label={`Digit ${i + 1} of 6-digit PIN`}
-            />
-          ))}
+      <form
+        className="text-center"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSubmit();
+        }}
+      >
+        <div className="mb-6 mt-2">
+          <PinField
+            key={attempt}
+            label={t('party_pin.label')}
+            value={pin}
+            onChange={(v) => {
+              setPin(v);
+              if (error) setError('');
+            }}
+            onComplete={verifyPin}
+            error={error || undefined}
+            disabled={isChecking}
+            autoFocus
+            size="lg"
+          />
         </div>
 
         <div className="flex flex-col gap-2">
           <Button
+            type="submit"
             variant="primary"
             className="w-full justify-center min-h-[48px]"
-            onClick={handleSubmit}
             isLoading={isChecking}
-            disabled={isChecking || digits.some((d) => d === '')}
-            leftIcon={<KeyRound className="w-4 h-4 mr-0.5 shrink-0" />}
+            disabled={isChecking || pin.length !== 6}
+            leftIcon={<KeyRound aria-hidden="true" className="w-4 h-4 mr-0.5 shrink-0" />}
           >
             {t('party_pin.submit')}
           </Button>
           <Button
+            type="button"
             variant="secondary"
             className="w-full justify-center"
             onClick={onBack}
@@ -166,7 +127,7 @@ export default function PartyPinModal({
             {t('party_pin.cancel')}
           </Button>
         </div>
-      </div>
+      </form>
     </Modal>
   );
 }

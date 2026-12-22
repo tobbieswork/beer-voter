@@ -5,3 +5,5 @@ export * from './Badge';
 export * from './Chip';
 export * from './Toast';
 export * from './toastContext';
+export * from './TextField';
+export * from './PinField';

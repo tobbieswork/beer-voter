@@ -68,7 +68,7 @@
     "name_placeholder": "e.g., New Year Party, Weekend Reunion...",
     "desc_label": "Description (Optional)",
     "desc_placeholder": "Detailed description about the gathering...",
-    "pin_label": "Access PIN Code (Optional - 6 digits)",
+    "pin_label": "Protection PIN",
     "pin_placeholder": "e.g., 123456",
     "pin_hint": "Leave blank if you want the event to be public and freely accessible.",
     "creator_label": "Your Name",
@@ -80,7 +80,10 @@
     "option_type": "Type",
     "option_value": "Option value",
     "submit": "🚀 Create & Share",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "pin_optional": "Optional, 6 digits",
+    "pin_set": "PIN set, only people with the code can join!",
+    "pin_missing": "{{count}} digits missing"
   },
   "guest_modal": {
     "title": "Enter Your Nickname",
@@ -97,7 +100,10 @@
     "subtitle": "This gathering requires a PIN code to view and participate.",
     "submit": "Verify PIN",
     "cancel": "Cancel",
-    "error_invalid": "Incorrect PIN code. Please try again."
+    "error_invalid": "Incorrect PIN code. Please try again.",
+    "label": "6-digit PIN",
+    "error_incomplete": "Please enter all 6 digits!",
+    "error_network": "Connection error. Please try again!"
   },
   "countdown": {
     "days": "days",
@@ -124,5 +130,16 @@
       "diamond": "Diamond Drinker"
     },
     "no_parties_my_events": "You haven't joined or created any parties yet."
+  },
+  "ui": {
+    "required": "Required",
+    "optional": "Optional",
+    "pin_digit": "Digit {{n}} of 6-digit PIN",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "offline": "Connection lost. Reconnecting…"
   }
 }

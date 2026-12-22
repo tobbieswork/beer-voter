@@ -10,7 +10,7 @@ import { registerGuest, createEvent, signInAs, trackConsoleErrors } from './help
 
 async function enterPin(dialog: Locator, pin: string) {
   for (let i = 0; i < pin.length; i++) {
-    await dialog.getByRole('textbox', { name: `Digit ${i + 1} of 6-digit PIN` }).fill(pin[i]);
+    await dialog.getByRole('textbox', { name: `Số thứ ${i + 1} trong mã PIN 6 số` }).fill(pin[i]);
   }
 }
 
@@ -127,9 +127,9 @@ test.describe('F3 Mở link / vào kèo', () => {
     await expect(page.getByRole('heading', { level: 2, name: ev.title })).toHaveCount(0);
 
     // Sai PIN thì các ô tự xoá; nhập lại từ ô đầu
-    await expect(pinDialog.getByRole('textbox', { name: 'Digit 1 of 6-digit PIN' })).toHaveValue(
-      ''
-    );
+    await expect(
+      pinDialog.getByRole('textbox', { name: 'Số thứ 1 trong mã PIN 6 số' })
+    ).toHaveValue('');
     await enterPin(pinDialog, '246810');
     await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
   });

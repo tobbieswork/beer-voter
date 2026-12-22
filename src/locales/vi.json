@@ -68,7 +68,7 @@
     "name_placeholder": "Ví dụ: Tiệc tất niên, Gặp mặt cuối tuần...",
     "desc_label": "Mô Tả Tiệc (Tùy chọn)",
     "desc_placeholder": "Mô tả chi tiết hơn về buổi tiệc...",
-    "pin_label": "Mã PIN Bảo Vệ (Tùy chọn - 6 chữ số)",
+    "pin_label": "Mã PIN bảo vệ",
     "pin_placeholder": "Ví dụ: 123456",
     "pin_hint": "Bỏ trống nếu muốn tiệc công khai cho mọi người truy cập tự do.",
     "creator_label": "Tên Của Bạn",
@@ -80,7 +80,10 @@
     "option_type": "Loại",
     "option_value": "Nội dung lựa chọn",
     "submit": "🚀 Tạo Tiệc & Chia Sẻ",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "pin_optional": "Tùy chọn, 6 chữ số",
+    "pin_set": "Đã đặt mã PIN, chỉ người biết mã mới vào được!",
+    "pin_missing": "Còn thiếu {{count}} chữ số"
   },
   "guest_modal": {
     "title": "Nhập Biệt Danh Của Bạn",
@@ -97,7 +100,10 @@
     "subtitle": "Buổi tiệc này yêu cầu mã PIN để truy cập và tham gia bình chọn.",
     "submit": "Xác nhận PIN",
     "cancel": "Hủy",
-    "error_invalid": "Mã PIN không đúng, vui lòng thử lại."
+    "error_invalid": "Mã PIN không đúng, vui lòng thử lại.",
+    "label": "Mã PIN 6 số",
+    "error_incomplete": "Vui lòng nhập đủ 6 chữ số!",
+    "error_network": "Lỗi kết nối. Vui lòng thử lại!"
   },
   "countdown": {
     "days": "ngày",
@@ -124,5 +130,16 @@
       "diamond": "Bợm Nhậu Kim Cương"
     },
     "no_parties_my_events": "Bạn chưa tham gia hoặc tạo kèo nào."
+  },
+  "ui": {
+    "required": "Bắt buộc",
+    "optional": "Tùy chọn",
+    "pin_digit": "Số thứ {{n}} trong mã PIN 6 số",
+    "close": "Đóng",
+    "cancel": "Hủy",
+    "confirm": "Xác nhận",
+    "loading": "Đang tải…",
+    "retry": "Thử lại",
+    "offline": "Mất kết nối. Đang kết nối lại…"
   }
 }
