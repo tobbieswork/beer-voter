@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Flame, Settings, Lock, Unlock, Eye, EyeOff, Trash2 } from 'lucide-react';
 import Countdown from '../Countdown';
 import { EventData, User } from '../../types';
+import { Button, Card, IconButton } from '../ui';
 
 interface EventSidebarProps {
   eventData: EventData;
@@ -12,6 +13,8 @@ interface EventSidebarProps {
   onConfirmDelete: () => void;
 }
 
+// Cột phụ: đếm ngược / lời mời + bảng điều khiển của chủ kèo.
+// `contents` trên điện thoại để hai khối xen kẽ đúng thứ tự với các mục vote (xem EventDetail).
 export function EventSidebar({
   eventData,
   currentUser,
@@ -19,128 +22,111 @@ export function EventSidebar({
   onUnlock,
   onConfirmDelete,
 }: EventSidebarProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [showPartyPin, setShowPartyPin] = useState(false);
 
   const { status } = eventData;
   const isCreator = Boolean(currentUser && currentUser.id === eventData.creatorId);
+  const hostName = eventData.creatorNickname || eventData.creatorName;
 
   return (
-    <div className="detail-sidebar">
-      {/* 1. Đếm Ngược / Lời kêu gọi */}
-      {status === 'locked' && eventData.finalDateTime ? (
-        <Countdown key={eventData.finalDateTime} targetDate={eventData.finalDateTime} />
-      ) : (
-        <div className="card-pub text-center !p-6">
-          <div className="mb-2 text-primary flex justify-center">
-            <Flame className="w-10 h-10 text-amber-500" />
-          </div>
-          <h4 className="mb-2 text-[0.9rem] font-bold uppercase text-gold-text">
-            {t('event_detail.invite_title')}
-          </h4>
-          <p className="text-secondary text-[0.85rem]">{t('event_detail.invite_body')}</p>
-        </div>
-      )}
+    <div className="contents md:sticky md:top-[5.5rem] md:flex md:flex-col md:gap-6 md:self-start">
+      {/* 1. Đếm ngược / lời kêu gọi */}
+      <div className="order-2 md:order-none">
+        {status === 'locked' && eventData.finalDateTime ? (
+          <Countdown key={eventData.finalDateTime} targetDate={eventData.finalDateTime} />
+        ) : (
+          <Card className="text-center !p-6">
+            <div className="mb-2 flex justify-center">
+              <Flame aria-hidden="true" className="h-10 w-10 text-amber" />
+            </div>
+            <h3 className="mb-2 text-[0.9rem] font-bold uppercase text-gold-text">
+              {t('event_detail.invite_title')}
+            </h3>
+            <p className="text-[0.85rem] text-text-secondary">{t('event_detail.invite_body')}</p>
+          </Card>
+        )}
+      </div>
 
-      {/* 2. Quyền năng Admin (Chốt kèo / Chia sẻ link) */}
-      <div className="card-pub">
-        <h4 className="section-card-title text-[1rem] mb-3.5 flex items-center gap-2">
-          <Settings className="w-4 h-4 text-primary shrink-0" />
-          <span>
-            {i18n.language === 'en' ? 'Gathering Control Panel' : 'Bảng Điều Khiển Sòng Nhậu'}
-          </span>
-        </h4>
+      {/* 2. Bảng điều khiển */}
+      <Card className="order-3 !p-4 sm:!p-7 md:order-none">
+        <h3 className="mb-3.5 flex items-center gap-2 text-base font-bold text-text-primary">
+          <Settings aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+          <span>{t('event_detail.control_panel')}</span>
+        </h3>
 
-        <div className="admin-action-box">
+        <div className="flex flex-col gap-3">
           {isCreator ? (
             <>
               {eventData.partyPin && (
-                <div
-                  className="mb-4 flex items-center justify-between"
-                  style={{
-                    backgroundColor: 'rgba(255, 176, 0, 0.1)',
-                    border: '1px solid var(--accent-gold)',
-                    borderRadius: '12px',
-                    padding: '0.75rem 1rem',
-                  }}
-                >
-                  <span className="text-[0.85rem] text-gold-text flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5" /> {t('event_detail.pin_required')}:
+                <div className="flex items-center justify-between rounded-xl border border-gold bg-primary-container/40 px-4 py-3">
+                  <span className="flex items-center gap-1.5 text-[0.85rem] text-gold-text">
+                    <Lock aria-hidden="true" className="h-3.5 w-3.5" />
+                    {t('event_detail.pin_required')}:
                   </span>
-                  <div className="flex items-center gap-2">
-                    <strong className="text-xl tracking-widest text-gold-text font-mono">
+                  <div className="flex items-center gap-1">
+                    <strong className="font-mono text-xl tracking-widest text-gold-text">
                       {showPartyPin ? eventData.partyPin : '••••••'}
                     </strong>
-                    <button
-                      type="button"
+                    <IconButton
+                      label={showPartyPin ? t('event_detail.hide_pin') : t('event_detail.show_pin')}
+                      icon={showPartyPin ? <EyeOff /> : <Eye />}
+                      aria-pressed={showPartyPin}
                       onClick={() => setShowPartyPin(!showPartyPin)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: 'var(--accent-gold)',
-                        cursor: 'pointer',
-                        padding: '4px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                      title={showPartyPin ? 'Hide PIN' : 'View PIN'}
-                    >
-                      {showPartyPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
+                    />
                   </div>
                 </div>
               )}
               {status === 'voting' && (
-                <button
-                  className="btn-lock flex items-center justify-center gap-1.5"
+                <Button
+                  variant="danger"
+                  className="w-full"
                   onClick={onOpenLockModal}
+                  leftIcon={<Lock aria-hidden="true" className="h-4 w-4" />}
                 >
-                  <Lock className="w-4 h-4" />
                   {t('event_detail.lock_button')}
-                </button>
+                </Button>
               )}
               {status === 'locked' && (
-                <button
-                  className="btn-secondary w-full mb-2 flex items-center justify-center gap-1.5"
+                <Button
+                  variant="secondary"
+                  className="w-full"
                   onClick={onUnlock}
+                  leftIcon={<Unlock aria-hidden="true" className="h-4 w-4" />}
                 >
-                  <Unlock className="w-4 h-4" />
                   {t('event_detail.unlock_button')}
-                </button>
+                </Button>
               )}
-              <button
-                className="btn-outline-danger w-full flex items-center justify-center gap-1.5"
+              <Button
+                variant="outline-danger"
+                className="w-full"
                 onClick={onConfirmDelete}
+                leftIcon={<Trash2 aria-hidden="true" className="h-4 w-4 shrink-0" />}
               >
-                <Trash2 className="w-4 h-4 shrink-0" />
-                {i18n.language === 'en' ? 'Delete This Gathering' : 'Xóa Kèo Này'}
-              </button>
+                {t('event_detail.delete_button')}
+              </Button>
             </>
-          ) : status === 'voting' ? (
-            <div className="info-box-muted flex items-center justify-center gap-1.5">
-              <Lock className="w-4 h-4 text-amber-500 shrink-0" />
-              <span>
-                {i18n.language === 'en' ? 'Only ' : 'Chỉ '}
-                <strong>
-                  {eventData.creatorNickname || eventData.creatorName} (
-                  {i18n.language === 'en' ? 'Host' : 'Chủ Kèo'})
-                </strong>{' '}
-                {i18n.language === 'en' ? 'can finalize the gathering.' : 'mới có quyền chốt kèo.'}
-              </span>
-            </div>
           ) : (
-            <div className="info-box-muted flex items-center justify-center gap-1.5">
-              <Lock className="w-4 h-4 text-primary shrink-0" />
-              <span>
-                {i18n.language === 'en'
-                  ? 'Gathering has been finalized.'
-                  : 'Kèo nhậu đã chốt xong.'}
-              </span>
-            </div>
+            <p className="flex items-center justify-center gap-1.5 rounded-xl border border-glass bg-bg-secondary px-3 py-3 text-center text-sm text-text-secondary">
+              <Lock
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 ${status === 'voting' ? 'text-amber' : 'text-primary'}`}
+              />
+              {status === 'voting' ? (
+                <span>
+                  {t('event_detail.only_host_prefix')}
+                  <strong>
+                    {hostName} ({t('event_detail.host_word')})
+                  </strong>{' '}
+                  {t('event_detail.only_host_suffix')}
+                </span>
+              ) : (
+                <span>{t('event_detail.already_locked')}</span>
+              )}
+            </p>
           )}
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

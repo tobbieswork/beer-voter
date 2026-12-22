@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from './ui/toastContext';
 import { IdentityIntent } from '../hooks/useRequireIdentity';
 import { buildOptionPayload, buildCommentPayload } from '../utils/payloads';
+import { Skeleton } from './ui';
 import { BillSplitterModal } from './BillSplitterModal';
 import { EventHeader } from './event/EventHeader';
 import { EventLockedBanner } from './event/EventLockedBanner';
@@ -58,10 +59,7 @@ export default function EventDetail({
     if (eventData?.creatorId) {
       list.push({
         id: eventData.creatorId,
-        name:
-          eventData.creatorNickname ||
-          eventData.creatorName ||
-          (i18n.language === 'en' ? 'Host' : 'Chủ Sòng'),
+        name: eventData.creatorNickname || eventData.creatorName || t('event_detail.default_host'),
       });
       seen.add(eventData.creatorId);
     }
@@ -70,7 +68,7 @@ export default function EventDetail({
       if (v.userId && !seen.has(v.userId)) {
         list.push({
           id: v.userId,
-          name: v.userNickname || v.userName || 'Dân Nhậu',
+          name: v.userNickname || v.userName || t('event_detail.default_voter'),
         });
         seen.add(v.userId);
       }
@@ -80,7 +78,7 @@ export default function EventDetail({
       if (c.userId && !seen.has(c.userId)) {
         list.push({
           id: c.userId,
-          name: c.userNickname || c.userName || 'Bạn Bè',
+          name: c.userNickname || c.userName || t('event_detail.default_commenter'),
         });
         seen.add(c.userId);
       }
@@ -89,21 +87,17 @@ export default function EventDetail({
     if (currentUser?.id && !seen.has(currentUser.id)) {
       list.push({
         id: currentUser.id,
-        name: currentUser.nickname || currentUser.name || 'Tôi',
+        name: currentUser.nickname || currentUser.name || t('event_detail.default_me'),
       });
     }
 
     return list;
-  }, [eventData, currentUser, i18n.language]);
+  }, [eventData, currentUser, t]);
 
   if (!eventData) {
     return (
-      <div className="card-pub text-center" style={{ padding: '3rem' }}>
-        <p>
-          {i18n.language === 'en'
-            ? 'Loading chill gathering details...'
-            : 'Đang tải dữ liệu kèo nhậu cực chill...'}
-        </p>
+      <div className="mx-auto w-full max-w-[720px] py-6">
+        <Skeleton label={t('event_detail.loading')} lines={5} />
       </div>
     );
   }
@@ -138,11 +132,7 @@ export default function EventDetail({
     navigator.clipboard
       .writeText(shareUrl)
       .then(() => {
-        toast.show(
-          i18n.language === 'en'
-            ? '🔗 Gathering link copied! Send it to your friends.'
-            : '🔗 Đã sao chép link phòng! Gửi ngay cho anh em nhé.'
-        );
+        toast.show(t('event_detail.toast_link_copied'));
       })
       .catch((err) => {
         console.error('Cannot copy link:', err);
@@ -154,19 +144,18 @@ export default function EventDetail({
     const formattedTime = eventData.finalDateTime
       ? formatVietnameseDateTime(eventData.finalDateTime, i18n.language)
       : '';
-    const text =
-      i18n.language === 'en'
-        ? `🍻 GATHERING FINALIZED: ${title}!\n⏰ Time: ${formattedTime}\n📍 Venue: ${eventData.finalLocation || ''}\n🍺 Beer: ${eventData.finalBeerStyle || ''}\n👉 View details: ${shareUrl}`
-        : `🍻 KÈO NHẬU ĐÃ CHỐT: ${title}!\n⏰ Thời gian: ${formattedTime}\n📍 Địa điểm: ${eventData.finalLocation || ''}\n🍺 Loại bia: ${eventData.finalBeerStyle || ''}\n👉 Vào xem chi tiết: ${shareUrl}`;
+    const text = t('event_detail.summary_text', {
+      title,
+      time: formattedTime,
+      place: eventData.finalLocation || '',
+      beer: eventData.finalBeerStyle || '',
+      url: shareUrl,
+    });
 
     navigator.clipboard
       .writeText(text)
       .then(() => {
-        toast.show(
-          i18n.language === 'en'
-            ? '📋 Gathering summary copied! Ready to paste into chat.'
-            : '📋 Đã sao chép tóm tắt kèo! Sẵn sàng gửi vào Zalo / Telegram.'
-        );
+        toast.show(t('event_detail.toast_summary_copied'));
       })
       .catch((err) => {
         console.error('Cannot copy summary:', err);
@@ -187,12 +176,7 @@ export default function EventDetail({
       (o) => o.type === type && o.value.toLowerCase() === value.toLowerCase()
     );
     if (isDuplicate) {
-      toast.show(
-        i18n.language === 'en'
-          ? 'This proposal already exists! Vote for it instead.'
-          : 'Đề xuất này đã tồn tại rồi bạn ơi! Vote cho nó đi nào.',
-        { type: 'error' }
-      );
+      toast.show(t('event_detail.toast_duplicate'), { type: 'error' });
       return;
     }
 
@@ -212,12 +196,7 @@ export default function EventDetail({
     finalBeerStyle: string;
   }) => {
     if (!data.finalDateTime.trim() || !data.finalLocation.trim() || !data.finalBeerStyle.trim()) {
-      toast.show(
-        i18n.language === 'en'
-          ? 'Please enter all fields to finalize the gathering!'
-          : 'Vui lòng nhập đầy đủ thông tin chốt kèo nhậu!',
-        { type: 'error' }
-      );
+      toast.show(t('event_detail.toast_lock_missing'), { type: 'error' });
       return;
     }
 
@@ -229,20 +208,12 @@ export default function EventDetail({
     });
 
     setShowLockModal(false);
-    toast.show(
-      i18n.language === 'en'
-        ? '🎉 Gathering finalized successfully! Countdown clock activated.'
-        : '🎉 Đã chốt kèo nhậu thành công! Đồng hồ đếm ngược đã kích hoạt.'
-    );
+    toast.show(t('event_detail.toast_locked'));
   };
 
   const handleUnlock = () => {
     onUnlockEvent(eventId);
-    toast.show(
-      i18n.language === 'en'
-        ? '🔓 Voting reopened successfully!'
-        : '🔓 Đã mở lại kèo để tiếp tục bình chọn!'
-    );
+    toast.show(t('event_detail.toast_unlocked'));
   };
 
   const handleDeleteConfirmed = async () => {
@@ -253,7 +224,7 @@ export default function EventDetail({
   };
 
   return (
-    <div className="event-detail-container">
+    <div className="mx-auto w-full max-w-[1100px] pb-20">
       <EventHeader title={title} creatorName={creatorName} status={status} onBack={onBack} />
 
       {status === 'locked' && eventData.finalDateTime && (
@@ -267,10 +238,10 @@ export default function EventDetail({
         />
       )}
 
-      <div className="detail-layout">
-        <div className="detail-main">
+      <div className="flex flex-col gap-4 md:grid md:grid-cols-[2fr_1fr] md:items-start md:gap-6">
+        <div className="contents md:flex md:flex-col md:gap-6">
           <EventVotingSection
-            icon="📅"
+            className="order-1 md:order-none"
             titleText={t('event_detail.option_types.datetime')}
             type="datetime"
             listOptions={datetimeOptions}
@@ -283,7 +254,7 @@ export default function EventDetail({
           />
 
           <EventVotingSection
-            icon="📍"
+            className="order-4 md:order-none"
             titleText={t('event_detail.option_types.location')}
             type="location"
             listOptions={locationOptions}
@@ -296,7 +267,7 @@ export default function EventDetail({
           />
 
           <EventVotingSection
-            icon="🍻"
+            className="order-5 md:order-none"
             titleText={t('event_detail.option_types.beer')}
             type="beer"
             listOptions={beerOptions}
@@ -308,7 +279,11 @@ export default function EventDetail({
             onAddSuggest={handleAddSuggest}
           />
 
-          <EventCommentFeed comments={comments} onAddComment={handleSendComment} />
+          <EventCommentFeed
+            className="order-6 md:order-none"
+            comments={comments}
+            onAddComment={handleSendComment}
+          />
         </div>
 
         <EventSidebar

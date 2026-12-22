@@ -1,9 +1,14 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
+import i18n from '../../src/i18n';
 import { BillSplitterModal } from '../../src/components/BillSplitterModal';
 
 describe('BillSplitterModal Component', () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage('vi');
+  });
+
   const mockParticipants = [
     { id: 'u1', name: 'Chiến Thần Tèo' },
     { id: 'u2', name: 'Bia Thủ Tí' },
@@ -77,5 +82,32 @@ describe('BillSplitterModal Component', () => {
     fireEvent.click(qrTab);
 
     expect(screen.getByText(/Thông tin nhận chuyển khoản/i)).toBeInTheDocument();
+  });
+  it('chưa có người tham gia: hiện trạng thái rỗng (M4)', () => {
+    render(
+      <BillSplitterModal
+        isOpen={true}
+        onClose={vi.fn()}
+        eventTitle="Kèo"
+        eventCode="P1"
+        participants={[]}
+      />
+    );
+    expect(screen.getByRole('heading', { name: /chưa có người tham gia/i })).toBeInTheDocument();
+  });
+
+  it('bỏ tick một người thì chia lại cho những người còn lại', () => {
+    render(
+      <BillSplitterModal
+        isOpen={true}
+        onClose={vi.fn()}
+        eventTitle="Kèo"
+        eventCode="P1"
+        participants={mockParticipants}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /1\.000\.000đ/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Bia Thủ Tí/ }));
+    expect(screen.getByText(/1 người uống/)).toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Calendar, MapPin, Beer, AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { Modal, Button } from '../ui';
+import { Modal, Button, TextField } from '../ui';
 
 interface EventLockModalProps {
   isOpen: boolean;
@@ -16,6 +16,13 @@ interface EventLockModalProps {
   }) => void;
 }
 
+const FieldLabel = ({ icon, text }: { icon: React.ReactNode; text: string }) => (
+  <span className="flex items-center gap-1.5 uppercase">
+    {icon}
+    {text}
+  </span>
+);
+
 export function EventLockModal({
   isOpen,
   onClose,
@@ -24,112 +31,82 @@ export function EventLockModal({
   defaultBeerStyle,
   onConfirmLock,
 }: EventLockModalProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [finalDateTime, setFinalDateTime] = useState(defaultDateTime);
   const [finalLocation, setFinalLocation] = useState(defaultLocation);
   const [finalBeerStyle, setFinalBeerStyle] = useState(defaultBeerStyle);
-
-  const handleConfirm = () => {
-    onConfirmLock({
-      finalDateTime,
-      finalLocation,
-      finalBeerStyle,
-    });
-  };
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={i18n.language === 'en' ? 'Confirm Finalize Gathering' : 'Xác Nhận Chốt Kèo Nhậu'}
+      title={t('event_detail.lock_title')}
       maxWidth="max-w-[500px]"
     >
-      <p className="modal-desc">
-        {i18n.language === 'en'
-          ? 'The system has automatically prefilled options with highest votes. Adjust them if needed before finalizing!'
-          : 'Hệ thống đã tự động lấy các phương án có lượt VOTE cao nhất hiện tại. Bạn có thể điều chỉnh lại thông tin trước khi chốt chính thức!'}
-      </p>
+      <p className="mb-5 text-center text-sm text-text-secondary">{t('event_detail.lock_desc')}</p>
 
-      <div className="form-group">
-        <label htmlFor="final-date" className="flex items-center gap-1.5">
-          <Calendar className="w-4 h-4 text-primary" />
-          <span>{t('create_event.target_time_label')}</span>
-        </label>
-        <input
+      <div className="flex flex-col gap-4">
+        <TextField
           type="datetime-local"
           id="final-date"
+          label={
+            <FieldLabel
+              icon={<Calendar aria-hidden="true" className="h-4 w-4 text-primary" />}
+              text={t('create_event.target_time_label')}
+            />
+          }
           value={finalDateTime}
           onChange={(e) => setFinalDateTime(e.target.value)}
           required
         />
-      </div>
-
-      <div className="form-group">
-        <label htmlFor="final-location" className="flex items-center gap-1.5">
-          <MapPin className="w-4 h-4 text-amber-600" />
-          <span>{i18n.language === 'en' ? 'Final Location' : 'Chốt Địa Điểm Nhậu'}</span>
-        </label>
-        <input
+        <TextField
           type="text"
           id="final-location"
+          label={
+            <FieldLabel
+              icon={<MapPin aria-hidden="true" className="h-4 w-4 text-primary" />}
+              text={t('event_detail.final_location')}
+            />
+          }
           value={finalLocation}
           onChange={(e) => setFinalLocation(e.target.value)}
-          placeholder={
-            i18n.language === 'en' ? 'e.g. Riverside Draft Beer Bar' : 'Ví dụ: Lẩu Dê Đồng Quê'
-          }
+          placeholder={t('event_detail.final_location_ph')}
           required
         />
-      </div>
-
-      <div className="form-group">
-        <label htmlFor="final-beer" className="flex items-center gap-1.5">
-          <Beer className="w-4 h-4 text-amber-500" />
-          <span>
-            {i18n.language === 'en' ? 'Final Beer / Vibe Style' : 'Chốt Loại Bia / Vibe Quán'}
-          </span>
-        </label>
-        <input
+        <TextField
           type="text"
           id="final-beer"
+          label={
+            <FieldLabel
+              icon={<Beer aria-hidden="true" className="h-4 w-4 text-amber" />}
+              text={t('event_detail.final_beer')}
+            />
+          }
           value={finalBeerStyle}
           onChange={(e) => setFinalBeerStyle(e.target.value)}
-          placeholder={
-            i18n.language === 'en'
-              ? 'e.g. Rich IPA Craft Beer'
-              : 'Ví dụ: Bia thủ công IPA thơm nồng'
-          }
+          placeholder={t('event_detail.final_beer_ph')}
           required
         />
       </div>
 
-      <div className="warning-box mb-4 flex items-start gap-2">
-        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-        <div>
-          {i18n.language === 'en' ? (
-            <>
-              <strong>Note:</strong> Once finalized, voting and proposals will be permanently locked
-              for everyone. The countdown timer will start immediately!
-            </>
-          ) : (
-            <>
-              <strong>Lưu ý:</strong> Khi bạn bấm <strong>Xác Nhận Chốt</strong>, tính năng vote và
-              đề xuất sẽ bị đóng băng vĩnh viễn đối với mọi thành viên. Đồng hồ đếm ngược sẽ kích
-              hoạt ngay lập tức!
-            </>
-          )}
-        </div>
+      <div className="my-4 flex items-start gap-2 rounded-xl border border-glass-active bg-primary-container/40 p-3 text-sm text-text-primary">
+        <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-gold-text" />
+        <p>
+          <strong>{t('event_detail.lock_note_label')}</strong> {t('event_detail.lock_note')}
+        </p>
       </div>
 
-      <div className="form-actions-modal">
-        <Button variant="secondary" onClick={onClose}>
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+        <Button variant="secondary" className="flex-1 justify-center" onClick={onClose}>
           {t('create_event.cancel')}
         </Button>
         <Button
           variant="primary"
-          onClick={handleConfirm}
-          icon={<CheckCircle2 className="w-4 h-4" />}
+          className="flex-1 justify-center"
+          onClick={() => onConfirmLock({ finalDateTime, finalLocation, finalBeerStyle })}
+          icon={<CheckCircle2 aria-hidden="true" className="h-4 w-4" />}
         >
-          {i18n.language === 'en' ? 'Confirm Finalize' : 'Xác Nhận Chốt Luôn!'}
+          {t('event_detail.lock_confirm')}
         </Button>
       </div>
     </Modal>

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Flame, Lock } from 'lucide-react';
+import { Button } from '../ui';
 
 interface EventHeaderProps {
   title: string;
@@ -9,42 +10,47 @@ interface EventHeaderProps {
 }
 
 export function EventHeader({ title, creatorName, status, onBack }: EventHeaderProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   return (
     <>
-      <button className="back-link flex items-center gap-1.5" type="button" onClick={onBack}>
-        <ArrowLeft className="w-4 h-4" />
+      <Button
+        variant="ghost"
+        size="sm"
+        className="mb-2 -ml-3 text-text-secondary hover:text-gold-text"
+        onClick={onBack}
+        leftIcon={<ArrowLeft aria-hidden="true" className="h-4 w-4" />}
+      >
         {t('event_detail.back')}
-      </button>
+      </Button>
 
-      <div className="card-pub pb-5">
-        <div className="detail-header-info">
-          <h2 className="detail-title">{title}</h2>
-          <div className="detail-meta-row">
-            <span>
-              {t('event_detail.created_by')} <strong>{creatorName}</strong>
-            </span>
-            <span className="dot-separator"></span>
-            <span>
-              {i18n.language === 'en' ? 'Status: ' : 'Trạng thái: '}{' '}
-              <strong
-                className={`${status === 'voting' ? 'status-voting' : 'status-locked'} inline-flex items-center gap-1`}
-              >
-                {status === 'voting' ? (
-                  <>
-                    <Flame className="w-3.5 h-3.5 text-amber-500" />
-                    {t('dashboard.status_active')}
-                  </>
-                ) : (
-                  <>
-                    <Lock className="w-3.5 h-3.5 text-primary" />
-                    {t('dashboard.status_locked')}
-                  </>
-                )}
-              </strong>
-            </span>
-          </div>
+      <div className="mb-6 w-full rounded-[24px] border border-glass bg-bg-card p-4 shadow-glass sm:p-7">
+        <h2 className="mb-2 text-[1.3rem] font-extrabold leading-tight text-text-primary sm:text-[2.2rem]">
+          {title}
+        </h2>
+        <div className="flex flex-col gap-1 text-[0.8rem] text-text-secondary sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:text-[0.9rem]">
+          <span>
+            {t('event_detail.created_by')} <strong>{creatorName}</strong>
+          </span>
+          <span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-text-muted sm:block" />
+          <span>
+            {t('event_detail.status_label')}
+            <strong
+              className={`inline-flex items-center gap-1 ${status === 'voting' ? 'text-gold-text' : 'text-green'}`}
+            >
+              {status === 'voting' ? (
+                <>
+                  <Flame aria-hidden="true" className="h-3.5 w-3.5 text-amber" />
+                  {t('dashboard.status_active')}
+                </>
+              ) : (
+                <>
+                  <Lock aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
+                  {t('dashboard.status_locked')}
+                </>
+              )}
+            </strong>
+          </span>
         </div>
       </div>
     </>

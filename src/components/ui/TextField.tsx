@@ -8,6 +8,8 @@ interface BaseProps {
   // Hiện chữ "Tùy chọn" cạnh nhãn (không đặt required)
   optional?: boolean;
   containerClassName?: string;
+  // Phần tử đặt ở mép phải ô nhập (ví dụ nút hiện/ẩn mật khẩu)
+  trailing?: React.ReactNode;
 }
 
 type InputProps = BaseProps &
@@ -30,6 +32,7 @@ export const TextField: React.FC<TextFieldProps> = (props) => {
     error,
     optional,
     containerClassName = '',
+    trailing,
     className = '',
     id,
     required,
@@ -65,6 +68,15 @@ export const TextField: React.FC<TextFieldProps> = (props) => {
       </label>
       {multiline ? (
         <textarea {...(rest as React.TextareaHTMLAttributes<HTMLTextAreaElement>)} {...shared} />
+      ) : trailing ? (
+        <div className="relative flex items-center">
+          <input
+            {...(rest as React.InputHTMLAttributes<HTMLInputElement>)}
+            {...shared}
+            className={`${shared.className} pr-12`}
+          />
+          <span className="absolute right-1 flex items-center">{trailing}</span>
+        </div>
       ) : (
         <input {...(rest as React.InputHTMLAttributes<HTMLInputElement>)} {...shared} />
       )}

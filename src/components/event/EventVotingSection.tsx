@@ -3,61 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Calendar, MapPin, Beer, Crown, ThumbsUp } from 'lucide-react';
 import { User } from '../../types';
 import { formatVietnameseDateTime } from '../../utils/date';
+import { getDynamicDatePresets } from '../create-event/presets';
+import { Button, Card, Chip } from '../ui';
+import { Avatar } from './Avatar';
 import { EventOptionWithVotes } from './types';
 
-const AVATAR_COLORS = [
-  '#ef4444',
-  '#f97316',
-  '#f59e0b',
-  '#10b981',
-  '#06b6d4',
-  '#3b82f6',
-  '#6366f1',
-  '#8b5cf6',
-  '#ec4899',
-];
-
-const getInitialDatePresets = (lang: string) => {
-  const getQuickDate = (daysAhead: number, hourStr = '19:30') => {
-    const d = new Date();
-    d.setDate(d.getDate() + daysAhead);
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}T${hourStr}`;
-  };
-
-  const getUpcomingDay = (dayOfWeek: number, hourStr = '19:30') => {
-    const d = new Date();
-    const currentDay = d.getDay();
-    let daysAhead = (dayOfWeek - currentDay + 7) % 7;
-    if (daysAhead === 0) daysAhead = 7;
-    d.setDate(d.getDate() + daysAhead);
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}T${hourStr}`;
-  };
-
-  if (lang === 'en') {
-    return [
-      { label: 'Today 🕒', value: getQuickDate(0) },
-      { label: 'Tomorrow 🌅', value: getQuickDate(1) },
-      { label: 'This Friday ⚡', value: getUpcomingDay(5) },
-      { label: 'This Saturday 🥳', value: getUpcomingDay(6, '18:00') },
-    ];
-  }
-
-  return [
-    { label: 'Hôm nay 🕒', value: getQuickDate(0) },
-    { label: 'Ngày mai 🌅', value: getQuickDate(1) },
-    { label: 'Thứ 6 này ⚡', value: getUpcomingDay(5) },
-    { label: 'Thứ 7 này 🥳', value: getUpcomingDay(6, '18:00') },
-  ];
-};
-
 interface EventVotingSectionProps {
-  icon: string;
   titleText: string;
   type: 'datetime' | 'location' | 'beer';
   listOptions: EventOptionWithVotes[];
@@ -65,7 +16,19 @@ interface EventVotingSectionProps {
   currentUser: User | null;
   onVoteToggle: (optionId: string) => void;
   onAddSuggest: (type: 'datetime' | 'location' | 'beer', value: string) => void;
+  // Thứ tự hiển thị trên điện thoại (xem EventDetail)
+  className?: string;
 }
+
+const inputClasses =
+  'min-w-0 flex-1 rounded-full border border-input bg-white px-4 py-2.5 text-base text-text-primary placeholder:text-text-muted outline-none transition-colors focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/25';
+
+const SectionIcon = ({ type }: { type: EventVotingSectionProps['type'] }) => {
+  const cls = 'h-5 w-5 shrink-0 text-primary';
+  if (type === 'datetime') return <Calendar aria-hidden="true" className={cls} />;
+  if (type === 'location') return <MapPin aria-hidden="true" className={cls} />;
+  return <Beer aria-hidden="true" className={cls} />;
+};
 
 export function EventVotingSection({
   titleText,
@@ -75,27 +38,10 @@ export function EventVotingSection({
   currentUser,
   onVoteToggle,
   onAddSuggest,
+  className = '',
 }: EventVotingSectionProps) {
   const { t, i18n } = useTranslation();
   const [inputValue, setInputValue] = useState('');
-
-  const getAvatarColor = (name: string) => {
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-      hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const idx = Math.abs(hash) % AVATAR_COLORS.length;
-    return AVATAR_COLORS[idx];
-  };
-
-  const getInitial = (name: string) => {
-    if (!name) return '?';
-    return name
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .charAt(0)
-      .toUpperCase();
-  };
 
   const handleAdd = () => {
     if (!inputValue.trim()) return;
@@ -104,140 +50,142 @@ export function EventVotingSection({
   };
 
   const maxVotes = Math.max(...listOptions.map((o) => o.votesCount), 0);
+  const optionLabel = (value: string) =>
+    type === 'datetime' ? formatVietnameseDateTime(value, i18n.language) : value;
+
+  const suggestions: Array<{ label: string; value: string }> =
+    type === 'datetime'
+      ? getDynamicDatePresets({
+          today: t('event_detail.suggest_dates.today'),
+          tomorrow: t('event_detail.suggest_dates.tomorrow'),
+          friday: t('event_detail.suggest_dates.friday'),
+          saturday: t('event_detail.suggest_dates.saturday'),
+        })
+      : (
+          t(type === 'location' ? 'event_detail.suggest_location' : 'event_detail.suggest_beer', {
+            returnObjects: true,
+          }) as string[]
+        ).map((s) => ({ label: s, value: s }));
 
   return (
-    <div className="card-pub">
-      <h4 className="section-card-title flex items-center gap-2">
-        {type === 'datetime' && <Calendar className="w-5 h-5 text-primary shrink-0" />}
-        {type === 'location' && <MapPin className="w-5 h-5 text-primary shrink-0" />}
-        {type === 'beer' && <Beer className="w-5 h-5 text-primary shrink-0" />}
+    <Card className={`!p-4 sm:!p-7 ${className}`}>
+      <h3 className="mb-3 flex items-center gap-2 text-base font-bold text-text-primary sm:mb-4 sm:text-[1.15rem]">
+        <SectionIcon type={type} />
         <span>{titleText}</span>
-      </h4>
+      </h3>
 
       {/* Danh sách các đề xuất */}
-      <div className="options-list">
+      <ul className="flex flex-col gap-2 sm:gap-3">
         {listOptions.map((opt) => {
           const hasVoted = Boolean(
             currentUser && opt.votes.some((v) => v.userId === currentUser.id)
           );
           const isLeader = opt.votesCount > 0 && opt.votesCount === maxVotes;
+          const proposer = opt.creatorNickname || opt.creatorName;
+          const voteTitle =
+            status === 'locked'
+              ? t('event_detail.locked_vote_title')
+              : hasVoted
+                ? t('event_detail.unvote_title')
+                : t('event_detail.vote_title');
 
           return (
-            <div
+            <li
               key={opt.id}
-              className={`option-item ${hasVoted ? 'voted' : ''} ${isLeader ? 'leader' : ''}`}
+              className={`relative flex flex-col items-stretch gap-2.5 rounded-2xl border px-3.5 py-3 shadow-sm transition-colors hover:bg-bg-card-hover sm:flex-row sm:items-center sm:justify-between sm:px-5 ${
+                isLeader ? 'border-glass-active bg-primary-container/40' : 'border-glass bg-white'
+              }`}
             >
-              <div className="option-info">
-                <span className="option-text flex items-center gap-1.5 flex-wrap">
-                  {type === 'datetime'
-                    ? formatVietnameseDateTime(opt.value, i18n.language)
-                    : opt.value}
+              {isLeader && (
+                <span className="absolute -top-2 left-3 rounded-full bg-gold px-2 py-0.5 text-[0.65rem] font-bold text-white shadow-sm">
+                  {t('event_detail.top1')}
+                </span>
+              )}
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="flex flex-wrap items-center gap-1.5 font-semibold text-text-primary">
+                  {optionLabel(opt.value)}
                   {isLeader && (
-                    <span
-                      title={i18n.language === 'en' ? 'Top voted' : 'Nhiều vote nhất'}
-                      className="inline-flex items-center"
-                    >
-                      <Crown className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span title={t('event_detail.top_voted')} className="inline-flex items-center">
+                      <Crown aria-hidden="true" className="h-4 w-4 shrink-0 text-amber" />
                     </span>
                   )}
                 </span>
                 <span
-                  className="option-creator"
+                  className="text-xs text-text-muted"
                   title={
-                    (i18n.language === 'en' ? 'Proposed by: ' : 'Đề xuất bởi: ') +
-                    `${opt.creatorNickname || opt.creatorName}` +
+                    t('event_detail.proposed_by') +
+                    proposer +
                     (opt.creatorRealName
                       ? ` (${opt.creatorRealName} - ${opt.creatorUsername || opt.creatorEmail || 'Guest'})`
                       : '')
                   }
                 >
-                  {i18n.language === 'en' ? 'Proposed by: ' : 'Đề xuất bởi: '}{' '}
-                  <strong>{opt.creatorNickname || opt.creatorName}</strong>
+                  {t('event_detail.proposed_by')}
+                  <strong>{proposer}</strong>
                 </span>
               </div>
 
-              <div className="option-actions">
-                {/* Danh sách avatar những người vote */}
-                <div className="vote-avatars-list">
+              <div className="flex items-center justify-between gap-2 sm:gap-4">
+                {/* Avatar những người đã vote */}
+                <div className="flex max-w-[150px] flex-wrap items-center -space-x-2 sm:max-w-none sm:flex-nowrap">
                   {opt.votes.map((v) => (
-                    <div
+                    <Avatar
                       key={v.id}
-                      className="avatar-bubble"
-                      style={{ backgroundColor: getAvatarColor(v.userNickname || v.userName) }}
+                      name={v.userNickname || v.userName}
+                      className="border-2 border-bg-secondary"
                       title={
                         `${v.userNickname || v.userName}` +
                         (v.userRealName
                           ? ` (${v.userRealName} - ${v.userUsername || v.userEmail || 'Guest'})`
                           : '')
                       }
-                    >
-                      {getInitial(v.userNickname || v.userName)}
-                    </div>
+                    />
                   ))}
                 </div>
 
-                {/* Nút Upvote */}
-                <button
-                  className={`vote-button ${hasVoted ? 'active' : ''}`}
+                <Button
+                  variant={hasVoted ? 'primary' : 'secondary'}
                   onClick={() => onVoteToggle(opt.id)}
                   disabled={status === 'locked'}
                   aria-pressed={hasVoted}
                   aria-label={t(hasVoted ? 'event_detail.unvote_aria' : 'event_detail.vote_aria', {
-                    option:
-                      type === 'datetime'
-                        ? formatVietnameseDateTime(opt.value, i18n.language)
-                        : opt.value,
+                    option: optionLabel(opt.value),
                     count: opt.votesCount,
                   })}
-                  title={
-                    status === 'locked'
-                      ? i18n.language === 'en'
-                        ? 'Gathering finalized, voting disabled'
-                        : 'Kèo đã chốt, không thể vote'
-                      : hasVoted
-                        ? i18n.language === 'en'
-                          ? 'Cancel vote'
-                          : 'Hủy bình chọn'
-                        : i18n.language === 'en'
-                          ? 'Vote'
-                          : 'Bình chọn'
+                  title={voteTitle}
+                  leftIcon={
+                    hasVoted ? (
+                      <Beer aria-hidden="true" className="h-4 w-4" />
+                    ) : (
+                      <ThumbsUp aria-hidden="true" className="h-4 w-4" />
+                    )
                   }
                 >
-                  <span className="vote-icon">
-                    {hasVoted ? (
-                      <Beer className="w-4 h-4 text-primary" />
-                    ) : (
-                      <ThumbsUp className="w-4 h-4" />
-                    )}
-                  </span>
-                  <span className="vote-count">{opt.votesCount}</span>
-                </button>
+                  <span className="font-bold">{opt.votesCount}</span>
+                </Button>
               </div>
-            </div>
+            </li>
           );
         })}
 
         {listOptions.length === 0 && (
-          <p className="empty-state-text">
-            {i18n.language === 'en'
-              ? 'No proposals yet for this category.'
-              : 'Chưa có đề xuất nào cho mục này.'}
-          </p>
+          <li className="py-4 text-center text-sm text-text-muted">
+            {t('event_detail.no_proposals')}
+          </li>
         )}
-      </div>
+      </ul>
 
-      {/* Ô Đề xuất mới */}
+      {/* Ô đề xuất mới */}
       {status === 'voting' && (
-        <div className="pt-4">
-          <div className="suggest-input-group">
+        <div className="mt-4 border-t border-dashed border-glass pt-4">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
+              className={inputClasses}
               aria-label={t('event_detail.propose_aria', { section: titleText.toLowerCase() })}
               type={type === 'datetime' ? 'datetime-local' : 'text'}
-              placeholder={
-                i18n.language === 'en'
-                  ? `Propose new ${titleText.toLowerCase()}...`
-                  : `Đề xuất ${titleText.toLowerCase()} mới...`
-              }
+              placeholder={t('event_detail.propose_placeholder', {
+                section: titleText.toLowerCase(),
+              })}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
@@ -245,79 +193,24 @@ export function EventVotingSection({
               }}
               maxLength={60}
             />
-            <button type="button" className="btn-suggest-add" onClick={handleAdd}>
-              {i18n.language === 'en' ? 'Add' : 'Thêm'}
-            </button>
+            <Button onClick={handleAdd} className="sm:w-auto">
+              {t('event_detail.add')}
+            </Button>
           </div>
 
-          {/* Presets điền nhanh cho phần đề xuất */}
-          <div className="presets-container mt-2">
-            {type === 'datetime' &&
-              getInitialDatePresets(i18n.language).map((preset, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  className="quick-chat-tag"
-                  onClick={() => setInputValue(preset.value)}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            {type === 'location' &&
-              (i18n.language === 'en'
-                ? [
-                    'Riverside Draft Beer 🌊',
-                    'Goat Hotpot 🐐',
-                    'Beer Club 🎶',
-                    'Windy BBQ 💨',
-                    'Late-night Snails 🐚',
-                  ]
-                : [
-                    'Bia Hơi Bờ Sông 🌊',
-                    'Quán Lẩu Dê 🐐',
-                    'Beer Club 🎶',
-                    'Nướng & Beer 💨',
-                    'Ốc Đêm 🐚',
-                  ]
-              ).map((preset, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  className="quick-chat-tag"
-                  onClick={() => setInputValue(preset)}
-                >
-                  {preset}
-                </button>
-              ))}
-            {type === 'beer' &&
-              (i18n.language === 'en'
-                ? [
-                    'Hanoi Draft Beer 🍺',
-                    'IPA Craft Beer 🌾',
-                    'Tiger Silver 🐯',
-                    'Czech Fresh Beer 🇨🇿',
-                    'Upside-down Beer 🍹',
-                  ]
-                : [
-                    'Bia hơi Hà Nội 🍺',
-                    'Bia thủ công IPA 🌾',
-                    'Tiger Bạc 🐯',
-                    'Bia tươi Tiệp 🇨🇿',
-                    'Bia úp ngược 🍹',
-                  ]
-              ).map((preset, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  className="quick-chat-tag"
-                  onClick={() => setInputValue(preset)}
-                >
-                  {preset}
-                </button>
-              ))}
+          <div
+            role="group"
+            aria-label={`${titleText}: ${t('event_detail.suggestions')}`}
+            className="mt-2 flex flex-wrap gap-1.5"
+          >
+            {suggestions.map((s) => (
+              <Chip key={s.label} onClick={() => setInputValue(s.value)}>
+                {s.label}
+              </Chip>
+            ))}
           </div>
         </div>
       )}
-    </div>
+    </Card>
   );
 }
