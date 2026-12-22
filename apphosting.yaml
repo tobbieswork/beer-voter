@@ -5,5 +5,28 @@ runConfig:
   maxInstances: 20
   concurrency: 80
 env:
+  - variable: NODE_ENV
+    value: production
+    availability:
+      - RUNTIME
+  - variable: SUPABASE_URL
+    secret: SUPABASE_URL
+    availability:
+      - RUNTIME
   - variable: SUPABASE_KEY
     secret: SUPABASE_KEY
+    availability:
+      - RUNTIME
+  - variable: GOOGLE_CLIENT_ID
+    secret: GOOGLE_CLIENT_ID
+    availability:
+      - RUNTIME
+  # Vite nhúng biến VITE_* vào bundle lúc build, nên cần BUILD
+  - variable: VITE_GOOGLE_CLIENT_ID
+    secret: VITE_GOOGLE_CLIENT_ID
+    availability:
+      - BUILD
+  - variable: JWT_SECRET
+    secret: JWT_SECRET
+    availability:
+      - RUNTIME
