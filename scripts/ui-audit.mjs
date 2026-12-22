@@ -16,7 +16,12 @@ function walk(dir) {
 }
 
 const tsx = walk(path.join(ROOT, 'src')).filter((f) => f.endsWith('.tsx'));
-const src = (f) => fs.readFileSync(f, 'utf8');
+// Bỏ chú thích trước khi đếm, để câu chú thích nhắc tới alert() không bị tính
+const src = (f) =>
+  fs
+    .readFileSync(f, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
 const isUi = (f) => f.includes(`${path.sep}components${path.sep}ui${path.sep}`);
 const count = (files, re) => files.reduce((n, f) => n + (src(f).match(re) || []).length, 0);
 

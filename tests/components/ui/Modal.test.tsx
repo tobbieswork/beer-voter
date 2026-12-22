@@ -33,7 +33,7 @@ describe('Modal Primitive', () => {
         Nội dung
       </Modal>
     );
-    const closeBtn = screen.getByRole('button', { name: /đóng/i });
+    const closeBtn = screen.getByRole('button', { name: /đóng|close/i });
     fireEvent.click(closeBtn);
     expect(handleClose).toHaveBeenCalledTimes(1);
   });

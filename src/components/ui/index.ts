@@ -7,3 +7,5 @@ export * from './Toast';
 export * from './toastContext';
 export * from './TextField';
 export * from './PinField';
+export * from './Sheet';
+export * from './ConfirmDialog';

@@ -7,6 +7,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   icon?: React.ReactNode;
+  // React 19: ref là prop thường
+  ref?: React.Ref<HTMLButtonElement>;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -23,7 +25,7 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const iconElement = leftIcon || icon;
   const baseClasses =
-    'inline-flex items-center justify-center font-bold rounded-full transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed select-none';
+    'inline-flex items-center justify-center font-bold rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-text';
 
   const sizeClasses = {
     sm: 'px-4 py-1.5 text-xs gap-1.5 min-h-[36px]',
@@ -45,6 +47,7 @@ export const Button: React.FC<ButtonProps> = ({
   return (
     <button
       disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
       className={`${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
       {...props}
     >

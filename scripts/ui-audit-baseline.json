@@ -1,8 +1,8 @@
 {
-  "alertCalls": 3,
+  "alertCalls": 1,
   "rawButtonsOutsideUi": 35,
   "i18nLanguageTernaries": 144,
   "hexColorsInTsx": 22,
   "inlineStyles": 5,
-  "appCssLines": 2065
+  "appCssLines": 2063
 }
