@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import './App.css';
@@ -118,6 +118,10 @@ function AppContent() {
     [currentUser, navigate]
   );
 
+  // Tải lại dữ liệu khi WebSocket kết nối lại sau khi tạm ngắt (gán bên dưới)
+  const resyncRef = useRef<(() => void) | null>(null);
+  const handleResync = useCallback(() => resyncRef.current?.(), []);
+
   // Encapsulate WebSocket logic inside custom hook
   const {
     wsRef,
@@ -134,6 +138,7 @@ function AppContent() {
     setEvents,
     navigateToEvent,
     setIsJoinModalOpen,
+    onResync: handleResync,
   });
 
   // 2. Gọi API lấy dữ liệu ban đầu
@@ -186,6 +191,13 @@ function AppContent() {
     },
     [currentUser, wsRef]
   );
+
+  useEffect(() => {
+    resyncRef.current = () => {
+      if (currentEventId) fetchEventDetail(currentEventId);
+      else fetchEvents();
+    };
+  }, [currentEventId, fetchEventDetail, fetchEvents]);
 
   // Tải dữ liệu khi chuyển trang
   useEffect(() => {

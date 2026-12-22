@@ -9,7 +9,15 @@ interface UseWebSocketProps {
   setEvents: React.Dispatch<React.SetStateAction<EventData[]>>;
   navigateToEvent: (id: string | null) => void;
   setIsJoinModalOpen: (open: boolean) => void;
+  // Gọi khi kết nối lại sau khi tạm ngắt, để tải lại dữ liệu có thể đã cũ
+  onResync?: () => void;
 }
+
+// Ngắt WebSocket khi tab bị ẩn quá lâu hoặc người dùng không thao tác,
+// để Cloud Run không tính tiền cho các tab bị bỏ quên
+export const HIDDEN_DISCONNECT_MS = 60 * 1000;
+export const IDLE_DISCONNECT_MS = 15 * 60 * 1000;
+const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
 
 export function useWebSocket({
   currentEventId,
@@ -18,13 +26,24 @@ export function useWebSocket({
   setEvents,
   navigateToEvent,
   setIsJoinModalOpen,
+  onResync,
 }: UseWebSocketProps) {
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<NodeJS.Timeout | null>(null);
   const connectWsRef = useRef<(() => void) | null>(null);
+  // true khi chủ động ngắt (tab ẩn, không thao tác, unmount): không tự kết nối lại
+  const pausedRef = useRef(false);
+  const needsResyncRef = useRef(false);
+  const pendingRef = useRef<string[]>([]);
+  const onResyncRef = useRef(onResync);
+
+  useEffect(() => {
+    onResyncRef.current = onResync;
+  }, [onResync]);
 
   const connectWebSocket = useCallback(() => {
     if (wsRef.current) return;
+    pausedRef.current = false;
 
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     let wsUrl: string;
@@ -54,6 +73,16 @@ export function useWebSocket({
       } else {
         ws.send(JSON.stringify({ type: 'JOIN_DASHBOARD' }));
       }
+
+      // Gửi các thao tác người dùng bấm trong lúc đang mất kết nối
+      const pending = pendingRef.current;
+      pendingRef.current = [];
+      pending.forEach((msg) => ws.send(msg));
+
+      if (needsResyncRef.current) {
+        needsResyncRef.current = false;
+        onResyncRef.current?.();
+      }
     };
 
     ws.onmessage = (event) => {
@@ -81,8 +110,16 @@ export function useWebSocket({
     };
 
     ws.onclose = () => {
-      console.log('Kết nối WebSocket đã bị ngắt. Đang thử kết nối lại sau 3s...');
+      // Socket cũ đã bị thay bằng socket mới (đổi trang, tạm ngắt): bỏ qua
+      if (wsRef.current !== ws) return;
       wsRef.current = null;
+      needsResyncRef.current = true;
+      if (pausedRef.current) {
+        console.log('Đã tạm ngắt WebSocket (tab ẩn hoặc không thao tác).');
+        return;
+      }
+      console.log('Kết nối WebSocket đã bị ngắt. Đang thử kết nối lại sau 3s...');
+      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
       reconnectTimerRef.current = setTimeout(() => {
         if (connectWsRef.current) {
           connectWsRef.current();
@@ -96,16 +133,76 @@ export function useWebSocket({
     };
   }, [currentEventId, navigateToEvent, currentUser?.token, setCurrentEventData, setEvents]);
 
+  const pauseWebSocket = useCallback((markResync = true) => {
+    pausedRef.current = true;
+    if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+    if (wsRef.current) {
+      const ws = wsRef.current;
+      wsRef.current = null;
+      if (markResync) needsResyncRef.current = true;
+      ws.close();
+      console.log('Đã tạm ngắt WebSocket.');
+    }
+  }, []);
+
   useEffect(() => {
     connectWsRef.current = connectWebSocket;
     connectWebSocket();
     return () => {
-      if (wsRef.current) {
-        wsRef.current.close();
-      }
-      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+      // Đổi trang hoặc unmount: trang mới tự tải dữ liệu, không cần resync
+      pauseWebSocket(false);
     };
-  }, [connectWebSocket]);
+  }, [connectWebSocket, pauseWebSocket]);
+
+  // Tạm ngắt khi tab ẩn lâu hoặc không thao tác; kết nối lại khi người dùng quay lại
+  useEffect(() => {
+    let hiddenTimer: ReturnType<typeof setTimeout> | null = null;
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const resume = () => {
+      if (!wsRef.current) connectWsRef.current?.();
+    };
+    const resetIdle = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => pauseWebSocket(), IDLE_DISCONNECT_MS);
+    };
+    const onActivity = () => {
+      if (document.visibilityState !== 'visible') return;
+      resetIdle();
+      resume();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        if (hiddenTimer) clearTimeout(hiddenTimer);
+        hiddenTimer = setTimeout(() => pauseWebSocket(), HIDDEN_DISCONNECT_MS);
+      } else {
+        if (hiddenTimer) clearTimeout(hiddenTimer);
+        resetIdle();
+        resume();
+      }
+    };
+
+    resetIdle();
+    document.addEventListener('visibilitychange', onVisibility);
+    ACTIVITY_EVENTS.forEach((evt) => window.addEventListener(evt, onActivity, { passive: true }));
+    return () => {
+      if (hiddenTimer) clearTimeout(hiddenTimer);
+      if (idleTimer) clearTimeout(idleTimer);
+      document.removeEventListener('visibilitychange', onVisibility);
+      ACTIVITY_EVENTS.forEach((evt) => window.removeEventListener(evt, onActivity));
+    };
+  }, [pauseWebSocket]);
+
+  // Gửi ngay nếu đang kết nối; nếu không thì xếp hàng và kết nối lại
+  const sendOrQueue = (payload: Record<string, unknown>) => {
+    const msg = JSON.stringify(payload);
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(msg);
+      return;
+    }
+    pendingRef.current.push(msg);
+    connectWsRef.current?.();
+  };
 
   const handleVoteToggle = (
     eventId: string,
@@ -117,19 +214,13 @@ export function useWebSocket({
       setIsJoinModalOpen(true);
       return;
     }
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(
-        JSON.stringify({
-          type: 'VOTE_TOGGLE',
-          eventId,
-          optionId,
-          pinToken: getPinToken(eventId) || undefined,
-          authToken: currentUser.token,
-        })
-      );
-    } else {
-      alert('Mất kết nối WebSocket tới Server. Vui lòng đợi trong giây lát!');
-    }
+    sendOrQueue({
+      type: 'VOTE_TOGGLE',
+      eventId,
+      optionId,
+      pinToken: getPinToken(eventId) || undefined,
+      authToken: currentUser.token,
+    });
   };
 
   const handleAddOption = (optionData: OptionPayload | null) => {
@@ -138,16 +229,12 @@ export function useWebSocket({
       return;
     }
     if (!optionData) return;
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(
-        JSON.stringify({
-          type: 'ADD_OPTION',
-          ...optionData,
-          pinToken: getPinToken(optionData.eventId) || undefined,
-          authToken: currentUser.token,
-        })
-      );
-    }
+    sendOrQueue({
+      type: 'ADD_OPTION',
+      ...optionData,
+      pinToken: getPinToken(optionData.eventId) || undefined,
+      authToken: currentUser.token,
+    });
   };
 
   const handleAddComment = (commentData: CommentPayload | null) => {
@@ -156,16 +243,12 @@ export function useWebSocket({
       return;
     }
     if (!commentData) return;
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(
-        JSON.stringify({
-          type: 'ADD_COMMENT',
-          ...commentData,
-          pinToken: getPinToken(commentData.eventId) || undefined,
-          authToken: currentUser.token,
-        })
-      );
-    }
+    sendOrQueue({
+      type: 'ADD_COMMENT',
+      ...commentData,
+      pinToken: getPinToken(commentData.eventId) || undefined,
+      authToken: currentUser.token,
+    });
   };
 
   const handleLockEvent = (lockData: LockPayload) => {
@@ -173,30 +256,22 @@ export function useWebSocket({
       setIsJoinModalOpen(true);
       return;
     }
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(
-        JSON.stringify({
-          type: 'LOCK_EVENT',
-          ...lockData,
-          pinToken: getPinToken(lockData.eventId) || undefined,
-          authToken: currentUser.token,
-        })
-      );
-    }
+    sendOrQueue({
+      type: 'LOCK_EVENT',
+      ...lockData,
+      pinToken: getPinToken(lockData.eventId) || undefined,
+      authToken: currentUser.token,
+    });
   };
 
   const handleUnlockEvent = (eventId: string) => {
     if (!currentUser) return;
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(
-        JSON.stringify({
-          type: 'UNLOCK_EVENT',
-          eventId,
-          pinToken: getPinToken(eventId) || undefined,
-          authToken: currentUser.token,
-        })
-      );
-    }
+    sendOrQueue({
+      type: 'UNLOCK_EVENT',
+      eventId,
+      pinToken: getPinToken(eventId) || undefined,
+      authToken: currentUser.token,
+    });
   };
 
   const handleDeleteEvent = async (eventId: string) => {
