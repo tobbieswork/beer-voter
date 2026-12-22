@@ -465,7 +465,8 @@ function AppContent() {
 
       {/* Modal yêu cầu nhập biệt danh và định danh khi vào sòng hoặc tạo kèo */}
       <GuestJoinModal
-        isOpen={isJoinModalOpen}
+        // Không chồng lên hộp nhập PIN (K-3): nhập PIN trước, hỏi danh tính sau
+        isOpen={isJoinModalOpen && !showPinModal}
         onClose={() => setIsJoinModalOpen(false)}
         onSubmit={handleGuestJoinSubmit}
         onGoogleSuccess={handleGoogleAuthSuccess}

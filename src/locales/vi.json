@@ -122,7 +122,8 @@
   "nav": {
     "lounge": "Lounge",
     "my_events": "Kèo Của Tôi",
-    "new_party": "Tạo Kèo"
+    "new_party": "Tạo Kèo",
+    "aria": "Điều hướng chính"
   },
   "pub_meter": {
     "hosted_stat": "{{count}} đã tạo",

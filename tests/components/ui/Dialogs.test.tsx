@@ -49,6 +49,15 @@ describe('Modal: quản lý focus (a11y audit vấn đề 2)', () => {
     expect(last).toHaveFocus();
   });
 
+  it('ưu tiên focus phần tử có data-autofocus (ví dụ ô PIN đầu) thay vì nút Đóng', () => {
+    render(
+      <Modal isOpen onClose={vi.fn()} title="PIN">
+        <input aria-label="Ô đầu" data-autofocus />
+      </Modal>
+    );
+    expect(screen.getByLabelText('Ô đầu')).toHaveFocus();
+  });
+
   it('khoá cuộn trang nền khi mở', () => {
     const { unmount } = render(<Harness initialOpen />);
     expect(document.body.style.overflow).toBe('hidden');

@@ -122,7 +122,8 @@
   "nav": {
     "lounge": "Lounge",
     "my_events": "My Parties",
-    "new_party": "New Party"
+    "new_party": "New Party",
+    "aria": "Main navigation"
   },
   "pub_meter": {
     "hosted_stat": "{{count}} hosted",

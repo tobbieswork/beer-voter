@@ -1881,7 +1881,7 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem clamp(0.6rem, 3vw, 1rem);
   border-radius: 9999px;
   font-size: 0.825rem;
   font-weight: 600;

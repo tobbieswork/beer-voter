@@ -30,7 +30,8 @@ export function useDialogBehavior(panelRef: RefObject<HTMLElement | null>, opts:
     const focusables = () =>
       panel ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)) : [];
 
-    const target = initialFocusRef?.current ?? focusables()[0] ?? panel;
+    const preferred = panel?.querySelector<HTMLElement>('[data-autofocus]');
+    const target = initialFocusRef?.current ?? preferred ?? focusables()[0] ?? panel;
     target?.focus();
 
     openCount += 1;

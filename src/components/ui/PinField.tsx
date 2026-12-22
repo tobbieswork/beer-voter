@@ -102,6 +102,7 @@ export const PinField: React.FC<PinFieldProps> = ({
             value={d}
             disabled={disabled}
             autoFocus={autoFocus && i === 0}
+            data-autofocus={autoFocus && i === 0 ? true : undefined}
             onChange={(e) => handleChange(i, e.target.value)}
             onKeyDown={(e) => handleKeyDown(i, e)}
             onPaste={handlePaste}

@@ -17,30 +17,34 @@ export function NavigationDock({
   const { t } = useTranslation();
 
   return (
-    <nav className="bottom-nav-dock" aria-label="Quick Navigation">
+    <nav className="bottom-nav-dock" aria-label={t('nav.aria')}>
       <button
         type="button"
-        className={`bottom-nav-item ${activeTab === 'lounge' ? 'active' : ''}`}
+        className={`bottom-nav-item whitespace-nowrap ${activeTab === 'lounge' ? 'active' : ''}`}
         onClick={() => onTabChange('lounge')}
         aria-current={activeTab === 'lounge' ? 'page' : undefined}
       >
-        <Beer className="w-4 h-4" />
+        <Beer aria-hidden="true" className="w-4 h-4 shrink-0" />
         <span>{t('nav.lounge', 'Lounge')}</span>
       </button>
 
       <button
         type="button"
-        className={`bottom-nav-item ${activeTab === 'my-events' ? 'active' : ''}`}
+        className={`bottom-nav-item whitespace-nowrap ${activeTab === 'my-events' ? 'active' : ''}`}
         onClick={() => onTabChange('my-events')}
         aria-current={activeTab === 'my-events' ? 'page' : undefined}
       >
-        <BookmarkCheck className="w-4 h-4" />
+        <BookmarkCheck aria-hidden="true" className="w-4 h-4 shrink-0" />
         <span>{t('nav.my_events', 'Kèo Của Tôi')}</span>
       </button>
 
       {onCreateEventClick && (
-        <button type="button" className="bottom-nav-item" onClick={onCreateEventClick}>
-          <Plus className="w-4 h-4" />
+        <button
+          type="button"
+          className="bottom-nav-item whitespace-nowrap"
+          onClick={onCreateEventClick}
+        >
+          <Plus aria-hidden="true" className="w-4 h-4 shrink-0" />
           <span>{t('nav.new_party', 'Tạo Kèo')}</span>
         </button>
       )}
