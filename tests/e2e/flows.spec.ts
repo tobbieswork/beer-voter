@@ -306,6 +306,25 @@ test.describe('F5 Chốt kèo', () => {
     await expect(page.locator('.vote-button').first()).toBeDisabled();
   });
 
+  test('chủ kèo xoá kèo qua hộp xác nhận; mặc định focus nút an toàn', async ({
+    page,
+    request,
+  }) => {
+    const host = await registerGuest(request, 'Chủ Xoá');
+    const ev = await createEvent(request, host);
+    await signInAs(page, host);
+    await page.goto(`/events/${ev.id}`);
+    await page.getByRole('button', { name: 'Xóa Kèo Này' }).click();
+
+    const dialog = page.getByRole('alertdialog', { name: 'Xoá kèo này?' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Giữ lại' })).toBeFocused();
+    await dialog.getByRole('button', { name: 'Xoá vĩnh viễn' }).click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('heading', { name: ev.title })).toHaveCount(0);
+  });
+
   test('người không phải chủ kèo không thấy nút chốt', async ({ page, request }) => {
     const host = await registerGuest(request, 'Chủ F5b');
     const guest = await registerGuest(request, 'Khách F5b');

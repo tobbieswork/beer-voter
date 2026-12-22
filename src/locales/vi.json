@@ -66,7 +66,12 @@
     "invite_body": "Chia sẻ link cho bạn bè để cùng vào vote địa điểm ngon, giờ đẹp và loại bia chill nhé anh em ơi!",
     "vote_aria": "Bình chọn {{option}}, hiện có {{count}} phiếu",
     "unvote_aria": "Bỏ bình chọn {{option}}, hiện có {{count}} phiếu",
-    "propose_aria": "Đề xuất {{section}} mới"
+    "propose_aria": "Đề xuất {{section}} mới",
+    "delete_title": "Xoá kèo này?",
+    "delete_message": "Kèo \"{{title}}\" cùng toàn bộ vote, đề xuất và bình luận sẽ bị xoá vĩnh viễn. Không thể hoàn tác.",
+    "delete_confirm": "Xoá vĩnh viễn",
+    "delete_cancel": "Giữ lại",
+    "deleting": "Đang xoá…"
   },
   "create_event": {
     "title": "➕ Tạo Tiệc Mới",
