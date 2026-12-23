@@ -93,3 +93,15 @@ for (const path of ['/', '/mine']) {
     });
   });
 }
+
+test.describe('Trang /join: offline', () => {
+  test('mất mạng khoá nút Vào và hiện gợi ý', async ({ page, context }) => {
+    await page.goto('/join');
+    await expect(page.getByRole('button', { name: 'Vào', exact: true })).toBeEnabled();
+    await context.setOffline(true);
+    await expect(page.getByRole('button', { name: 'Vào', exact: true })).toBeDisabled();
+    await expect(page.getByText('Đang mất kết nối. Hãy kết nối lại rồi bấm Vào.')).toBeVisible();
+    await context.setOffline(false);
+    await expect(page.getByRole('button', { name: 'Vào', exact: true })).toBeEnabled();
+  });
+});

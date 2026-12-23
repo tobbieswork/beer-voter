@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, KeyRound } from 'lucide-react';
 import { EventData } from '../types';
-import { Button, Card, TextField } from './ui';
+import { Button, Card, TextField, Banner } from './ui';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
 interface JoinPageProps {
   events: EventData[];
@@ -17,9 +18,11 @@ export default function JoinPage({ events, onSelectEvent }: JoinPageProps) {
   const { t } = useTranslation();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const isOnline = useOnlineStatus();
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!isOnline) return;
     const trimmed = code.trim();
     if (!trimmed) {
       setError(t('join.error_empty'));
@@ -74,7 +77,8 @@ export default function JoinPage({ events, onSelectEvent }: JoinPageProps) {
               setError('');
             }}
           />
-          <Button type="submit" className="w-full justify-center min-h-[44px]">
+          {!isOnline && <Banner tone="warning" message={t('join.offline_hint')} />}
+          <Button type="submit" disabled={!isOnline} className="w-full justify-center min-h-[44px]">
             {t('join.submit')}
           </Button>
         </form>
