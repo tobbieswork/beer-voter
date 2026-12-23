@@ -11,6 +11,7 @@ import CreateEvent from './components/CreateEvent';
 import JoinPage from './components/JoinPage';
 import NotFoundPage from './components/NotFoundPage';
 import PinGate from './components/PinGate';
+import { EventNotFound, EventLoadError } from './components/EventLoadState';
 import EventShareSheet from './components/EventShareSheet';
 
 import { User, EventData } from './types';
@@ -25,10 +26,11 @@ import {
 } from './hooks/useRequireIdentity';
 import { buildOptionPayload, buildCommentPayload } from './utils/payloads';
 import { useWebSocket } from './hooks/useWebSocket';
+import { useEventLoader } from './hooks/useEventLoader';
 import { useToast } from './components/ui/toastContext';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { EmptyState } from './components/ui';
-import { addVisitedEvent, getPinToken, savePinToken, clearPinToken } from './utils/storage';
+import { addVisitedEvent, getPinToken, savePinToken } from './utils/storage';
 
 // Link cũ /?eventId=<id>: chuyển (replace) sang /events/<id>, giữ nguyên các cờ query khác
 // (githubLogin, googleLogin...) để luồng quay lại từ OAuth vẫn chạy (K-17).
@@ -233,122 +235,78 @@ function AppContent() {
     }
   }, []);
 
-  const fetchEventDetail = useCallback(
-    async (id: string) => {
-      try {
-        const pinToken = getPinToken(id);
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-        if (pinToken) {
-          headers['X-Pin-Token'] = pinToken;
-        }
-        if (currentUser?.token) {
-          headers['Authorization'] = `Bearer ${currentUser.token}`;
-        }
-        const response = await fetch(`/api/events/${id}`, { headers });
-        if (response.ok) {
-          const data = await response.json();
-          setCurrentEventData(data);
-          // If we are verified as creator via userId/Google/GitHub on another device, send JOIN_EVENT now that data is loaded
-          const isCreator = currentUser && currentUser.id === data.creatorId;
-          if (isCreator && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-            wsRef.current.send(
-              JSON.stringify({
-                type: 'JOIN_EVENT',
-                eventId: id,
-                pinToken: pinToken || undefined,
-                authToken: currentUser?.token || undefined,
-              })
-            );
-          }
-        } else if (response.status === 403) {
-          clearPinToken(id);
-          setNeedsPinModal(true);
-        }
-      } catch (error) {
-        console.error(`Không thể gọi API lấy chi tiết kèo ${id}:`, error);
+  // Gửi JOIN_EVENT khi đã biết người dùng là chủ kèo (đăng nhập ở thiết bị khác)
+  const handleEventLoaded = useCallback(
+    (data: EventData, pinToken: string | null) => {
+      setCurrentEventData(data);
+      const ws = wsRef.current;
+      if (currentUser && currentUser.id === data.creatorId && ws?.readyState === WebSocket.OPEN) {
+        ws.send(
+          JSON.stringify({
+            type: 'JOIN_EVENT',
+            eventId: data.id,
+            pinToken: pinToken || undefined,
+            authToken: currentUser.token || undefined,
+          })
+        );
       }
     },
     [currentUser, wsRef]
   );
+  const handlePinRequired = useCallback(() => setNeedsPinModal(true), []);
+  const { status: eventLoadStatus, reload: reloadEventDetail } = useEventLoader({
+    eventId: currentEventId,
+    userId: currentUser?.id ?? null,
+    authToken: currentUser?.token ?? null,
+    hasData: Boolean(currentEventId && currentEventData?.id === currentEventId),
+    onLoaded: handleEventLoaded,
+    onPinRequired: handlePinRequired,
+  });
 
   useEffect(() => {
     resyncRef.current = () => {
-      if (currentEventId) fetchEventDetail(currentEventId);
+      if (currentEventId) reloadEventDetail();
       else fetchEvents();
     };
-  }, [currentEventId, fetchEventDetail, fetchEvents]);
+  }, [currentEventId, reloadEventDetail, fetchEvents]);
 
-  // Tải dữ liệu khi chuyển trang
+  // Vào trang kèo: ghi nhớ kèo đã xem và vào phòng WebSocket nếu đã có PIN token
   useEffect(() => {
-    let isCancelled = false;
-
-    if (currentEventId) {
-      addVisitedEvent(currentEventId);
-      const pinToken = getPinToken(currentEventId);
-
-      const loadEventDetail = async () => {
-        try {
-          const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-          if (pinToken) headers['X-Pin-Token'] = pinToken;
-          if (currentUser?.token) headers['Authorization'] = `Bearer ${currentUser.token}`;
-          const response = await fetch(`/api/events/${currentEventId}`, { headers });
-          if (isCancelled) return;
-          if (response.ok) {
-            const data = await response.json();
-            setCurrentEventData(data);
-            const isCreator = currentUser && currentUser.id === data.creatorId;
-            if (isCreator && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-              wsRef.current.send(
-                JSON.stringify({
-                  type: 'JOIN_EVENT',
-                  eventId: currentEventId,
-                  pinToken: pinToken || undefined,
-                  authToken: currentUser?.token || undefined,
-                })
-              );
-            }
-          } else if (response.status === 403) {
-            clearPinToken(currentEventId);
-            setNeedsPinModal(true);
-          }
-        } catch (error) {
-          console.error(`Không thể gọi API lấy chi tiết kèo ${currentEventId}:`, error);
-        }
-      };
-
-      loadEventDetail();
-
-      if (pinToken && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-        wsRef.current.send(
-          JSON.stringify({
-            type: 'JOIN_EVENT',
-            eventId: currentEventId,
-            pinToken,
-            authToken: currentUser?.token || undefined,
-          })
-        );
-      }
-    } else {
-      const loadEvents = async () => {
-        try {
-          const response = await fetch('/api/events');
-          if (isCancelled) return;
-          if (response.ok) {
-            const data = await response.json();
-            setEvents(data);
-          }
-        } catch (error) {
-          console.error('Không thể gọi API lấy danh sách kèo:', error);
-        }
-      };
-      loadEvents();
-
-      // Đăng ký WebSocket JOIN_DASHBOARD
-      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-        wsRef.current.send(JSON.stringify({ type: 'JOIN_DASHBOARD' }));
-      }
+    if (!currentEventId) return;
+    addVisitedEvent(currentEventId);
+    const pinToken = getPinToken(currentEventId);
+    if (pinToken && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(
+        JSON.stringify({
+          type: 'JOIN_EVENT',
+          eventId: currentEventId,
+          pinToken,
+          authToken: currentUser?.token || undefined,
+        })
+      );
     }
+  }, [currentEventId, currentUser, wsRef]);
 
+  // Vào Lounge / Kèo Của Tôi: tải danh sách và vào phòng dashboard
+  useEffect(() => {
+    if (currentEventId) return;
+    let isCancelled = false;
+    const loadEvents = async () => {
+      try {
+        const response = await fetch('/api/events');
+        if (isCancelled) return;
+        if (response.ok) {
+          const data = await response.json();
+          setEvents(data);
+        }
+      } catch (error) {
+        console.error('Không thể gọi API lấy danh sách kèo:', error);
+      }
+    };
+    loadEvents();
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'JOIN_DASHBOARD' }));
+    }
     return () => {
       isCancelled = true;
     };
@@ -546,7 +504,7 @@ function AppContent() {
                     if (!currentEventId) return;
                     savePinToken(currentEventId, pinToken);
                     setNeedsPinModal(false);
-                    fetchEventDetail(currentEventId);
+                    reloadEventDetail();
                     // Send JOIN_EVENT with pinToken now that we have it
                     if (wsRef.current?.readyState === WebSocket.OPEN) {
                       wsRef.current.send(
@@ -561,12 +519,16 @@ function AppContent() {
                   }}
                   onBack={() => navigateToEvent(null)}
                 />
+              ) : currentEventId && eventLoadStatus === 'not-found' ? (
+                <EventNotFound onBack={() => navigateToEvent(null)} />
+              ) : currentEventId && eventLoadStatus === 'error' ? (
+                <EventLoadError onRetry={reloadEventDetail} />
               ) : currentEventId ? (
                 <>
                   <EventShareSheet eventId={currentEventId} eventTitle={currentEventData?.title} />
                   <EventDetail
                     eventId={currentEventId}
-                    eventData={currentEventData}
+                    eventData={currentEventData?.id === currentEventId ? currentEventData : null}
                     currentUser={currentUser}
                     onBack={() => navigateToEvent(null)}
                     onVoteToggle={handleVoteWithIdentity}

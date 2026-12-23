@@ -1,0 +1,34 @@
+import { test, expect } from '@playwright/test';
+import { registerGuest, createEvent, signInAs } from './helpers';
+
+// Spec 003 M4: ma trận trạng thái (loading / lỗi / không tìm thấy / offline) cho từng màn hình.
+test.describe('Trang kèo: không tìm thấy, lỗi, thử lại (A-2)', () => {
+  test('404 hiện trang không tìm thấy kèo, có nút về Lounge', async ({ page }) => {
+    await page.goto('/events/khong-ton-tai');
+    await expect(page.getByRole('heading', { name: 'Không tìm thấy kèo này' })).toBeVisible();
+    await page.getByRole('button', { name: 'Về Lounge' }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('lỗi server hiện thông báo tại chỗ, bấm Thử lại thì tải được', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ Lỗi');
+    const ev = await createEvent(request, host);
+    let fail = true;
+    await page.route(`**/api/events/${ev.id}`, (route) => {
+      if (fail) return route.fulfill({ status: 500, body: '{}' });
+      return route.continue();
+    });
+    await page.goto(`/events/${ev.id}`);
+    await expect(page.getByRole('heading', { name: 'Không tải được kèo' })).toBeVisible();
+    fail = false;
+    await page.getByRole('button', { name: 'Thử lại' }).click();
+    await expect(page.getByRole('heading', { name: ev.title })).toBeVisible();
+  });
+
+  test('PIN 403 vẫn hiện bước nhập PIN tại chỗ', async ({ page, request }) => {
+    const host = await registerGuest(request, 'Chủ PIN');
+    const ev = await createEvent(request, host, { partyPin: '123456' });
+    await page.goto(`/events/${ev.id}`);
+    await expect(page.getByRole('textbox', { name: 'Số thứ 1 trong mã PIN 6 số' })).toBeVisible();
+  });
+});
