@@ -96,7 +96,8 @@ export function broadcastToLocalClients(eventId: string, eventData: EventDetailP
   wss.clients.forEach((client) => {
     if (client.readyState === WebSocket.OPEN) {
       const info = clients.get(client);
-      if (info && (info.currentEventId === eventId || info.currentEventId === 'dashboard')) {
+      // Dashboard không nhận EVENT_UPDATED (kèo có PIN sẽ bị lộ chi tiết); nó dùng DASHBOARD_UPDATED
+      if (info && info.currentEventId === eventId) {
         client.send(message);
       }
     }
