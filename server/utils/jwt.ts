@@ -42,7 +42,13 @@ export function signAuthToken(user: DBUser): string {
 
 export function verifyAuthToken(token: string): AuthTokenPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as AuthTokenPayload;
+    const payload = jwt.verify(token, JWT_SECRET);
+    // Token PIN dùng chung secret nhưng không có userId; chỉ nhận token có userId hợp lệ
+    if (typeof payload !== 'object' || payload === null) return null;
+    const candidate = payload as Partial<AuthTokenPayload> & { purpose?: string };
+    if (candidate.purpose === 'pin') return null;
+    if (typeof candidate.userId !== 'string' || candidate.userId.length === 0) return null;
+    return payload as AuthTokenPayload;
   } catch {
     return null;
   }
@@ -52,7 +58,6 @@ export function verifyAuthToken(token: string): AuthTokenPayload | null {
 export function getAuthUserFromHeader(authHeader: string | undefined): AuthTokenPayload | null {
   if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
   const payload = verifyAuthToken(authHeader.substring(7));
-  if (!payload || typeof payload.userId !== 'string' || !payload.userId) return null;
   return payload;
 }
 
