@@ -25,10 +25,10 @@ Checks at the last commit: lint 0 errors, `tsc` clean, Prettier clean, 94 unit t
 
 ## Not done yet
 
-| Task               | Note                                                                                                                                                                                    |
-| :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pre-M3 fixes       | Security, route & repo hygiene handoff in [`review-findings.md`](./review-findings.md) (`K-17`, `K-18`, `H-1`–`H-3`, `A-2`; `S-3`–`S-6` and `A-1` fixed in `fix/server-security-audit`) |
-| M3                 | Screen migration: 33 raw `<button>`, 134 `i18n.language` ternaries, 22 hex colours, 5 inline styles                                                                                     |
-| M4                 | State matrix (loading / empty / error / offline banners per screen)                                                                                                                     |
-| M5                 | `App.css` 2063 → ≤ 300 lines, visual snapshots, final docs                                                                                                                              |
-| Primitive showcase | No standalone showcase page; primitives are verified by unit tests and in use on real screens                                                                                           |
+| Task               | Note                                                                                                                                                                                                                                                         |
+| :----------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pre-M3 fixes       | Security, route & repo hygiene handoff in [`review-findings.md`](./review-findings.md) (`H-1`–`H-3`, `A-2`; `S-3`–`S-6` and `A-1` fixed in `fix/server-security-audit`; `K-17` fixed dfa78d2, `K-18` fixed e5a432b in `fix/legacy-link-and-google-fallback`) |
+| M3                 | Screen migration: 33 raw `<button>`, 134 `i18n.language` ternaries, 22 hex colours, 5 inline styles                                                                                                                                                          |
+| M4                 | State matrix (loading / empty / error / offline banners per screen)                                                                                                                                                                                          |
+| M5                 | `App.css` 2063 → ≤ 300 lines, visual snapshots, final docs                                                                                                                                                                                                   |
+| Primitive showcase | No standalone showcase page; primitives are verified by unit tests and in use on real screens                                                                                                                                                                |
