@@ -411,6 +411,20 @@ export async function insertEvent(event: DBEvent): Promise<void> {
   }
 }
 
+// Xoá kèo cùng options/votes/comments liên quan (cache trước, rồi lưu bền)
+export async function deleteEvent(eventId: string): Promise<void> {
+  cacheDB.events = cacheDB.events.filter((e) => e.id !== eventId);
+  cacheDB.options = cacheDB.options.filter((o) => o.eventId !== eventId);
+  cacheDB.votes = cacheDB.votes.filter((v) => v.eventId !== eventId);
+  cacheDB.comments = cacheDB.comments.filter((c) => c.eventId !== eventId);
+  if (supabase) {
+    const { error } = await supabase.from('events').delete().eq('id', eventId);
+    if (error) console.error('❌ Lỗi xóa event trên Supabase:', error.message);
+  } else {
+    saveLocalDB();
+  }
+}
+
 export async function insertOptions(options: DBOption[]): Promise<void> {
   cacheDB.options.push(...options);
   if (supabase) {
