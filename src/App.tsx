@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import './App.css';
 import BeerBubbles from './components/BeerBubbles';
@@ -30,6 +30,17 @@ import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { EmptyState } from './components/ui';
 import { addVisitedEvent, getPinToken, savePinToken, clearPinToken } from './utils/storage';
 
+// Link cũ /?eventId=<id>: chuyển (replace) sang /events/<id>, giữ nguyên các cờ query khác
+// (githubLogin, googleLogin...) để luồng quay lại từ OAuth vẫn chạy (K-17).
+function buildLegacyEventPath(search: string, hash: string): string | null {
+  const params = new URLSearchParams(search);
+  const legacyId = params.get('eventId');
+  if (!legacyId) return null;
+  params.delete('eventId');
+  const rest = params.toString();
+  return `/events/${encodeURIComponent(legacyId)}${rest ? `?${rest}` : ''}${hash}`;
+}
+
 function AppContent() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -43,6 +54,9 @@ function AppContent() {
     const params = new URLSearchParams(location.search);
     return params.get('eventId') || null;
   }, [location.pathname, location.search]);
+
+  const legacyEventPath =
+    location.pathname === '/' ? buildLegacyEventPath(location.search, location.hash) : null;
 
   const [currentEventData, setCurrentEventData] = useState<EventData | null>(null);
   // Xem kèo không cần danh tính (spec 003 D3): chỉ mở khi người dùng thao tác
@@ -466,13 +480,17 @@ function AppContent() {
           <Route
             path="/"
             element={
-              <Dashboard
-                events={events}
-                view="lounge"
-                onSelectEvent={navigateToEvent}
-                onCreateEventClick={handleCreateEventClick}
-                currentUser={currentUser}
-              />
+              legacyEventPath ? (
+                <Navigate to={legacyEventPath} replace />
+              ) : (
+                <Dashboard
+                  events={events}
+                  view="lounge"
+                  onSelectEvent={navigateToEvent}
+                  onCreateEventClick={handleCreateEventClick}
+                  currentUser={currentUser}
+                />
+              )
             }
           />
           <Route

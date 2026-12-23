@@ -12,6 +12,13 @@ interface GuestChooseModeProps {
   onSelectGuestLogin: () => void;
 }
 
+// Id kèo đang mở: ưu tiên đường dẫn /events/:id, rồi mới tới ?eventId= của link cũ
+function getCurrentEventId(): string {
+  const match = window.location.pathname.match(/^\/events\/([^/]+)/);
+  if (match) return decodeURIComponent(match[1]);
+  return new URLSearchParams(window.location.search).get('eventId') || '';
+}
+
 // Đường kẻ có chữ ở giữa
 function Divider({ text }: { text: string }) {
   return (
@@ -58,7 +65,7 @@ export function GuestChooseMode({
 
             {import.meta.env.VITE_GITHUB_CLIENT_ID && (
               <a
-                href={`/api/auth/github/login?eventId=${new URLSearchParams(window.location.search).get('eventId') || ''}`}
+                href={`/api/auth/github/login?eventId=${encodeURIComponent(getCurrentEventId())}`}
                 className="flex min-h-11 w-[280px] items-center justify-center gap-3 rounded-xl bg-text-primary px-6 py-3 text-[0.95rem] font-semibold text-white transition-colors hover:bg-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-text"
               >
                 <svg
