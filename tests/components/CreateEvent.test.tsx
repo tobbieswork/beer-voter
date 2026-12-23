@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import i18n from '../../src/i18n';
 import CreateEvent, { CREATE_DRAFT_KEY } from '../../src/components/CreateEvent';
 import { User } from '../../src/types';
@@ -147,5 +147,24 @@ describe('CreateEvent (trang /new)', () => {
     } finally {
       Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
     }
+  });
+});
+
+describe('CreateEvent: offline (tech-spec §3)', () => {
+  const setOnline = (value: boolean) => {
+    Object.defineProperty(navigator, 'onLine', { value, configurable: true });
+    window.dispatchEvent(new Event(value ? 'online' : 'offline'));
+  };
+  afterEach(() => act(() => setOnline(true)));
+
+  it('mất mạng: nút tạo bị khoá và có dòng gợi ý', () => {
+    renderPage();
+    const submit = screen.getByRole('button', { name: /tạo tiệc & chia sẻ/i });
+    expect(submit).toBeEnabled();
+    act(() => setOnline(false));
+    expect(screen.getByRole('button', { name: /tạo tiệc & chia sẻ/i })).toBeDisabled();
+    expect(
+      screen.getByText('Đang mất kết nối. Hãy kết nối lại rồi bấm tạo kèo.')
+    ).toBeInTheDocument();
   });
 });
