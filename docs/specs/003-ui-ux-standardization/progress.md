@@ -23,12 +23,16 @@ Branch `feat/003-m1-primitives` (on top of `docs/003-ui-ux-standardization` and 
 
 Checks at the last commit: lint 0 errors, `tsc` clean, Prettier clean, 94 unit tests, 36 E2E tests, axe 0 serious/critical on 5 screens × 2 viewports, build OK, no undefined Tailwind classes.
 
+## Hygiene `H-1` (done)
+
+Unused `firebase` package, `src/firebase.ts` and `firebase.json` removed; package renamed to `beer-voter`; `npm audit fix` plus `express` 4.22.3: `npm audit` reports 0 vulnerabilities. Gates: lint, `tsc`, Prettier, 153 unit tests, 56 E2E tests, `ui:audit` at baseline, build OK, `npm ci --omit=dev --ignore-scripts` + `tsx --version` OK.
+
 ## Not done yet
 
-| Task               | Note                                                                                                                                                                                                                                                         |
-| :----------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pre-M3 fixes       | Security, route & repo hygiene handoff in [`review-findings.md`](./review-findings.md) (`H-1`–`H-3`, `A-2`; `S-3`–`S-6` and `A-1` fixed in `fix/server-security-audit`; `K-17` fixed dfa78d2, `K-18` fixed e5a432b in `fix/legacy-link-and-google-fallback`) |
-| M3                 | Screen migration: 33 raw `<button>`, 134 `i18n.language` ternaries, 22 hex colours, 5 inline styles                                                                                                                                                          |
-| M4                 | State matrix (loading / empty / error / offline banners per screen)                                                                                                                                                                                          |
-| M5                 | `App.css` 2063 → ≤ 300 lines, visual snapshots, final docs                                                                                                                                                                                                   |
-| Primitive showcase | No standalone showcase page; primitives are verified by unit tests and in use on real screens                                                                                                                                                                |
+| Task               | Note                                                                                                                |
+| :----------------- | :------------------------------------------------------------------------------------------------------------------ |
+| Pre-M3 fixes       | Handoff in [`review-findings.md`](./review-findings.md): all fixed except `A-2` (single event loader, done with M4) |
+| M3                 | Screen migration: 33 raw `<button>`, 134 `i18n.language` ternaries, 22 hex colours, 5 inline styles                 |
+| M4                 | State matrix (loading / empty / error / offline banners per screen)                                                 |
+| M5                 | `App.css` 2063 → ≤ 300 lines, visual snapshots, final docs                                                          |
+| Primitive showcase | No standalone showcase page; primitives are verified by unit tests and in use on real screens                       |
