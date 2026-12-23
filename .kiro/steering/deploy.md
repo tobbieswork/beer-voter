@@ -30,4 +30,4 @@ Check `GET <url>/api/ping`: `storage` must be `supabase`. `local` = Supabase env
 
 - `tsx` stays in `dependencies`. `npm start` runs `tsx server/index.ts` and the image installs production dependencies only. Moving it to `devDependencies` makes the container fail to start on PORT 8080.
 - `server/` and `tsconfig.json` are copied into the image; `server/db.json` is excluded by `.dockerignore`.
-- Do not add Firebase App Hosting or Hosting files back. They were removed; `firebase.json` and `src/firebase.ts` are unused leftovers.
+- Do not add Firebase App Hosting or Hosting files back. They were removed, including `firebase.json`, `src/firebase.ts` and the `firebase` npm package.
