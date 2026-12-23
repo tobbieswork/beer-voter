@@ -68,21 +68,8 @@ export default function GuestJoinModal({
         token: data.token,
       });
     } catch {
-      // Fallback: decode JWT client-side if server not configured
-      try {
-        const parts = response.credential.split('.');
-        const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-        onGoogleSuccess({
-          sub: payload.sub,
-          email: payload.email,
-          name: payload.name,
-          given_name: payload.given_name || payload.name,
-          picture: payload.picture,
-          credential: response.credential,
-        });
-      } catch {
-        setGoogleError(t('guest_modal.google_verify_failed'));
-      }
+      // Không tự giải mã JWT ở client: không có token của server thì mọi API sau đó đều 401 (K-18)
+      setGoogleError(t('guest_modal.google_verify_failed'));
     } finally {
       setIsVerifying(false);
     }
