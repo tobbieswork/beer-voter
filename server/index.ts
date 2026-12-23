@@ -13,6 +13,7 @@ import rateLimit from 'express-rate-limit';
 import { initDB, getStorageMode } from './db/store.js';
 import authRoutes from './routes/auth.js';
 import eventRoutes from './routes/events.js';
+import { requireDBReady } from './middleware/dbReady.js';
 import { initWebSocketServer } from './websocket/server.js';
 import { initRedis } from './redis.js';
 
@@ -102,6 +103,8 @@ const strictLimiter = rateLimit({
 });
 
 app.use('/api/', apiLimiter);
+// Các route /api (trừ /api/ping) chờ DB nạp xong
+app.use('/api', requireDBReady);
 
 // Kết nối các Routes
 app.use('/api/auth', strictLimiter, authRoutes);

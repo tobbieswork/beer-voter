@@ -26,6 +26,19 @@ export let cacheDB: DatabaseSchema = {
 };
 let _isLoaded = false;
 
+// Promise báo DB đã nạp xong; reject nếu initDB lỗi (để /api trả 503 thay vì treo mãi)
+let _resolveReady: () => void = () => {};
+let _rejectReady: (err: unknown) => void = () => {};
+const _readyPromise = new Promise<void>((resolve, reject) => {
+  _resolveReady = resolve;
+  _rejectReady = reject;
+});
+// Tránh unhandledRejection khi chưa ai chờ
+_readyPromise.catch(() => {});
+
+export const isDBReady = (): boolean => _isLoaded;
+export const waitForDB = (): Promise<void> => (_isLoaded ? Promise.resolve() : _readyPromise);
+
 // Nơi dữ liệu thực sự được lưu, để /api/ping báo ra (tránh lặng lẽ chạy bằng file cục bộ)
 export type StorageMode = 'loading' | 'supabase' | 'local' | 'local-fallback';
 let _storageMode: StorageMode = 'loading';
@@ -279,7 +292,17 @@ function saveLocalDB(): void {
 
 // ================= HÀM KHỞI TẠO VÀ DI CƯ =================
 
-export async function initDB() {
+export async function initDB(): Promise<void> {
+  try {
+    await loadDB();
+    _resolveReady();
+  } catch (err) {
+    _rejectReady(err);
+    throw err;
+  }
+}
+
+async function loadDB(): Promise<void> {
   if (supabase) {
     console.log('🌐 Đang tải dữ liệu quan hệ từ Supabase Cloud DB...');
     try {
@@ -383,6 +406,20 @@ export async function insertEvent(event: DBEvent): Promise<void> {
   if (supabase) {
     const { error } = await supabase.from('events').insert(toDbEvent(event));
     if (error) console.error('❌ Lỗi insert event lên Supabase:', error.message);
+  } else {
+    saveLocalDB();
+  }
+}
+
+// Xoá kèo cùng options/votes/comments liên quan (cache trước, rồi lưu bền)
+export async function deleteEvent(eventId: string): Promise<void> {
+  cacheDB.events = cacheDB.events.filter((e) => e.id !== eventId);
+  cacheDB.options = cacheDB.options.filter((o) => o.eventId !== eventId);
+  cacheDB.votes = cacheDB.votes.filter((v) => v.eventId !== eventId);
+  cacheDB.comments = cacheDB.comments.filter((c) => c.eventId !== eventId);
+  if (supabase) {
+    const { error } = await supabase.from('events').delete().eq('id', eventId);
+    if (error) console.error('❌ Lỗi xóa event trên Supabase:', error.message);
   } else {
     saveLocalDB();
   }
@@ -576,7 +613,11 @@ export function getEventDetail(db: DatabaseSchema, eventId: string): EventDetail
   return {
     ...sanitizeEvent(event),
     options: db.options.filter((o) => o.eventId === eventId),
-    votes: db.votes.filter((v) => v.eventId === eventId),
-    comments: db.comments.filter((c) => c.eventId === eventId),
+    votes: db.votes
+      .filter((v) => v.eventId === eventId)
+      .map(({ userEmail: _email, ...publicVote }) => publicVote),
+    comments: db.comments
+      .filter((c) => c.eventId === eventId)
+      .map(({ userEmail: _email, ...publicComment }) => publicComment),
   };
 }

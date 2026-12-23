@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express';
 import { randomUUID } from 'crypto';
 import {
   readDB,
-  writeDB,
+  deleteEvent,
   insertEvent,
   insertOptions,
   sanitizeEvent,
@@ -11,7 +11,6 @@ import {
 } from '../db/store.js';
 import { encryptPin, decryptPin } from '../utils/pinVault.js';
 import { DBEvent, DBOption } from '../db/types.js';
-import { supabase } from '../db/client.js';
 import { publishEventDeleted, publishDashboardUpdate } from '../redis.js';
 import {
   verifyAuthToken,
@@ -215,10 +214,8 @@ router.delete('/:id', async (req: Request, res: Response) => {
   }
 
   const db = readDB();
-  const eventIndex = db.events.findIndex((e) => e.id === id);
-  if (eventIndex === -1) return res.status(404).json({ message: 'Không tìm thấy kèo nhậu này!' });
-
-  const event = db.events[eventIndex];
+  const event = db.events.find((e) => e.id === id);
+  if (!event) return res.status(404).json({ message: 'Không tìm thấy kèo nhậu này!' });
 
   let authorized = false;
   if (authToken) {
@@ -230,19 +227,7 @@ router.delete('/:id', async (req: Request, res: Response) => {
 
   if (!authorized) return res.status(403).json({ message: 'Bạn không có quyền xóa kèo nhậu này!' });
 
-  // 1. Cập nhật cache cục bộ
-  db.events.splice(eventIndex, 1);
-  db.options = db.options.filter((o) => o.eventId !== id);
-  db.votes = db.votes.filter((v) => v.eventId !== id);
-  db.comments = db.comments.filter((c) => c.eventId !== id);
-
-  // 2. Xóa dữ liệu vĩnh viễn
-  if (supabase) {
-    const { error } = await supabase.from('events').delete().eq('id', id);
-    if (error) console.error('❌ Lỗi xóa event trên Supabase:', error.message);
-  } else {
-    writeDB(db);
-  }
+  await deleteEvent(id);
 
   publishEventDeleted(id);
   publishDashboardUpdate();
