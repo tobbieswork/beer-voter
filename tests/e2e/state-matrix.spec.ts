@@ -32,3 +32,22 @@ test.describe('Trang kèo: không tìm thấy, lỗi, thử lại (A-2)', () => 
     await expect(page.getByRole('textbox', { name: 'Số thứ 1 trong mã PIN 6 số' })).toBeVisible();
   });
 });
+test.describe('Trang kèo: offline', () => {
+  test('mất mạng hiện Banner kết nối lại kèm ghi chú thao tác chờ gửi', async ({
+    page,
+    context,
+    request,
+  }) => {
+    const host = await registerGuest(request, 'Chủ Offline');
+    const ev = await createEvent(request, host);
+    await signInAs(page, host);
+    await page.goto(`/events/${ev.id}`);
+    await expect(page.getByRole('heading', { name: ev.title })).toBeVisible();
+    await context.setOffline(true);
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Thao tác của bạn sẽ được gửi' })
+    ).toBeVisible();
+    await context.setOffline(false);
+    await expect(page.getByText('Thao tác của bạn sẽ được gửi')).toBeHidden();
+  });
+});
