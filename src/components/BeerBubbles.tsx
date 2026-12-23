@@ -1,11 +1,21 @@
-import { useState, CSSProperties } from 'react';
+import { useState, useSyncExternalStore, CSSProperties } from 'react';
 
 interface Bubble {
   id: number;
   style: CSSProperties;
 }
 
+const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
+const subscribeReduced = (notify: () => void) => {
+  const mq = window.matchMedia?.(REDUCED_QUERY);
+  mq?.addEventListener('change', notify);
+  return () => mq?.removeEventListener('change', notify);
+};
+const getReduced = () => window.matchMedia?.(REDUCED_QUERY).matches ?? false;
+
 export default function BeerBubbles() {
+  // Người dùng chọn giảm chuyển động: giữ nền, bỏ bong bóng bay
+  const reducedMotion = useSyncExternalStore(subscribeReduced, getReduced, () => false);
   const [bubbles] = useState<Bubble[]>(() => {
     // Khởi tạo danh sách bong bóng ngẫu nhiên
     const bubbleCount = 35;
@@ -31,13 +41,14 @@ export default function BeerBubbles() {
   return (
     <div className="fixed inset-0 -z-20 overflow-hidden bg-gradient-to-b from-bg-primary via-bg-secondary to-bg-card-hover">
       <div className="absolute inset-x-0 bottom-0 -z-10 h-full w-full pointer-events-none">
-        {bubbles.map((bubble) => (
-          <div
-            key={bubble.id}
-            className="absolute bottom-[-20px] rounded-full bg-radial-gradient from-[rgba(184,98,0,0.25)] via-[rgba(184,98,0,0.06)] to-transparent animate-float-up shadow-[inset_0_1px_3px_rgba(255,255,255,0.7),0_2px_8px_rgba(184,98,0,0.12)]"
-            style={bubble.style}
-          />
-        ))}
+        {!reducedMotion &&
+          bubbles.map((bubble) => (
+            <div
+              key={bubble.id}
+              className="absolute bottom-[-20px] rounded-full bg-radial-gradient from-[rgba(184,98,0,0.25)] via-[rgba(184,98,0,0.06)] to-transparent animate-float-up shadow-[inset_0_1px_3px_rgba(255,255,255,0.7),0_2px_8px_rgba(184,98,0,0.12)]"
+              style={bubble.style}
+            />
+          ))}
       </div>
     </div>
   );
