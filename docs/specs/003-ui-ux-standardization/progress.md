@@ -1,4 +1,4 @@
-# Progress (2026-12-22)
+# Progress (2026-12-23)
 
 Branch `feat/003-m1-primitives` (on top of `docs/003-ui-ux-standardization` and `feat/003-m0-rules-guards`). Local only, nothing pushed.
 
@@ -27,12 +27,24 @@ Checks at the last commit: lint 0 errors, `tsc` clean, Prettier clean, 94 unit t
 
 Unused `firebase` package, `src/firebase.ts` and `firebase.json` removed; package renamed to `beer-voter`; `npm audit fix` plus `express` 4.22.3: `npm audit` reports 0 vulnerabilities. Gates: lint, `tsc`, Prettier, 153 unit tests, 56 E2E tests, `ui:audit` at baseline, build OK, `npm ci --omit=dev --ignore-scripts` + `tsx --version` OK.
 
-## Not done yet
+## M4 and M5 (done)
 
-| Task               | Note                                                                                                                |
-| :----------------- | :------------------------------------------------------------------------------------------------------------------ |
-| Pre-M3 fixes       | Handoff in [`review-findings.md`](./review-findings.md): all fixed except `A-2` (single event loader, done with M4) |
-| M3                 | Screen migration: 33 raw `<button>`, 134 `i18n.language` ternaries, 22 hex colours, 5 inline styles                 |
-| M4                 | State matrix (loading / empty / error / offline banners per screen)                                                 |
-| M5                 | `App.css` 2063 → ≤ 300 lines, visual snapshots, final docs                                                          |
-| Primitive showcase | No standalone showcase page; primitives are verified by unit tests and in use on real screens                       |
+| Task | Result                                                                                                                                                                                                                                                                                 |
+| :--- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-2  | One loader hook, `useEventLoader`, with `status: 'loading' \| 'ready' \| 'not-found' \| 'error'` replaces the duplicate fetch code in `App.tsx`. 404 shows a not-found page with a link back to the Lounge; other failures show an inline error with Retry; PIN 403 keeps the PIN step |
+| T4.1 | State matrix covered per screen, one commit each: Event page (error, retry, offline banner with queued-actions note), Lounge and Kèo Của Tôi (`useEventList`, Skeleton, inline retry, offline banner), Join (submit disabled + hint offline), Create (offline test added)              |
+| T4.2 | Responsive pass at 360 / 480 / 768 / 1024: E2E `responsive.spec.ts` checks no horizontal overflow on 6 routes and the nav dock fits its pill; dock padding tightened under 400 px                                                                                                      |
+| T5.1 | `App.css` 2063 → 273 lines (only rules whose classes are still used; base styles and keyframes in `index.css` kept). Before/after screenshots at 390 and 1280 px match apart from random user names. `prefers-reduced-motion` turns off bubbles, pulse, bounce and rock, with tests    |
+| T5.2 | New screenshots in `baseline/after-m5/` (axe: 0 serious/critical on 5 screens × 2 viewports); `appCssLines` baseline lowered to 273                                                                                                                                                    |
+
+## Final counts (spec 003 complete)
+
+Lint 0 errors, `tsc` clean, Prettier clean, 209 unit tests, 86 E2E tests, `ui:audit`: alerts 0, raw buttons 0, language ternaries 0, hex colours 0, inline styles 0, `App.css` 273 lines. No undefined Tailwind classes. Build OK.
+
+## Not done
+
+| Item               | Note                                                                                          |
+| :----------------- | :-------------------------------------------------------------------------------------------- |
+| K-14               | Stays partial: server rejects invalid dates, free-text times are still accepted on purpose    |
+| Primitive showcase | No standalone showcase page; primitives are verified by unit tests and in use on real screens |
+| Gate M5            | Final review by the user, then deploy with `./scripts/deploy-cloudrun.sh`                     |

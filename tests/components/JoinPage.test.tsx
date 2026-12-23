@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeAll } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '../../src/i18n';
 import JoinPage from '../../src/components/JoinPage';
@@ -66,5 +66,27 @@ describe('JoinPage (/join)', () => {
   it('có link quay về Lounge', () => {
     setup();
     expect(screen.getByRole('link', { name: /lounge/i })).toHaveAttribute('href', '/');
+  });
+});
+
+describe('JoinPage: offline (tech-spec §3)', () => {
+  const setOnline = (value: boolean) => {
+    Object.defineProperty(navigator, 'onLine', { value, configurable: true });
+    window.dispatchEvent(new Event(value ? 'online' : 'offline'));
+  };
+  afterEach(() => act(() => setOnline(true)));
+
+  it('mất mạng: nút Vào bị khoá và có dòng gợi ý; có mạng lại thì mở khoá', () => {
+    const { onSelectEvent } = setup();
+    const submit = screen.getByRole('button', { name: /vào/i });
+    expect(submit).toBeEnabled();
+    expect(screen.queryByText(/Đang mất kết nối/)).not.toBeInTheDocument();
+    act(() => setOnline(false));
+    expect(screen.getByRole('button', { name: /vào/i })).toBeDisabled();
+    expect(screen.getByText('Đang mất kết nối. Hãy kết nối lại rồi bấm Vào.')).toBeInTheDocument();
+    fireEvent.submit(submit.closest('form') as HTMLFormElement);
+    expect(onSelectEvent).not.toHaveBeenCalled();
+    act(() => setOnline(true));
+    expect(screen.getByRole('button', { name: /vào/i })).toBeEnabled();
   });
 });

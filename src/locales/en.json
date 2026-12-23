@@ -50,7 +50,10 @@
     "votes_short": "{{count}} votes",
     "chats_short": "{{count}} chats",
     "vote_now": "Vote Now",
-    "view_schedule": "View Schedule"
+    "view_schedule": "View Schedule",
+    "loading_label": "Loading gatherings",
+    "load_error_title": "Could not load gatherings",
+    "load_error_message": "Check your connection and try again."
   },
   "event_detail": {
     "back": "⬅ Back",
@@ -448,7 +451,8 @@
     "link_hint": "Got a room code? Jump straight into a friend's party.",
     "error_empty": "Enter a room code to join.",
     "error_short": "Enter at least 4 characters of the room code.",
-    "error_not_found": "No party found with this code. Check it and try again."
+    "error_not_found": "No party found with this code. Check it and try again.",
+    "offline_hint": "You are offline. Reconnect, then tap Join."
   },
   "not_found": {
     "title": "Page not found",

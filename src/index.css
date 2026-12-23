@@ -421,3 +421,15 @@
 .form-actions-vertical button {
   @apply w-full justify-center;
 }
+
+/* Giảm chuyển động: tắt hiệu ứng trang trí (bong bóng, nảy, nhấp nháy, lắc) */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-up,
+  .animate-bounce,
+  .animate-pulse,
+  .animate-rock,
+  .animate-pulse-amber,
+  .event-status-badge.voting {
+    animation: none !important;
+  }
+}

@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Beer, KeyRound, Flame, Search, Lock } from 'lucide-react';
+import { Beer, KeyRound, Flame, Search, Lock, WifiOff } from 'lucide-react';
 import { PubMeter } from './dashboard/PubMeter';
 import { EventCard } from './dashboard/EventCard';
 import { NavigationDock, NavTab } from './NavigationDock';
 import { EventData, User } from '../types';
-import { Card, Button, Chip, EmptyState } from './ui';
+import { Card, Button, Chip, EmptyState, Skeleton, Banner } from './ui';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import type { EventListStatus } from '../hooks/useEventList';
 import { getVisitedEvents } from '../utils/storage';
 
 interface DashboardProps {
@@ -16,6 +18,9 @@ interface DashboardProps {
   onSelectEvent: (eventId: string | null) => void;
   onCreateEventClick: () => void;
   currentUser?: User | null;
+  // Trạng thái tải danh sách (mặc định đã tải xong)
+  loadStatus?: EventListStatus;
+  onRetry?: () => void;
 }
 
 export default function Dashboard({
@@ -24,8 +29,11 @@ export default function Dashboard({
   onSelectEvent,
   onCreateEventClick,
   currentUser,
+  loadStatus = 'ready',
+  onRetry,
 }: DashboardProps) {
   const { t } = useTranslation();
+  const isOnline = useOnlineStatus();
   const activeTab = view;
   const [filterStatus, setFilterStatus] = useState<'all' | 'voting' | 'locked'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -95,6 +103,7 @@ export default function Dashboard({
 
   return (
     <div className="dashboard-container pb-20">
+      {!isOnline && <Banner tone="warning" message={t('ui.offline')} className="mb-4" />}
       {/* 1. Hero Section */}
       <Card elevation="low" className="dashboard-hero-section mb-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
@@ -206,7 +215,27 @@ export default function Dashboard({
       </div>
 
       {/* 4. Events Grid list */}
-      {filteredEvents.length === 0 ? (
+      {events.length === 0 && loadStatus === 'loading' ? (
+        <div className="event-grid">
+          {/* Chỉ thẻ đầu được đọc cho trình đọc màn hình, các thẻ còn lại chỉ để lấp chỗ */}
+          <Skeleton label={t('dashboard.loading_label')} lines={4} />
+          {[1, 2].map((i) => (
+            <div key={i} aria-hidden="true">
+              <Skeleton label={t('dashboard.loading_label')} lines={4} />
+            </div>
+          ))}
+        </div>
+      ) : events.length === 0 && loadStatus === 'error' ? (
+        <div role="alert">
+          <EmptyState
+            icon={<WifiOff />}
+            title={t('dashboard.load_error_title')}
+            description={t('dashboard.load_error_message')}
+            actionLabel={t('ui.retry')}
+            onAction={onRetry}
+          />
+        </div>
+      ) : filteredEvents.length === 0 ? (
         searchQuery ? (
           <EmptyState
             icon={<Search />}

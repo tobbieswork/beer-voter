@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from './ui/toastContext';
 import { IdentityIntent } from '../hooks/useRequireIdentity';
 import { buildOptionPayload, buildCommentPayload } from '../utils/payloads';
-import { Skeleton } from './ui';
+import { Skeleton, Banner } from './ui';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { BillSplitterModal } from './BillSplitterModal';
 import { EventHeader } from './event/EventHeader';
 import { EventLockedBanner } from './event/EventLockedBanner';
@@ -46,6 +47,7 @@ export default function EventDetail({
 }: EventDetailProps) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
+  const isOnline = useOnlineStatus();
   const [showLockModal, setShowLockModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -97,6 +99,7 @@ export default function EventDetail({
   if (!eventData) {
     return (
       <div className="mx-auto w-full max-w-[720px] py-6">
+        {!isOnline && <Banner tone="warning" message={t('ui.offline')} className="mb-4" />}
         <Skeleton label={t('event_detail.loading')} lines={5} />
       </div>
     );
@@ -225,6 +228,9 @@ export default function EventDetail({
 
   return (
     <div className="mx-auto w-full max-w-[1100px] pb-20">
+      {!isOnline && (
+        <Banner tone="warning" message={t('ui.offline_reconnecting')} className="mb-4" />
+      )}
       <EventHeader title={title} creatorName={creatorName} status={status} onBack={onBack} />
 
       {status === 'locked' && eventData.finalDateTime && (

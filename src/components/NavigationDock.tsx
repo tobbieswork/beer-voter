@@ -14,7 +14,7 @@ export interface NavigationDockProps {
 export function NavigationDock({ activeTab, onCreateEventClick }: NavigationDockProps) {
   const { t } = useTranslation();
   const itemBase =
-    'inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[0.825rem] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-text max-[640px]:px-3.5 max-[640px]:text-[0.78rem]';
+    'inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[0.825rem] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-text max-[640px]:px-3.5 max-[640px]:text-[0.78rem] max-[400px]:px-2.5 max-[400px]:text-[0.74rem]';
   const itemClass = (tab: NavTab) =>
     `${itemBase} ${
       activeTab === tab
@@ -24,7 +24,7 @@ export function NavigationDock({ activeTab, onCreateEventClick }: NavigationDock
 
   return (
     <nav
-      className="fixed bottom-4 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-glass bg-bg-card/90 px-3 py-1.5 shadow-glass backdrop-blur-lg max-[640px]:bottom-[max(0.75rem,env(safe-area-inset-bottom))] max-[640px]:gap-1.5 max-[640px]:px-2.5"
+      className="fixed bottom-4 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-glass bg-bg-card/90 px-3 py-1.5 shadow-glass backdrop-blur-lg max-[640px]:bottom-[max(0.75rem,env(safe-area-inset-bottom))] max-[640px]:gap-1.5 max-[640px]:px-2.5 max-[400px]:gap-0.5 max-[400px]:px-1.5"
       aria-label={t('nav.aria')}
     >
       <Link
@@ -49,7 +49,7 @@ export function NavigationDock({ activeTab, onCreateEventClick }: NavigationDock
         <Button
           variant="ghost"
           size="sm"
-          className="min-h-11 whitespace-nowrap px-4 text-[0.825rem] font-semibold text-text-secondary max-[640px]:px-3.5"
+          className="min-h-11 whitespace-nowrap px-4 text-[0.825rem] font-semibold text-text-secondary max-[640px]:px-3.5 max-[400px]:px-2.5 max-[400px]:text-[0.74rem]"
           onClick={onCreateEventClick}
           leftIcon={<Plus aria-hidden="true" className="w-4 h-4 shrink-0" />}
         >
