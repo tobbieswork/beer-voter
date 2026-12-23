@@ -33,7 +33,7 @@ export const Badge: React.FC<BadgeProps> = ({
     locked: 'border border-[rgba(46,108,56,0.3)] bg-[rgba(46,108,56,0.12)] text-green',
     admin: 'border border-[rgba(184,98,0,0.3)] bg-[rgba(184,98,0,0.12)] text-gold-text',
     guest: 'border border-glass bg-[rgba(119,87,78,0.08)] text-text-secondary',
-    google: 'border border-[rgba(66,133,244,0.3)] bg-[rgba(66,133,244,0.12)] text-[#1a73e8]',
+    google: 'border border-[rgba(66,133,244,0.3)] bg-[rgba(66,133,244,0.12)] text-blue-700',
     neutral: 'border border-glass bg-bg-secondary text-text-secondary',
   };
 

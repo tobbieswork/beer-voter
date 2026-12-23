@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Receipt, QrCode, Copy, Check, Users, Wallet } from 'lucide-react';
 import {
   calculateSplitBill,
@@ -6,7 +7,7 @@ import {
   type BillParticipant,
   type BankInfo,
 } from '../utils/billSplitter';
-import { Modal, Button, Card, Chip } from './ui';
+import { Modal, Button, Card, Chip, EmptyState, TextField } from './ui';
 
 export interface BillSplitterModalProps {
   isOpen: boolean;
@@ -41,6 +42,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
   eventCode,
   participants,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'calculate' | 'qr'>('calculate');
   const [totalAmount, setTotalAmount] = useState<number>(0);
   const [excludedIds, setExcludedIds] = useState<Set<string>>(() => new Set());
@@ -119,62 +121,56 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
       title={
         <span className="flex items-center justify-center gap-2">
           <Receipt className="w-5 h-5 text-gold-text shrink-0" />
-          <span>Chia Tiền Sòng Nhậu</span>
+          <span>{t('bill.title')}</span>
         </span>
       }
       description={<span className="truncate max-w-[280px] inline-block">{eventTitle}</span>}
     >
       <div className="space-y-4">
-        {/* Tab Switcher */}
-        <div className="flex border border-glass bg-bg-secondary p-1 rounded-full gap-1">
-          <button
-            type="button"
+        {/* Chuyển tab */}
+        <div className="flex gap-1 rounded-full border border-glass bg-bg-secondary p-1">
+          <Button
+            variant={activeTab === 'calculate' ? 'primary' : 'ghost'}
+            size="sm"
+            className="flex-1 !px-2 text-xs sm:text-sm"
+            aria-pressed={activeTab === 'calculate'}
             onClick={() => setActiveTab('calculate')}
-            className={`flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all select-none ${
-              activeTab === 'calculate'
-                ? 'bg-gold text-white shadow-gold font-bold'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
+            leftIcon={<Receipt aria-hidden="true" className="h-4 w-4" />}
           >
-            <Receipt className="w-4 h-4" />
-            Tính Tiền ({splitResult.amountPerPerson.toLocaleString('vi-VN')}đ)
-          </button>
-          <button
-            type="button"
+            {t('bill.tab_calc', { amount: splitResult.amountPerPerson.toLocaleString('vi-VN') })}
+          </Button>
+          <Button
+            variant={activeTab === 'qr' ? 'primary' : 'ghost'}
+            size="sm"
+            className="flex-1 !px-2 text-xs sm:text-sm"
+            aria-pressed={activeTab === 'qr'}
             onClick={() => setActiveTab('qr')}
-            className={`flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all select-none ${
-              activeTab === 'qr'
-                ? 'bg-gold text-white shadow-gold font-bold'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
+            leftIcon={<QrCode aria-hidden="true" className="h-4 w-4" />}
           >
-            <QrCode className="w-4 h-4" />
-            Quét Mã VietQR
-          </button>
+            {t('bill.tab_qr')}
+          </Button>
         </div>
 
         {/* Content Body */}
         {activeTab === 'calculate' ? (
           <div className="space-y-4">
-            {/* Total Input */}
+            {/* Tổng bill */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-text-secondary uppercase tracking-wide flex items-center gap-1">
-                <Wallet className="w-3.5 h-3.5 text-gold-text" /> Tổng Bill Bàn Nhậu (VND)
-              </label>
-              <div className="relative">
-                <input
-                  type="number"
-                  min="0"
-                  step="10000"
-                  placeholder="0"
-                  value={totalAmount === 0 ? '' : totalAmount}
-                  onChange={(e) => setTotalAmount(Number(e.target.value) || 0)}
-                  className="w-full bg-white border border-input rounded-xl px-4 py-3 text-lg font-bold text-text-primary focus:outline-none focus:border-gold focus:ring-2 focus:ring-[rgba(184,98,0,0.15)] transition-all"
-                />
-                <span className="absolute right-4 top-3.5 text-sm text-text-muted font-semibold">
-                  VND
-                </span>
-              </div>
+              <TextField
+                type="number"
+                min="0"
+                step="10000"
+                inputMode="numeric"
+                placeholder="0"
+                label={
+                  <span className="flex items-center gap-1 text-xs uppercase tracking-wide">
+                    <Wallet aria-hidden="true" className="h-3.5 w-3.5 text-gold-text" />
+                    {t('bill.total_label')}
+                  </span>
+                }
+                value={totalAmount === 0 ? '' : totalAmount}
+                onChange={(e) => setTotalAmount(Number(e.target.value) || 0)}
+              />
 
               {/* Preset Chips */}
               <div className="flex flex-wrap gap-1.5 pt-1">
@@ -187,7 +183,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
                     {preset.label}
                   </Chip>
                 ))}
-                <Chip onClick={() => setTotalAmount(0)}>Xoá</Chip>
+                <Chip onClick={() => setTotalAmount(0)}>{t('bill.clear')}</Chip>
               </div>
             </div>
 
@@ -195,7 +191,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
             <Card elevation="low" className="!p-4 border-glass-active">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs text-text-secondary">Mỗi người góp:</span>
+                  <span className="text-xs text-text-secondary">{t('bill.per_person')}</span>
                   <div className="text-2xl font-black text-gold-text">
                     {splitResult.amountPerPerson.toLocaleString('vi-VN')}{' '}
                     <span className="text-sm font-semibold">VND</span>
@@ -203,11 +199,14 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
                 </div>
                 <div className="text-right">
                   <span className="text-xs text-text-muted flex items-center gap-1 justify-end">
-                    <Users className="w-3.5 h-3.5" /> {splitResult.activeCount} người uống
+                    <Users aria-hidden="true" className="w-3.5 h-3.5" />{' '}
+                    {t('bill.active_count', { count: splitResult.activeCount })}
                   </span>
                   {splitResult.remainder > 0 && (
                     <span className="text-[11px] text-text-muted block">
-                      Dư lẻ: {splitResult.remainder.toLocaleString('vi-VN')}đ
+                      {t('bill.remainder', {
+                        amount: splitResult.remainder.toLocaleString('vi-VN'),
+                      })}
                     </span>
                   )}
                 </div>
@@ -218,41 +217,50 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-text-muted">
                 <span className="font-semibold text-text-secondary uppercase">
-                  Danh sách anh em
+                  {t('bill.list_title')}
                 </span>
-                <span>Tick chọn người chia tiền</span>
+                <span>{t('bill.list_hint')}</span>
               </div>
-              <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                {participants.map((p) => {
-                  const isActive = !excludedIds.has(p.id);
-                  return (
-                    <div
-                      key={p.id}
-                      onClick={() => toggleParticipant(p.id)}
-                      className={`flex items-center justify-between p-2.5 rounded-xl border transition-all cursor-pointer select-none ${
-                        isActive
-                          ? 'bg-bg-secondary border-glass text-text-primary'
-                          : 'bg-bg-card opacity-60 border-glass text-text-muted line-through'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={isActive}
-                          onChange={() => {}}
-                          className="w-4 h-4 rounded text-gold-text accent-gold pointer-events-none"
-                        />
-                        <span className="text-sm font-medium">{p.name}</span>
-                      </div>
-                      <span className="text-xs font-bold text-gold-text">
-                        {isActive
-                          ? `${splitResult.amountPerPerson.toLocaleString('vi-VN')}đ`
-                          : '0đ (Tài xế/Miễn)'}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+              {participants.length === 0 ? (
+                <EmptyState
+                  headingLevel={4}
+                  title={t('bill.empty_title')}
+                  description={t('bill.empty_desc')}
+                  className="!py-6"
+                />
+              ) : (
+                <ul className="max-h-48 space-y-1.5 overflow-y-auto pr-1">
+                  {participants.map((p) => {
+                    const isActive = !excludedIds.has(p.id);
+                    return (
+                      <li key={p.id}>
+                        <label
+                          className={`flex min-h-11 cursor-pointer select-none items-center justify-between rounded-xl border p-2.5 transition-colors ${
+                            isActive
+                              ? 'border-glass bg-bg-secondary text-text-primary'
+                              : 'border-glass bg-bg-card text-text-muted line-through opacity-60'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={isActive}
+                              onChange={() => toggleParticipant(p.id)}
+                              className="h-4 w-4 rounded accent-gold"
+                            />
+                            <span className="text-sm font-medium">{p.name}</span>
+                          </span>
+                          <span className="text-xs font-bold text-gold-text">
+                            {isActive
+                              ? `${splitResult.amountPerPerson.toLocaleString('vi-VN')}đ`
+                              : t('bill.exempt')}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
           </div>
         ) : (
@@ -260,15 +268,18 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
           <div className="space-y-4">
             <Card elevation="low" className="!p-4 space-y-3">
               <span className="text-xs font-semibold text-gold-text uppercase tracking-wide block">
-                Thông tin nhận chuyển khoản (Chủ Sòng)
+                {t('bill.bank_info')}
               </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
-                  <label className="text-[11px] text-text-secondary block mb-1">Ngân hàng</label>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="bill-bank" className="text-sm font-semibold text-text-secondary">
+                    {t('bill.bank')}
+                  </label>
                   <select
+                    id="bill-bank"
                     value={bankInfo.bankId}
                     onChange={(e) => updateBankInfo('bankId', e.target.value)}
-                    className="w-full bg-white border border-input rounded-lg px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:border-gold"
+                    className="w-full rounded-2xl border border-input bg-white px-3 py-3 text-base text-text-primary outline-none focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/25"
                   >
                     {POPULAR_BANKS.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -277,29 +288,20 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="text-[11px] text-text-secondary block mb-1">Số tài khoản</label>
-                  <input
-                    type="text"
-                    placeholder="VD: 0987654321"
-                    value={bankInfo.accountNo}
-                    onChange={(e) => updateBankInfo('accountNo', e.target.value)}
-                    className="w-full bg-white border border-input rounded-lg px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:border-gold"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="text-[11px] text-text-secondary block mb-1">
-                  Tên chủ tài khoản (Không dấu)
-                </label>
-                <input
-                  type="text"
-                  placeholder="VD: NGUYEN VAN A"
-                  value={bankInfo.accountName}
-                  onChange={(e) => updateBankInfo('accountName', e.target.value.toUpperCase())}
-                  className="w-full bg-white border border-input rounded-lg px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:border-gold"
+                <TextField
+                  label={t('bill.account_no')}
+                  placeholder={t('bill.account_no_ph')}
+                  inputMode="numeric"
+                  value={bankInfo.accountNo}
+                  onChange={(e) => updateBankInfo('accountNo', e.target.value)}
                 />
               </div>
+              <TextField
+                label={t('bill.account_name')}
+                placeholder={t('bill.account_name_ph')}
+                value={bankInfo.accountName}
+                onChange={(e) => updateBankInfo('accountName', e.target.value.toUpperCase())}
+              />
             </Card>
 
             {/* Rendered VietQR */}
@@ -310,13 +312,15 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
               >
                 <img
                   src={qrUrl}
-                  alt="VietQR Code"
+                  alt={t('bill.qr_alt')}
                   className="w-56 h-auto rounded-xl shadow-md border border-glass bg-white p-1"
                 />
                 <div className="space-y-1">
-                  <p className="text-xs text-text-muted">Quét mã bằng bất kỳ App Ngân Hàng nào</p>
+                  <p className="text-xs text-text-muted">{t('bill.qr_hint')}</p>
                   <p className="text-base font-bold text-gold-text">
-                    Số tiền: {splitResult.amountPerPerson.toLocaleString('vi-VN')} VND
+                    {t('bill.amount_line', {
+                      amount: splitResult.amountPerPerson.toLocaleString('vi-VN'),
+                    })}
                   </p>
                 </div>
 
@@ -334,7 +338,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
                       )
                     }
                   >
-                    {copiedField === 'acc' ? 'Đã chép STK!' : 'Chép STK'}
+                    {copiedField === 'acc' ? t('bill.copied_acc') : t('bill.copy_acc')}
                   </Button>
                   <Button
                     variant="secondary"
@@ -349,13 +353,13 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
                       )
                     }
                   >
-                    {copiedField === 'desc' ? 'Đã chép ND!' : 'Chép nội dung'}
+                    {copiedField === 'desc' ? t('bill.copied_note') : t('bill.copy_note')}
                   </Button>
                 </div>
               </Card>
             ) : (
               <div className="p-6 text-center text-text-muted bg-bg-secondary rounded-2xl border border-dashed border-glass text-xs">
-                Vui lòng nhập Số tài khoản ở trên để tạo mã QR thanh toán nhanh.
+                {t('bill.need_account')}
               </div>
             )}
           </div>
@@ -364,7 +368,7 @@ export const BillSplitterModal: React.FC<BillSplitterModalProps> = ({
         {/* Footer */}
         <div className="pt-2 flex justify-end">
           <Button variant="primary" size="sm" onClick={onClose}>
-            Đóng
+            {t('bill.close')}
           </Button>
         </div>
       </div>

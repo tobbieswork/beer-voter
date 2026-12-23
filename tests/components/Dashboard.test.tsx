@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Dashboard from '../../src/components/Dashboard';
 import { EventData, User } from '../../src/types';
@@ -107,5 +107,66 @@ describe('Dashboard Component - Navigation Dock & Filtering (US-5)', () => {
     renderDashboard('lounge');
     expect(screen.queryByRole('textbox', { name: /mã phòng|room/i })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /mã phòng|room/i })).toHaveAttribute('href', '/join');
+  });
+  describe('trạng thái và bộ lọc (M3/M4)', () => {
+    it('bộ lọc là nhóm nút bật/tắt, bấm "Đã khóa" chỉ còn kèo đã chốt', () => {
+      renderDashboard('lounge');
+      const locked = screen.getByRole('button', { name: /đã khóa|locked/i });
+      expect(locked).toHaveAttribute('aria-pressed', 'false');
+      fireEvent.click(locked);
+      expect(locked).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText('Visited Party B')).toBeInTheDocument();
+      expect(screen.queryByText('Alice Hosted Party')).not.toBeInTheDocument();
+    });
+
+    it('ô tìm kiếm có nhãn và lọc theo tên', () => {
+      renderDashboard('lounge');
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'unvisited party c' } });
+      expect(screen.getByText('Unvisited Party C')).toBeInTheDocument();
+      expect(screen.queryByText('Unvisited Party D')).not.toBeInTheDocument();
+    });
+
+    it('tìm không ra: nói rõ không có kết quả, không đưa nút tạo kèo', () => {
+      renderDashboard('lounge');
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzzz' } });
+      expect(
+        screen.getByRole('heading', { name: /không tìm thấy|no matching/i })
+      ).toBeInTheDocument();
+    });
+
+    it('Lounge chưa có kèo: EmptyState có nút tạo kèo đầu tiên', () => {
+      const onCreate = vi.fn();
+      render(
+        <MemoryRouter>
+          <Dashboard
+            events={[]}
+            view="lounge"
+            onSelectEvent={vi.fn()}
+            onCreateEventClick={onCreate}
+          />
+        </MemoryRouter>
+      );
+      expect(
+        screen.getByRole('heading', { name: /chưa có cuộc hẹn|no gatherings/i })
+      ).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /đầu tiên|first/i }));
+      expect(onCreate).toHaveBeenCalled();
+    });
+
+    it('Kèo Của Tôi rỗng: nói bạn chưa có kèo nào', () => {
+      render(
+        <MemoryRouter>
+          <Dashboard
+            events={[]}
+            view="my-events"
+            onSelectEvent={vi.fn()}
+            onCreateEventClick={vi.fn()}
+          />
+        </MemoryRouter>
+      );
+      expect(
+        screen.getByRole('heading', { name: /chưa tham gia hoặc tạo|haven't|have not/i })
+      ).toBeInTheDocument();
+    });
   });
 });

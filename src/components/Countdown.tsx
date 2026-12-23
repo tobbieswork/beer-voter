@@ -3,25 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Timer, Beer, Rocket } from 'lucide-react';
 import { Card } from './ui';
 
-const VI_SLOGANS = [
-  'Gan của bạn đã sẵn sàng chưa? 🔥',
-  'Nhớ đến đúng giờ, trễ 1 phút phạt 1 ly! ⏰',
-  'Lên đồ đẹp, chuẩn bị cạn ly tới bến! 🍻',
-  'Kèo này không say không về nha anh em! 🤫',
-  'Đứa nào bàn lùi hoặc bùng kèo làm cún! 🐶',
-  'Họp mặt đông đủ, cạn ly rực rỡ! 🥂',
-];
-
-const EN_SLOGANS = [
-  'Is your liver ready? 🔥',
-  'Be on time, 1 minute late = 1 penalty drink! ⏰',
-  'Dress up, get ready to bottom up! 🍻',
-  'No drunk, no home! 🤫',
-  'Whoever backs out now is a chicken! 🐔',
-  'Party fully assembled, cheers! 🥂',
-];
-
-const SLOGANS_COUNT = 6;
+const SLOGANS_COUNT = 6; // khớp số câu trong countdown.slogans (locales)
 
 interface TimeLeft {
   days?: number;
@@ -51,10 +33,8 @@ interface CountdownProps {
 }
 
 export default function Countdown({ targetDate }: CountdownProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => calculateTimeLeft(targetDate));
-
-  const getSlogans = () => (i18n.language === 'en' ? EN_SLOGANS : VI_SLOGANS);
 
   const [sloganIndex, setSloganIndex] = useState(() => {
     return Math.floor(Math.random() * SLOGANS_COUNT);
@@ -85,7 +65,7 @@ export default function Countdown({ targetDate }: CountdownProps) {
     return String(num).padStart(2, '0');
   };
 
-  const slogans = getSlogans();
+  const slogans = t('countdown.slogans', { returnObjects: true }) as string[];
   const slogan = slogans[sloganIndex] || slogans[0];
 
   if (timeLeft.isOver) {
@@ -93,21 +73,15 @@ export default function Countdown({ targetDate }: CountdownProps) {
       <Card elevation="default" className="border-gold">
         <div className="mb-4 text-center text-gold-text uppercase tracking-wider text-sm font-bold flex items-center justify-center gap-2">
           <Beer className="w-5 h-5 text-primary" />
-          <span>{i18n.language === 'en' ? 'IT IS PARTY TIME!' : 'ĐÃ ĐẾN GIỜ NHẬU!'}</span>
+          <span>{t('countdown.over_title')}</span>
           <Beer className="w-5 h-5 text-primary" />
         </div>
         <div className="my-4 text-center text-xl font-extrabold text-gold-text">
-          {i18n.language === 'en'
-            ? "LET'S GO! DRESS UP AND CLINK GLASSES!"
-            : 'ZÔ ZÔ ZÔ! ANH EM LÊN ĐỒ VÀ CẠN LY THÔI!'}
+          {t('countdown.over_cheer')}
         </div>
         <p className="pt-2 text-center text-[0.9rem] italic text-text-secondary border-t border-dashed border-glass flex items-center justify-center gap-1.5">
           <Rocket className="w-4 h-4 text-primary shrink-0" />
-          <span>
-            {i18n.language === 'en'
-              ? "Whoever hasn't arrived, hurry them up!"
-              : 'Chưa ai đến thì giục giã mau lên nha!'}
-          </span>
+          <span>{t('countdown.over_hint')}</span>
         </p>
       </Card>
     );
@@ -117,7 +91,7 @@ export default function Countdown({ targetDate }: CountdownProps) {
     <Card elevation="low">
       <div className="mb-4 text-center text-gold-text uppercase tracking-wider text-[0.85rem] font-bold flex items-center justify-center gap-1.5">
         <Timer className="w-4 h-4 text-primary" />
-        <span>{i18n.language === 'en' ? 'Countdown to Party' : 'Đếm Ngược Đến Giờ Nhậu'}</span>
+        <span>{t('countdown.title')}</span>
       </div>
 
       <div className="grid grid-cols-4 gap-2 mb-4">

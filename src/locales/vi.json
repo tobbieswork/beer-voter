@@ -9,7 +9,11 @@
     "qr_description_1": "Quét mã QR này bằng camera điện thoại của bạn hoặc thiết bị khác để đồng bộ tài khoản:",
     "qr_description_2": "Vui lòng giữ bí mật mã này để bảo vệ tài khoản của bạn.",
     "qr_close": "Đóng",
-    "sync_confirm": "Bạn đang đăng nhập bằng tài khoản khác. Bạn có muốn đăng xuất và đăng nhập bằng tài khoản được chia sẻ không?"
+    "sync_confirm": "Bạn đang đăng nhập bằng tài khoản khác. Bạn có muốn đăng xuất và đăng nhập bằng tài khoản được chia sẻ không?",
+    "open_menu": "Mở menu",
+    "close_menu": "Đóng menu",
+    "switch_lang": "Switch to English",
+    "lang_code": "EN"
   },
   "dashboard": {
     "hero_tag": "Kèo Nhậu Tới Bến",
@@ -32,7 +36,21 @@
     "comment_count": "{{count}} bình luận",
     "creator": "Tạo bởi",
     "visit": "Tham gia ➜",
-    "filter_voting": "Đang bình chọn"
+    "filter_voting": "Đang bình chọn",
+    "hero_greeting": "Sẵn sàng cạn ly chưa, {{name}}?",
+    "no_match_title": "Không tìm thấy kèo nhậu phù hợp!",
+    "no_match_desc": "Thử thay đổi từ khóa hoặc bộ lọc để tìm được các kèo nhậu hấp dẫn khác.",
+    "empty_desc": "Hãy là người tiên phong phát súng lệnh bằng cách tạo một kèo nhậu mới rực rỡ!",
+    "create_first": "Tạo Kèo Nhậu Đầu Tiên",
+    "filters_label": "Lọc theo trạng thái",
+    "search_label": "Tìm kiếm kèo",
+    "host_label": "Chủ sòng: ",
+    "created_label": "Ngày lên kèo: ",
+    "voting_hint": "Anh em đang tích cực vote và đề xuất ý tưởng...",
+    "votes_short": "{{count}} vote",
+    "chats_short": "{{count}} chat",
+    "vote_now": "Vào Vote Ngay",
+    "view_schedule": "Xem Lịch"
   },
   "event_detail": {
     "back": "⬅ Quay Lại",
@@ -71,7 +89,127 @@
     "delete_message": "Kèo \"{{title}}\" cùng toàn bộ vote, đề xuất và bình luận sẽ bị xoá vĩnh viễn. Không thể hoàn tác.",
     "delete_confirm": "Xoá vĩnh viễn",
     "delete_cancel": "Giữ lại",
-    "deleting": "Đang xoá…"
+    "deleting": "Đang xoá…",
+    "status_label": "Trạng thái: ",
+    "loading": "Đang tải dữ liệu kèo nhậu cực chill...",
+    "top_voted": "Nhiều vote nhất",
+    "top1": "👑 Top 1",
+    "proposed_by": "Đề xuất bởi: ",
+    "vote_title": "Bình chọn",
+    "unvote_title": "Hủy bình chọn",
+    "locked_vote_title": "Kèo đã chốt, không thể vote",
+    "no_proposals": "Chưa có đề xuất nào cho mục này.",
+    "propose_placeholder": "Đề xuất {{section}} mới...",
+    "add": "Thêm",
+    "suggestions": "Gợi ý nhanh",
+    "suggest_dates": {
+      "today": "Hôm nay 🕒",
+      "tomorrow": "Ngày mai 🌅",
+      "friday": "Thứ 6 này ⚡",
+      "saturday": "Thứ 7 này 🥳"
+    },
+    "suggest_location": [
+      "Bia Hơi Bờ Sông 🌊",
+      "Quán Lẩu Dê 🐐",
+      "Beer Club 🎶",
+      "Nướng & Beer 💨",
+      "Ốc Đêm 🐚"
+    ],
+    "suggest_beer": [
+      "Bia hơi Hà Nội 🍺",
+      "Bia thủ công IPA 🌾",
+      "Tiger Bạc 🐯",
+      "Bia tươi Tiệp 🇨🇿",
+      "Bia úp ngược 🍹"
+    ],
+    "host_badge": "Chủ kèo",
+    "quick_title": "Gõ nhanh lời gạ gẫm:",
+    "quick_chats": [
+      {
+        "text": "🍺 Kèo này tới bến luôn nha anh em!",
+        "label": "🍺 Tới bến luôn!"
+      },
+      {
+        "text": "💸 Kèo này mình mời... ly đầu tiên nhé! 😉",
+        "label": "💸 Mời ly đầu!"
+      },
+      {
+        "text": "🐶 Đứa nào bàn lùi hoặc bùng làm cún nhé!",
+        "label": "🐶 Bùng làm cún!"
+      },
+      {
+        "text": "⏰ Đi đúng giờ nha, trễ phạt 1 ly!",
+        "label": "⏰ Phạt trễ giờ!"
+      },
+      {
+        "text": "🤤 Thèm lẩu quá, triển quán dê thôi!",
+        "label": "🤤 Thèm lẩu dê!"
+      },
+      {
+        "text": "🚗 Uống không lái, bắt Grab nha! 🚕",
+        "label": "🚗 Uống không lái!"
+      },
+      {
+        "text": "💸 Campuchia chia tiền đều nhé anh em! 🤝",
+        "label": "💸 Campuchia chia tiền!"
+      },
+      {
+        "text": "🦐 Cho xin một slot phá mồi thôi nha! 🍗",
+        "label": "🦐 Chỉ phá mồi!"
+      },
+      {
+        "text": "🎤 Làm tí tăng hai Karaoke hát hò tưng bừng đê! 🎶",
+        "label": "🎤 Tăng hai Karaoke!"
+      }
+    ],
+    "comment_label": "Bình luận",
+    "control_panel": "Bảng Điều Khiển Sòng Nhậu",
+    "show_pin": "Hiện mã PIN",
+    "hide_pin": "Ẩn mã PIN",
+    "delete_button": "Xóa Kèo Này",
+    "only_host_prefix": "Chỉ ",
+    "host_word": "Chủ Kèo",
+    "only_host_suffix": "mới có quyền chốt kèo.",
+    "already_locked": "Kèo nhậu đã chốt xong.",
+    "lock_title": "Xác Nhận Chốt Kèo Nhậu",
+    "lock_desc": "Hệ thống đã tự động lấy các phương án có lượt VOTE cao nhất hiện tại. Bạn có thể điều chỉnh lại thông tin trước khi chốt chính thức!",
+    "final_location": "Chốt Địa Điểm Nhậu",
+    "final_location_ph": "Ví dụ: Lẩu Dê Đồng Quê",
+    "final_beer": "Chốt Loại Bia / Vibe Quán",
+    "final_beer_ph": "Ví dụ: Bia thủ công IPA thơm nồng",
+    "lock_note_label": "Lưu ý:",
+    "lock_note": "Khi bạn bấm Xác Nhận Chốt, tính năng vote và đề xuất sẽ bị đóng băng vĩnh viễn đối với mọi thành viên. Đồng hồ đếm ngược sẽ kích hoạt ngay lập tức!",
+    "lock_confirm": "Xác Nhận Chốt Luôn!",
+    "banner_title": "KÈO NÂNG LY ĐÃ CHỐT",
+    "banner_locked": "ĐÃ CHỐT KÈO",
+    "banner_unanimous": "100% Đồng Lòng",
+    "banner_host_locked": "(Chủ kèo) đã khóa bình chọn",
+    "winner_time": "Quán quân",
+    "winner_place": "Chiến thắng",
+    "winner_beer": "Đại diện",
+    "add_calendar": "Thêm vào Lịch",
+    "open_maps": "Mở Google Maps chỉ đường",
+    "ready_cheers": "Lên tháp mát lạnh thả ga!",
+    "copy_summary_btn": "Sao Chép Tóm Tắt Gửi Zalo / Telegram",
+    "split_bill_btn": "Chia Tiền & Quét VietQR",
+    "copy_link_btn": "Sao Chép Link",
+    "toast_link_copied": "🔗 Đã sao chép link phòng! Gửi ngay cho anh em nhé.",
+    "toast_summary_copied": "📋 Đã sao chép tóm tắt kèo! Sẵn sàng gửi vào Zalo / Telegram.",
+    "toast_duplicate": "Đề xuất này đã tồn tại rồi bạn ơi! Vote cho nó đi nào.",
+    "toast_lock_missing": "Vui lòng nhập đầy đủ thông tin chốt kèo nhậu!",
+    "toast_locked": "🎉 Đã chốt kèo nhậu thành công! Đồng hồ đếm ngược đã kích hoạt.",
+    "toast_unlocked": "🔓 Đã mở lại kèo để tiếp tục bình chọn!",
+    "summary_text": "🍻 KÈO NHẬU ĐÃ CHỐT: {{title}}!\n⏰ Thời gian: {{time}}\n📍 Địa điểm: {{place}}\n🍺 Loại bia: {{beer}}\n👉 Vào xem chi tiết: {{url}}",
+    "calendar_details": "{{title}}\nĐịa điểm: {{place}}\nBia: {{beer}}",
+    "default_host": "Chủ Sòng",
+    "default_voter": "Dân Nhậu",
+    "default_commenter": "Bạn Bè",
+    "default_me": "Tôi",
+    "not_found_title": "Không tìm thấy kèo này",
+    "not_found_message": "Kèo có thể đã bị xoá hoặc đường link bị sai. Quay về Lounge để xem các kèo khác.",
+    "not_found_action": "Về Lounge",
+    "load_error_title": "Không tải được kèo",
+    "load_error_message": "Kiểm tra kết nối mạng rồi thử lại."
   },
   "create_event": {
     "title": "➕ Tạo Tiệc Mới",
@@ -102,7 +240,49 @@
     "discard_keep": "Tiếp tục soạn",
     "sign_in_title": "Đăng nhập để tạo kèo",
     "sign_in_message": "Bạn cần một biệt danh hoặc tài khoản để làm chủ kèo.",
-    "sign_in_action": "Đăng nhập"
+    "sign_in_action": "Đăng nhập",
+    "presets": {
+      "title": [
+        "Họp mặt cuối tuần 🍻",
+        "Mừng lương về 🎉",
+        "Giải nhiệt mùa hè 🌞",
+        "Thứ Sáu bùng nổ 🚀",
+        "Bàn mưu tính kế 🧠"
+      ],
+      "location": [
+        "Bia Hơi Vỉa Hè Bờ Sông 🌊",
+        "Quán Lẩu Dê Đồng Quê 🐐",
+        "Beer Club Sôi Động 🎶",
+        "Nướng & Beer Gió Lộng 💨",
+        "Quán Ốc Đêm Ấm Cúng 🐚"
+      ],
+      "beer": [
+        "Bia hơi Hà Nội mát lạnh cổ điển 🍺",
+        "Bia thủ công IPA thơm nồng, chill chill 🌾",
+        "Bia tháp Tiger Bạc kéo pháo 🐯",
+        "Bia tươi Tiệp thơm đậm vị 🇨🇿",
+        "Bia úp ngược đa sắc màu 🍹"
+      ],
+      "date_today": "Hôm nay (19:30) 🕒",
+      "date_tomorrow": "Ngày mai (19:30) 🌅",
+      "date_friday": "Thứ Sáu này (19:30) ⚡",
+      "date_saturday": "Thứ Bảy này (18:00) 🥳"
+    },
+    "multiple_allowed": "Có thể chọn nhiều",
+    "intro": "Khởi tạo phòng vote dân chủ. Bạn bè sẽ cùng bỏ phiếu thời gian, địa điểm và gu bia để chốt kèo nhanh nhất! Bạn tạo kèo sẽ mặc định làm Chủ Kèo.",
+    "add_date": "Thêm Giờ Khác",
+    "add_location": "Thêm Quán Khác",
+    "add_beer": "Thêm Loại Bia Khác",
+    "location_placeholder": "Ví dụ: Bia Hơi Bờ Sông, Lẩu Cua Đồng...",
+    "beer_placeholder": "Ví dụ: Bia hơi Hà Nội mát lạnh, Bia thủ công...",
+    "creating": "Đang tạo...",
+    "err_title": "Vui lòng nhập tên kèo nhậu nhé!",
+    "err_pin": "Mật khẩu bảo vệ phải đúng 6 chữ số (hoặc để trống)!",
+    "err_options": "Vui lòng nhập/chọn ít nhất 1 đề xuất ban đầu cho mỗi mục (Ngày/Giờ, Địa điểm, Loại bia)!",
+    "err_no_user": "Bạn cần nhập thông tin trước khi tạo kèo!",
+    "err_network": "Không thể tạo kèo nhậu. Vui lòng kiểm tra kết nối tới Server!",
+    "offline_hint": "Đang mất kết nối. Hãy kết nối lại rồi bấm tạo kèo.",
+    "suggestions": "Gợi ý nhanh"
   },
   "guest_modal": {
     "title": "Nhập Biệt Danh Của Bạn",
@@ -112,7 +292,68 @@
     "realname_label": "Tên thật",
     "realname_placeholder": "Tên thật của bạn...",
     "submit": "Bắt đầu thôi! 🍻",
-    "google_sso": "Hoặc đăng nhập nhanh bằng tài khoản Google"
+    "google_sso": "Hoặc đăng nhập nhanh bằng tài khoản Google",
+    "welcome": "Vào Sòng Nhậu BeerVote!",
+    "choose_desc": "Chọn cách tham gia để bắt đầu bình chọn và chém gió cùng anh em.",
+    "quick_signin": "Đăng nhập nhanh",
+    "verifying": "Đang xác thực...",
+    "google_failed": "Đăng nhập Google thất bại. Vui lòng thử lại hoặc tham gia với tư cách khách!",
+    "google_no_profile": "Không nhận được thông tin từ Google. Thử lại nhé!",
+    "google_verify_failed": "Xác thực Google thất bại. Vui lòng tham gia với tư cách khách!",
+    "github": "Tiếp tục với GitHub",
+    "or_guest": "Hoặc dành cho Khách (Chiến Hữu)",
+    "create_guest": "Tạo Tài Khoản Khách Mới",
+    "login_guest": "Đăng Nhập Khách Cũ (Đa thiết bị)",
+    "register_failed": "Đăng ký tài khoản Khách thất bại!",
+    "register_failed_generic": "Không thể đăng ký Khách mới. Thử lại nhé!",
+    "login_failed": "Đăng nhập Khách cũ thất bại!",
+    "login_failed_generic": "Sai tên đăng nhập hoặc mật khẩu!",
+    "err_nickname": "Vui lòng nhập Biệt danh hiển thị!",
+    "err_realname": "Vui lòng cung cấp tên thật để phân biệt biệt danh!",
+    "err_username": "Vui lòng nhập Tên đăng nhập hoặc Email để phân biệt với người trùng tên!",
+    "err_password": "Vui lòng nhập mật khẩu tối thiểu 4 ký tự để bảo vệ tài khoản!",
+    "err_login_username": "Vui lòng nhập Tên đăng nhập hoặc Email của bạn!",
+    "err_login_password": "Vui lòng nhập mật khẩu!",
+    "register_desc": "Cung cấp thông tin của bạn và tạo mật khẩu để có thể khôi phục tài khoản trên mọi thiết bị khác.",
+    "username_label": "Tên đăng nhập / Email",
+    "username_ph": "Ví dụ: hung99 hoặc hung.nguyen@gmail.com...",
+    "password_label": "Mật khẩu bảo mật",
+    "password_ph": "Mật khẩu tối thiểu 4 ký tự...",
+    "show_password": "Hiển thị mật khẩu",
+    "hide_password": "Ẩn mật khẩu",
+    "realname_ph": "Ví dụ: Nguyễn Văn Hùng...",
+    "nickname_ph": "Ví dụ: Chiến Thần Diệt Mồi, Hùng Beer Thủ...",
+    "suggest_title": "Gợi ý biệt danh chưa sử dụng (✨ là còn trống):",
+    "name_taken": "Biệt danh này đã có người chọn trong kèo nhậu này!",
+    "name_pick": "Bấm để chọn biệt danh này",
+    "name_used_tag": "{{name}} 🛑 (Đã dùng)",
+    "name_free_tag": "✨ {{name}}",
+    "registering": "ĐANG ĐĂNG KÝ...",
+    "register_submit": "XÁC NHẬN ĐĂNG KÝ",
+    "have_account": "Bạn đã có tài khoản cũ? Đăng Nhập",
+    "login_desc": "Nhập tên đăng nhập và mật khẩu Khách cũ của bạn để đồng bộ toàn bộ lịch sử vote/chat.",
+    "login_username_label": "Tên đăng nhập / Email cũ",
+    "login_password_label": "Mật khẩu tài khoản",
+    "login_password_ph": "Nhập mật khẩu...",
+    "logging_in": "ĐANG ĐĂNG NHẬP...",
+    "login_submit": "ĐĂNG NHẬP KHÁCH CŨ",
+    "funny_names": [
+      "Beer Thủ Vô Song 🍺",
+      "Chiến Thần Diệt Mồi 🍗",
+      "Sát Thủ Vỉa Hè 🛵",
+      "Thánh Bàn Lùi 🛑",
+      "Cao Thủ Trốn Vợ 🤫",
+      "Thần Men Mét Nhậu 🍻",
+      "Dũng Sĩ Cạn Ly 🥂",
+      "Kiện Tướng Phá Mồi 🍤",
+      "Bá Chủ Bàn Beer 👑",
+      "Thần Sấm 1 Lít ⚡",
+      "Hiệp Sĩ Nâng Ly 🛡️",
+      "Thánh Trôi Mồi 🌭",
+      "Bóng Ma Góc Quán 👻",
+      "Lão Đại Hớp Cạn 👴",
+      "Đệ Nhất Uống Nước Ngọt 🥤"
+    ]
   },
   "party_pin": {
     "title": "Nhập mã PIN buổi tiệc",
@@ -129,7 +370,19 @@
     "hours": "giờ",
     "minutes": "phút",
     "seconds": "giây",
-    "ended": "Tiệc đã bắt đầu! 🍻"
+    "ended": "Tiệc đã bắt đầu! 🍻",
+    "title": "Đếm Ngược Đến Giờ Nhậu",
+    "over_title": "ĐÃ ĐẾN GIỜ NHẬU!",
+    "over_cheer": "ZÔ ZÔ ZÔ! ANH EM LÊN ĐỒ VÀ CẠN LY THÔI!",
+    "over_hint": "Chưa ai đến thì giục giã mau lên nha!",
+    "slogans": [
+      "Gan của bạn đã sẵn sàng chưa? 🔥",
+      "Nhớ đến đúng giờ, trễ 1 phút phạt 1 ly! ⏰",
+      "Lên đồ đẹp, chuẩn bị cạn ly tới bến! 🍻",
+      "Kèo này không say không về nha anh em! 🤫",
+      "Đứa nào bàn lùi hoặc bùng kèo làm cún! 🐶",
+      "Họp mặt đông đủ, cạn ly rực rỡ! 🥂"
+    ]
   },
   "nav": {
     "lounge": "Lounge",
@@ -160,7 +413,9 @@
     "confirm": "Xác nhận",
     "loading": "Đang tải…",
     "retry": "Thử lại",
-    "offline": "Mất kết nối. Đang kết nối lại…"
+    "offline": "Mất kết nối. Đang kết nối lại…",
+    "locale": "vi-VN",
+    "offline_reconnecting": "Đang kết nối lại… Thao tác của bạn sẽ được gửi khi có mạng."
   },
   "device_link": {
     "description": "Mở camera trên thiết bị kia và quét mã này để đăng nhập cùng tài khoản.",
@@ -199,5 +454,46 @@
     "title": "Không tìm thấy trang",
     "message": "Đường dẫn này không có thật hoặc đã bị xoá.",
     "action": "Về Lounge"
+  },
+  "share": {
+    "title": "Kèo đã tạo, gửi cho anh em nào!",
+    "description": "Gửi link hoặc cho bạn bè quét mã QR để vào bình chọn.",
+    "description_named": "Gửi link kèo \"{{title}}\" hoặc cho bạn bè quét mã QR để vào bình chọn.",
+    "qr_alt": "Mã QR mở kèo này",
+    "qr_loading": "Đang tạo mã QR",
+    "copy_link": "Sao chép link",
+    "copied": "🔗 Đã sao chép link kèo! Gửi ngay cho anh em nhé.",
+    "copy_failed": "Không sao chép được. Hãy chọn và sao chép link ở trên.",
+    "done": "Vào kèo"
+  },
+  "bill": {
+    "title": "Chia Tiền Sòng Nhậu",
+    "tab_calc": "Tính Tiền ({{amount}}đ)",
+    "tab_qr": "Quét Mã VietQR",
+    "total_label": "Tổng Bill Bàn Nhậu (VND)",
+    "clear": "Xoá",
+    "per_person": "Mỗi người góp:",
+    "active_count": "{{count}} người uống",
+    "remainder": "Dư lẻ: {{amount}}đ",
+    "list_title": "Danh sách anh em",
+    "list_hint": "Tick chọn người chia tiền",
+    "exempt": "0đ (Tài xế/Miễn)",
+    "empty_title": "Chưa có người tham gia",
+    "empty_desc": "Khi có người vote hoặc bình luận, họ sẽ hiện ở đây để chia tiền.",
+    "bank_info": "Thông tin nhận chuyển khoản (Chủ Sòng)",
+    "bank": "Ngân hàng",
+    "account_no": "Số tài khoản",
+    "account_no_ph": "VD: 0987654321",
+    "account_name": "Tên chủ tài khoản (Không dấu)",
+    "account_name_ph": "VD: NGUYEN VAN A",
+    "qr_alt": "Mã VietQR",
+    "qr_hint": "Quét mã bằng bất kỳ App Ngân Hàng nào",
+    "amount_line": "Số tiền: {{amount}} VND",
+    "copy_acc": "Chép STK",
+    "copied_acc": "Đã chép STK!",
+    "copy_note": "Chép nội dung",
+    "copied_note": "Đã chép ND!",
+    "need_account": "Vui lòng nhập Số tài khoản ở trên để tạo mã QR thanh toán nhanh.",
+    "close": "Đóng"
   }
 }

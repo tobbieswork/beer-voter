@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Beer, LogIn, LogOut, QrCode, Globe, Menu } from 'lucide-react';
 import { DeviceLinkModal } from './DeviceLinkModal';
 import { User } from '../types';
-import { Button } from './ui';
+import { Button, IconButton } from './ui';
 
 interface HeaderProps {
   currentUser: User | null;
@@ -31,16 +31,16 @@ export default function Header({ currentUser, onGoHome, onSignOut, onSignIn }: H
   }, [isMenuOpen]);
 
   const toggleLanguage = () => {
-    const nextLang = i18n.language === 'vi' ? 'en' : 'vi';
+    const nextLang = i18n.language.startsWith('vi') ? 'en' : 'vi';
     i18n.changeLanguage(nextLang);
   };
 
   return (
     <header className="relative sticky top-0 z-50 flex items-center justify-between border-b border-glass bg-bg-primary/80 backdrop-blur-md px-4 py-3 sm:px-8 sm:py-4 max-[360px]:px-2 max-[360px]:py-2">
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         onClick={onGoHome}
-        className="-ml-2 flex items-center gap-2 rounded-full p-1 transition-colors hover:bg-bg-card-hover focus-visible:ring-2 focus-visible:ring-gold"
+        className="-ml-2 !px-1 !py-1 gap-2"
         aria-label={t('header.home')}
       >
         <div className="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0 shadow-sm">
@@ -49,20 +49,21 @@ export default function Header({ currentUser, onGoHome, onSignOut, onSignIn }: H
         <span className="font-extrabold text-gold-text text-xl sm:text-2xl max-[360px]:hidden tracking-tight">
           BeerVote
         </span>
-      </button>
+      </Button>
 
       {/* Desktop Navigation */}
       <div className="hidden md:flex items-center gap-2">
         {/* Nút chuyển đổi ngôn ngữ */}
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={toggleLanguage}
-          className="flex h-8 items-center justify-center gap-1 rounded-full border border-glass bg-bg-card px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-bg-card-hover focus-visible:ring-2 focus-visible:ring-gold"
-          title={i18n.language === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
+          title={t('header.switch_lang')}
+          aria-label={t('header.switch_lang')}
+          leftIcon={<Globe aria-hidden="true" className="w-3.5 h-3.5 text-primary" />}
         >
-          <Globe className="w-3.5 h-3.5 text-primary" />
-          <span>{i18n.language === 'vi' ? 'EN' : 'VI'}</span>
-        </button>
+          {t('header.lang_code')}
+        </Button>
 
         {!currentUser && onSignIn && (
           <Button
@@ -102,26 +103,14 @@ export default function Header({ currentUser, onGoHome, onSignOut, onSignIn }: H
               </span>
             </div>
 
-            <button
-              type="button"
+            <IconButton
+              label={t('header.qr_title')}
+              icon={<QrCode />}
               onClick={() => setShowQrModal(true)}
-              className="rounded-full p-1.5 text-text-secondary transition-colors hover:bg-bg-card-hover hover:text-text-primary focus-visible:ring-2 focus-visible:ring-gold"
-              title={t('header.qr_title')}
-              aria-label={t('header.qr_title')}
-            >
-              <QrCode className="h-4 w-4" />
-            </button>
+            />
 
             {onSignOut && (
-              <button
-                type="button"
-                onClick={onSignOut}
-                className="rounded-full p-1.5 text-text-secondary transition-colors hover:bg-bg-card-hover hover:text-red focus-visible:ring-2 focus-visible:ring-red"
-                title={t('header.logout')}
-                aria-label={t('header.logout')}
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+              <IconButton label={t('header.logout')} icon={<LogOut />} onClick={onSignOut} />
             )}
           </div>
         )}
@@ -129,24 +118,23 @@ export default function Header({ currentUser, onGoHome, onSignOut, onSignIn }: H
 
       {/* Mobile Hamburger Toggle */}
       <div className="flex items-center gap-1.5 md:hidden">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={toggleLanguage}
-          className="flex h-8 items-center justify-center gap-1 rounded-full border border-glass bg-bg-card px-2.5 text-xs font-semibold text-text-primary transition-colors hover:bg-bg-card-hover"
-          title={i18n.language === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
+          title={t('header.switch_lang')}
+          aria-label={t('header.switch_lang')}
+          leftIcon={<Globe aria-hidden="true" className="w-3 h-3 text-primary" />}
         >
-          <Globe className="w-3 h-3 text-primary" />
-          <span>{i18n.language === 'vi' ? 'EN' : 'VI'}</span>
-        </button>
+          {t('header.lang_code')}
+        </Button>
 
-        <button
-          type="button"
+        <IconButton
+          label={isMenuOpen ? t('header.close_menu') : t('header.open_menu')}
+          icon={<Menu />}
+          aria-expanded={isMenuOpen}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="p-1.5 text-text-secondary hover:text-text-primary rounded-full hover:bg-bg-card transition-colors"
-          aria-label={isMenuOpen ? t('header.close_menu') : t('header.open_menu')}
-        >
-          <Menu className="w-6 h-6" />
-        </button>
+        />
       </div>
 
       {/* Mobile Menu Dropdown */}
@@ -185,30 +173,32 @@ export default function Header({ currentUser, onGoHome, onSignOut, onSignIn }: H
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="justify-center !rounded-xl text-xs"
                     onClick={() => {
                       setShowQrModal(true);
                       setIsMenuOpen(false);
                     }}
-                    className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-glass bg-bg-card text-xs font-semibold text-text-primary hover:bg-bg-card-hover"
+                    leftIcon={<QrCode aria-hidden="true" className="w-4 h-4 text-gold-text" />}
                   >
-                    <QrCode className="w-4 h-4 text-gold-text" />
-                    <span>{t('header.qr_title')}</span>
-                  </button>
+                    {t('header.qr_title')}
+                  </Button>
 
                   {onSignOut && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="justify-center !rounded-xl text-xs !text-red"
                       onClick={() => {
                         onSignOut();
                         setIsMenuOpen(false);
                       }}
-                      className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-glass bg-bg-card text-xs font-semibold text-red hover:bg-bg-card-hover"
+                      leftIcon={<LogOut aria-hidden="true" className="w-4 h-4" />}
                     >
-                      <LogOut className="w-4 h-4" />
-                      <span>{t('header.logout')}</span>
-                    </button>
+                      {t('header.logout')}
+                    </Button>
                   )}
                 </div>
               </>

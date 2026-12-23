@@ -1,17 +1,11 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Beer, Lightbulb, AlertTriangle, Rocket } from 'lucide-react';
+import { Beer, Lightbulb } from 'lucide-react';
 import { User } from '../types';
-import { Button, ConfirmDialog } from './ui';
-import {
-  VI_TITLE_PRESETS,
-  EN_TITLE_PRESETS,
-  VI_LOCATION_PRESETS,
-  EN_LOCATION_PRESETS,
-  VI_BEER_PRESETS,
-  EN_BEER_PRESETS,
-  getDynamicDatePresets,
-} from './create-event/presets';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import { Button, Chip, ConfirmDialog, Banner, TextField } from './ui';
+import { getDynamicDatePresets } from './create-event/presets';
+import { FormSection, StepBadge } from './create-event/FormSection';
 import { PinInput } from './create-event/PinInput';
 import { OptionsSection } from './create-event/OptionsSection';
 
@@ -60,7 +54,8 @@ function clearDraft() {
 }
 
 export default function CreateEvent({ currentUser, onCancel, onCreateSuccess }: CreateEventProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const isOnline = useOnlineStatus();
   const [draft] = useState(loadDraft);
   const [title, setTitle] = useState(draft.title);
   const [dateOpts, setDateOpts] = useState<string[]>(draft.dateOpts);
@@ -94,10 +89,15 @@ export default function CreateEvent({ currentUser, onCancel, onCreateSuccess }: 
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const titlePresets = i18n.language === 'en' ? EN_TITLE_PRESETS : VI_TITLE_PRESETS;
-  const locationPresets = i18n.language === 'en' ? EN_LOCATION_PRESETS : VI_LOCATION_PRESETS;
-  const beerPresets = i18n.language === 'en' ? EN_BEER_PRESETS : VI_BEER_PRESETS;
-  const datePresets = getDynamicDatePresets(i18n.language);
+  const titlePresets = t('create_event.presets.title', { returnObjects: true }) as string[];
+  const locationPresets = t('create_event.presets.location', { returnObjects: true }) as string[];
+  const beerPresets = t('create_event.presets.beer', { returnObjects: true }) as string[];
+  const datePresets = getDynamicDatePresets({
+    today: t('create_event.presets.date_today'),
+    tomorrow: t('create_event.presets.date_tomorrow'),
+    friday: t('create_event.presets.date_friday'),
+    saturday: t('create_event.presets.date_saturday'),
+  });
 
   const handleSelectPreset = (value: string, type: 'date' | 'location' | 'beer') => {
     let opts: string[], setOpts: (o: string[]) => void;
@@ -162,21 +162,13 @@ export default function CreateEvent({ currentUser, onCancel, onCreateSuccess }: 
     setError('');
 
     if (!title.trim()) {
-      setError(
-        i18n.language === 'en'
-          ? 'Please enter a gathering name!'
-          : 'Vui lòng nhập tên kèo nhậu nhé!'
-      );
+      setError(t('create_event.err_title'));
       return;
     }
 
     const partyPinVal = pinDigits.join('');
     if (partyPinVal && !/^\d{6}$/.test(partyPinVal)) {
-      setError(
-        i18n.language === 'en'
-          ? 'Party PIN must be exactly 6 digits (or left blank)!'
-          : 'Mật khẩu bảo vệ phải đúng 6 chữ số (hoặc để trống)!'
-      );
+      setError(t('create_event.err_pin'));
       return;
     }
 
@@ -185,20 +177,12 @@ export default function CreateEvent({ currentUser, onCancel, onCreateSuccess }: 
     const filteredBeers = beerOpts.filter((o) => o.trim() !== '');
 
     if (filteredDates.length === 0 || filteredLocs.length === 0 || filteredBeers.length === 0) {
-      setError(
-        i18n.language === 'en'
-          ? 'Please enter/select at least 1 option for each category (Date, Location, Beer)!'
-          : 'Vui lòng nhập/chọn ít nhất 1 đề xuất ban đầu cho mỗi mục (Ngày/Giờ, Địa điểm, Loại bia)!'
-      );
+      setError(t('create_event.err_options'));
       return;
     }
 
     if (!currentUser) {
-      setError(
-        i18n.language === 'en'
-          ? 'You need to set up a profile before creating an event!'
-          : 'Bạn cần nhập thông tin trước khi tạo kèo!'
-      );
+      setError(t('create_event.err_no_user'));
       return;
     }
 
@@ -229,11 +213,7 @@ export default function CreateEvent({ currentUser, onCancel, onCreateSuccess }: 
       onCreateSuccess(newEvent.id);
     } catch (err) {
       console.error(err);
-      setError(
-        i18n.language === 'en'
-          ? 'Failed to create gathering. Check server connection!'
-          : 'Không thể tạo kèo nhậu. Vui lòng kiểm tra kết nối tới Server!'
-      );
+      setError(t('create_event.err_network'));
     } finally {
       setIsSubmitting(false);
     }
@@ -244,69 +224,53 @@ export default function CreateEvent({ currentUser, onCancel, onCreateSuccess }: 
       <h2 className="mb-3 text-2xl font-extrabold tracking-tight text-text-primary">
         {t('create_event.title')}
       </h2>
-      <div className="flex items-center gap-2.5 mb-2">
-        <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-primary shrink-0 shadow-sm">
-          <Beer className="w-5 h-5" />
+      <div className="mb-2 flex items-center gap-2.5">
+        <div
+          aria-hidden="true"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-primary shadow-sm"
+        >
+          <Beer className="h-5 w-5" />
         </div>
       </div>
 
-      <div className="bg-surface-container border border-border-glass rounded-2xl p-3 flex items-start gap-2.5 mb-4">
-        <Lightbulb className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-        <p className="text-xs text-text-secondary leading-relaxed">
-          {i18n.language === 'en'
-            ? 'Set up initial suggestions. Friends can vote or propose new ideas! You will be designated as Host.'
-            : 'Khởi tạo phòng vote dân chủ. Bạn bè sẽ cùng bỏ phiếu thời gian, địa điểm và gu bia để chốt kèo nhanh nhất! Bạn tạo kèo sẽ mặc định làm Chủ Kèo.'}
-        </p>
+      <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-glass bg-bg-secondary p-3">
+        <Lightbulb aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        <p className="text-xs leading-relaxed text-text-secondary">{t('create_event.intro')}</p>
       </div>
 
-      {error && (
-        <div className="modal-error-box mb-4 flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+      {error && <Banner tone="error" message={error} className="mb-4" />}
 
       <form onSubmit={handleSubmit}>
-        {/* SECTION 1: Tên Kèo */}
-        <div className="form-section-card bg-surface border border-border-glass rounded-2xl p-4 mb-4 shadow-[0_1px_4px_rgba(119,87,78,0.06)] space-y-2.5">
-          <div className="flex items-center justify-between">
-            <label
-              htmlFor="event-title"
-              className="text-xs font-bold uppercase tracking-wide text-text-primary flex items-center gap-1.5 font-display mb-0"
-            >
-              <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">
-                1
-              </span>
-              {t('create_event.name_label')}
-            </label>
-            <span className="text-[11px] text-primary font-semibold">
-              {i18n.language === 'en' ? 'Required' : 'Bắt buộc'}
-            </span>
-          </div>
-          <input
-            type="text"
+        {/* Bước 1: tên kèo */}
+        <FormSection>
+          <TextField
             id="event-title"
+            label={
+              <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-text-primary">
+                <StepBadge n={1} />
+                {t('create_event.name_label')}
+              </span>
+            }
             placeholder={t('create_event.name_placeholder')}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={60}
             required
           />
-          <div className="presets-container pt-1">
-            {titlePresets.map((preset, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className="quick-chat-tag"
-                onClick={() => setTitle(preset)}
-              >
+          <div
+            role="group"
+            aria-label={t('create_event.name_label')}
+            className="flex flex-wrap gap-2 pt-1"
+          >
+            {titlePresets.map((preset) => (
+              <Chip key={preset} onClick={() => setTitle(preset)}>
                 {preset}
-              </button>
+              </Chip>
             ))}
           </div>
-        </div>
+        </FormSection>
 
-        {/* SECTION 2: Đề xuất Ngày/Giờ */}
+        {/* Bước 2: ngày/giờ */}
         <OptionsSection
           stepNumber={2}
           label={t('create_event.target_time_label')}
@@ -314,58 +278,54 @@ export default function CreateEvent({ currentUser, onCancel, onCreateSuccess }: 
           placeholder=""
           options={dateOpts}
           presets={datePresets}
-          addLabel={i18n.language === 'en' ? 'Add Another Date/Time Option' : 'Thêm Giờ Khác'}
+          addLabel={t('create_event.add_date')}
           onChangeOption={(idx, val) => handleOptChange(idx, val, 'date')}
           onRemoveOption={(idx) => removeOptField(idx, 'date')}
           onAddOption={() => addOptField('date')}
           onSelectPreset={(val) => handleSelectPreset(val, 'date')}
         />
 
-        {/* SECTION 3: Đề xuất Địa Điểm */}
+        {/* Bước 3: địa điểm */}
         <OptionsSection
           stepNumber={3}
           label={t('event_detail.option_types.location')}
           type="text"
-          placeholder={
-            i18n.language === 'en'
-              ? 'e.g. Riverside Draft Beer, Crab Hotpot...'
-              : 'Ví dụ: Bia Hơi Bờ Sông, Lẩu Cua Đồng...'
-          }
+          placeholder={t('create_event.location_placeholder')}
           options={locOpts}
           presets={locationPresets}
-          addLabel={i18n.language === 'en' ? 'Add Another Location Option' : 'Thêm Quán Khác'}
+          addLabel={t('create_event.add_location')}
           onChangeOption={(idx, val) => handleOptChange(idx, val, 'location')}
           onRemoveOption={(idx) => removeOptField(idx, 'location')}
           onAddOption={() => addOptField('location')}
           onSelectPreset={(val) => handleSelectPreset(val, 'location')}
         />
 
-        {/* SECTION 4: Đề xuất Loại Bia */}
+        {/* Bước 4: loại bia */}
         <OptionsSection
           stepNumber={4}
           label={t('event_detail.option_types.beer')}
           type="text"
-          placeholder={
-            i18n.language === 'en'
-              ? 'e.g. Hanoi Draft Beer, IPA Craft...'
-              : 'Ví dụ: Bia hơi Hà Nội mát lạnh, Bia thủ công...'
-          }
+          placeholder={t('create_event.beer_placeholder')}
           options={beerOpts}
           presets={beerPresets}
-          addLabel={i18n.language === 'en' ? 'Add Another Beer Option' : 'Thêm Loại Bia Khác'}
+          addLabel={t('create_event.add_beer')}
           onChangeOption={(idx, val) => handleOptChange(idx, val, 'beer')}
           onRemoveOption={(idx) => removeOptField(idx, 'beer')}
           onAddOption={() => addOptField('beer')}
           onSelectPreset={(val) => handleSelectPreset(val, 'beer')}
         />
 
-        {/* SECTION 5: Mật Khẩu Bảo Vệ */}
+        {/* Bước 5: mã PIN */}
         <PinInput pinDigits={pinDigits} onChangeDigits={setPinDigits} />
+
+        {!isOnline && (
+          <Banner tone="warning" message={t('create_event.offline_hint')} className="mb-3" />
+        )}
 
         <div className="flex gap-2.5 pt-2">
           <Button
             variant="secondary"
-            className="flex-1 justify-center min-h-[44px]"
+            className="min-h-[44px] flex-1 justify-center"
             onClick={handleCancel}
             disabled={isSubmitting}
           >
@@ -374,15 +334,11 @@ export default function CreateEvent({ currentUser, onCancel, onCreateSuccess }: 
           <Button
             variant="primary"
             type="submit"
-            className="flex-1 justify-center min-h-[44px]"
-            disabled={isSubmitting}
-            icon={<Rocket className="w-4 h-4 shrink-0" />}
+            className="min-h-[44px] flex-1 justify-center"
+            isLoading={isSubmitting}
+            disabled={isSubmitting || !isOnline}
           >
-            {isSubmitting
-              ? i18n.language === 'en'
-                ? 'Creating...'
-                : 'Đang tạo...'
-              : t('create_event.submit')}
+            {isSubmitting ? t('create_event.creating') : t('create_event.submit')}
           </Button>
         </div>
       </form>

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Trash2, Plus } from 'lucide-react';
+import { Button, Chip, IconButton } from '../ui';
+import { FormSection, StepBadge } from './FormSection';
 
 interface OptionsSectionProps {
   stepNumber: number;
@@ -15,6 +17,9 @@ interface OptionsSectionProps {
   onSelectPreset: (value: string) => void;
 }
 
+const inputClasses =
+  'min-w-0 flex-1 rounded-2xl border border-input bg-white px-4 py-3 text-base text-text-primary placeholder:text-text-muted outline-none transition-colors focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/25';
+
 export function OptionsSection({
   stepNumber,
   label,
@@ -28,26 +33,25 @@ export function OptionsSection({
   onAddOption,
   onSelectPreset,
 }: OptionsSectionProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   return (
-    <div className="form-section-card bg-surface border border-border-glass rounded-2xl p-4 mb-4 shadow-[0_1px_4px_rgba(119,87,78,0.06)] space-y-2.5">
+    <FormSection>
       <div className="flex items-center justify-between">
-        <label className="text-xs font-bold uppercase tracking-wide text-text-primary flex items-center gap-1.5 font-display mb-0">
-          <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">
-            {stepNumber}
-          </span>
+        <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-text-primary">
+          <StepBadge n={stepNumber} />
           {label}
-        </label>
+        </h3>
         <span className="text-[11px] text-text-secondary">
-          {i18n.language === 'en' ? 'Multiple allowed' : 'Có thể chọn nhiều'}
+          {t('create_event.multiple_allowed')}
         </span>
       </div>
-      <div className="options-input-list">
+      <div className="flex flex-col gap-2">
         {options.map((opt, index) => (
-          <div key={index} className="option-input-row">
+          <div key={index} className="flex items-center gap-2">
             <input
               type={type}
+              className={inputClasses}
               aria-label={options.length > 1 ? `${label} ${index + 1}` : label}
               placeholder={placeholder}
               value={opt}
@@ -55,42 +59,39 @@ export function OptionsSection({
               required={index === 0}
             />
             {options.length > 1 && (
-              <button
-                type="button"
-                className="btn-remove-opt flex items-center justify-center"
+              <IconButton
+                label={t('create_event.remove_option', { label, n: index + 1 })}
+                icon={<Trash2 className="text-red" />}
                 onClick={() => onRemoveOption(index)}
-                aria-label={t('create_event.remove_option', { label, n: index + 1 })}
-              >
-                <Trash2 aria-hidden="true" className="w-4 h-4 text-red" />
-              </button>
+              />
             )}
           </div>
         ))}
       </div>
-      <div className="presets-container pt-1">
+      <div
+        role="group"
+        aria-label={`${label}: ${t('create_event.suggestions')}`}
+        className="flex flex-wrap gap-2 pt-1"
+      >
         {presets.map((preset, idx) => {
           const val = typeof preset === 'string' ? preset : preset.value;
           const display = typeof preset === 'string' ? preset : preset.label;
           return (
-            <button
-              key={idx}
-              type="button"
-              className="quick-chat-tag"
-              onClick={() => onSelectPreset(val)}
-            >
+            <Chip key={idx} onClick={() => onSelectPreset(val)}>
               {display}
-            </button>
+            </Chip>
           );
         })}
       </div>
-      <button
-        type="button"
-        className="btn-add-opt-row flex items-center justify-center"
+      <Button
+        variant="secondary"
+        size="sm"
+        className="w-full border-dashed"
         onClick={onAddOption}
+        leftIcon={<Plus aria-hidden="true" className="h-4 w-4 shrink-0" />}
       >
-        <Plus className="w-4 h-4 mr-1.5 shrink-0" />
-        <span>{addLabel}</span>
-      </button>
-    </div>
+        {addLabel}
+      </Button>
+    </FormSection>
   );
 }

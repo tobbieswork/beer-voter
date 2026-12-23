@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Beer, KeyRound, Flame, Search, Plus, Lock } from 'lucide-react';
+import { Beer, KeyRound, Flame, Search, Lock } from 'lucide-react';
 import { PubMeter } from './dashboard/PubMeter';
 import { EventCard } from './dashboard/EventCard';
 import { NavigationDock, NavTab } from './NavigationDock';
 import { EventData, User } from '../types';
-import { Card, Button } from './ui';
+import { Card, Button, Chip, EmptyState } from './ui';
 import { getVisitedEvents } from '../utils/storage';
 
 interface DashboardProps {
@@ -25,7 +25,7 @@ export default function Dashboard({
   onCreateEventClick,
   currentUser,
 }: DashboardProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const activeTab = view;
   const [filterStatus, setFilterStatus] = useState<'all' | 'voting' | 'locked'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -33,7 +33,7 @@ export default function Dashboard({
   const formatDate = (isoStr: string) => {
     try {
       const date = new Date(isoStr);
-      return date.toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'vi-VN', {
+      return date.toLocaleDateString(t('ui.locale'), {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -103,9 +103,7 @@ export default function Dashboard({
             <h2 className="mb-2 text-text-primary text-3xl font-extrabold tracking-tight flex items-center gap-2">
               <Beer className="w-7 h-7 text-primary shrink-0" />
               {currentUser?.nickname
-                ? i18n.language === 'en'
-                  ? `Ready to cheers, ${currentUser.nickname}?`
-                  : `Sẵn sàng cạn ly chưa, ${currentUser.nickname}?`
+                ? t('dashboard.hero_greeting', { name: currentUser.nickname })
                 : t('dashboard.hero_title')}
             </h2>
             <p className="text-text-secondary text-[1rem] leading-relaxed">
@@ -156,30 +154,38 @@ export default function Dashboard({
       {/* 3. Filter and Search Controls */}
       <div className="filter-controls-bar mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          {/* Tab Filter buttons */}
-          <div className="filter-tabs">
-            <button
-              className={`filter-tab-btn ${filterStatus === 'all' ? 'active' : ''}`}
+          {/* Bộ lọc trạng thái: nhóm nút bật/tắt */}
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label={t('dashboard.filters_label')}
+          >
+            <Chip
+              selected={filterStatus === 'all'}
+              aria-pressed={filterStatus === 'all'}
+              count={baseEvents.length}
               onClick={() => setFilterStatus('all')}
             >
-              {t('dashboard.filter_all')} ({baseEvents.length})
-            </button>
-            <button
-              className={`filter-tab-btn ${filterStatus === 'voting' ? 'active' : ''} inline-flex items-center gap-1.5`}
+              {t('dashboard.filter_all')}
+            </Chip>
+            <Chip
+              selected={filterStatus === 'voting'}
+              aria-pressed={filterStatus === 'voting'}
+              icon={<Flame aria-hidden="true" className="w-3.5 h-3.5 text-amber" />}
+              count={baseEvents.filter((e) => e.status === 'voting').length}
               onClick={() => setFilterStatus('voting')}
             >
-              <Flame className="w-3.5 h-3.5 text-amber" />
-              {t('dashboard.filter_voting')} (
-              {baseEvents.filter((e) => e.status === 'voting').length})
-            </button>
-            <button
-              className={`filter-tab-btn ${filterStatus === 'locked' ? 'active' : ''} inline-flex items-center gap-1.5`}
+              {t('dashboard.filter_voting')}
+            </Chip>
+            <Chip
+              selected={filterStatus === 'locked'}
+              aria-pressed={filterStatus === 'locked'}
+              icon={<Lock aria-hidden="true" className="w-3.5 h-3.5 text-primary" />}
+              count={baseEvents.filter((e) => e.status === 'locked').length}
               onClick={() => setFilterStatus('locked')}
             >
-              <Lock className="w-3.5 h-3.5 text-primary" />
-              {t('dashboard.filter_locked')} (
-              {baseEvents.filter((e) => e.status === 'locked').length})
-            </button>
+              {t('dashboard.filter_locked')}
+            </Chip>
           </div>
 
           {/* Search bar input */}
@@ -188,7 +194,8 @@ export default function Dashboard({
               <Search className="w-4 h-4 text-text-muted" />
             </span>
             <input
-              type="text"
+              type="search"
+              aria-label={t('dashboard.search_label')}
               placeholder={t('dashboard.search_placeholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -200,39 +207,25 @@ export default function Dashboard({
 
       {/* 4. Events Grid list */}
       {filteredEvents.length === 0 ? (
-        <Card elevation="default" className="empty-state-card text-center !py-16 !px-8">
-          <div className="empty-icon mb-4 flex justify-center text-primary">
-            <Beer className="w-16 h-16 animate-bounce" />
-          </div>
-          <h3 className="text-xl font-bold mb-2 text-text-primary">
-            {searchQuery
-              ? i18n.language === 'en'
-                ? 'No matching gatherings found!'
-                : 'Không tìm thấy kèo nhậu phù hợp!'
-              : activeTab === 'my-events'
+        searchQuery ? (
+          <EmptyState
+            icon={<Search />}
+            title={t('dashboard.no_match_title')}
+            description={t('dashboard.no_match_desc')}
+          />
+        ) : (
+          <EmptyState
+            icon={<Beer />}
+            title={
+              activeTab === 'my-events'
                 ? t('pub_meter.no_parties_my_events')
-                : t('dashboard.no_events')}
-          </h3>
-          <p className="text-text-secondary text-[0.95rem] mb-6 max-w-md mx-auto">
-            {searchQuery
-              ? i18n.language === 'en'
-                ? 'Try changing keywords or status filter to find other active sessions.'
-                : 'Thử thay đổi từ khóa hoặc bộ lọc để tìm được các kèo nhậu hấp dẫn khác.'
-              : i18n.language === 'en'
-                ? 'Be the pioneer and fire the first shot by launching a new gathering!'
-                : 'Hãy là người tiên phong phát súng lệnh bằng cách tạo một kèo nhậu mới rực rỡ!'}
-          </p>
-          {!searchQuery && (
-            <Button
-              variant="primary"
-              className="mx-auto"
-              onClick={onCreateEventClick}
-              leftIcon={<Plus className="w-4 h-4" />}
-            >
-              {i18n.language === 'en' ? 'Create First Party' : 'Tạo Kèo Nhậu Đầu Tiên'}
-            </Button>
-          )}
-        </Card>
+                : t('dashboard.no_events')
+            }
+            description={t('dashboard.empty_desc')}
+            actionLabel={t('dashboard.create_first')}
+            onAction={onCreateEventClick}
+          />
+        )
       ) : (
         <div className="event-grid">
           {filteredEvents.map((event) => (

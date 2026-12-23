@@ -47,7 +47,11 @@ export function EventLockedBanner({
       const fmt = (d: Date) => d.toISOString().replace(/-|:|\.\d\d\d/g, '');
       const dates = `${fmt(start)}/${fmt(end)}`;
       const details = encodeURIComponent(
-        `${eventData.title}\nĐịa điểm: ${eventData.finalLocation || ''}\nBia: ${eventData.finalBeerStyle || ''}`
+        t('event_detail.calendar_details', {
+          title: eventData.title,
+          place: eventData.finalLocation || '',
+          beer: eventData.finalBeerStyle || '',
+        })
       );
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(eventData.title)}&dates=${dates}&location=${encodeURIComponent(eventData.finalLocation || '')}&details=${details}`;
     } catch {
@@ -61,13 +65,13 @@ export function EventLockedBanner({
   };
 
   return (
-    <div className="locked-banner animate-fade-in">
+    <div className="animate-fade-in mb-6 flex flex-col gap-3 rounded-[20px] border border-glass bg-bg-secondary p-4 shadow-sm sm:gap-4 sm:px-6 sm:py-5">
       {/* Header trạng thái */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-border-glass pb-3">
         <div>
           <span className="text-xs font-bold text-primary flex items-center gap-1.5 uppercase tracking-wide">
             <PartyPopper className="w-4 h-4 text-primary shrink-0" />{' '}
-            {i18n.language === 'en' ? 'GATHERING FINALIZED' : 'KÈO NÂNG LY ĐÃ CHỐT'}
+            {t('event_detail.banner_title')}
           </span>
           <h2 className="text-xl sm:text-2xl font-bold font-display text-text-primary mt-1 flex items-center gap-2">
             <span>{eventData.title}</span>
@@ -75,12 +79,12 @@ export function EventLockedBanner({
           </h2>
         </div>
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container text-xs font-bold shadow-sm whitespace-nowrap">
-            <Lock className="w-3.5 h-3.5" /> {i18n.language === 'en' ? 'LOCKED' : 'ĐÃ CHỐT KÈO'}
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-primary text-xs font-bold shadow-sm whitespace-nowrap">
+            <Lock className="w-3.5 h-3.5" /> {t('event_detail.banner_locked')}
           </span>
-          <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold">
+          <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-glass bg-bg-card text-text-secondary text-xs font-bold">
             <Users className="w-3.5 h-3.5" />
-            {i18n.language === 'en' ? '100% Unanimous' : '100% Đồng Lòng'}
+            {t('event_detail.banner_unanimous')}
           </span>
         </div>
       </div>
@@ -89,28 +93,26 @@ export function EventLockedBanner({
         <span className="flex items-center gap-1">
           <Crown className="w-3.5 h-3.5 text-gold-text shrink-0" />{' '}
           <strong className="text-text-primary">{eventData.creatorName}</strong>{' '}
-          {i18n.language === 'en'
-            ? '(Host) finalized this gathering'
-            : '(Chủ kèo) đã khóa bình chọn'}
+          {t('event_detail.banner_host_locked')}
         </span>
       </div>
 
       {/* Bộ ba Quán Quân */}
-      <div className="locked-summary-grid">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] sm:gap-4">
         {/* Quán Quân 1: Thời Gian */}
-        <div className="locked-summary-box flex flex-col justify-between gap-2.5">
+        <div className="rounded-[14px] border border-glass bg-white px-3 py-2 shadow-sm sm:px-4 sm:py-3 flex flex-col justify-between gap-2.5">
           <div>
-            <div className="locked-summary-label flex items-center justify-between">
+            <div className="mb-1 text-xs uppercase text-text-secondary flex items-center justify-between">
               <span className="flex items-center gap-1.5 font-bold">
                 <Calendar className="w-4 h-4 text-primary shrink-0" />
                 {t('create_event.target_time_label')}
               </span>
               <span className="text-[10px] font-bold bg-surface-container text-primary px-2 py-0.5 rounded-full flex items-center gap-1">
                 <Trophy className="w-3 h-3 text-gold-text" />
-                {i18n.language === 'en' ? 'Winner' : 'Quán quân'}
+                {t('event_detail.winner_time')}
               </span>
             </div>
-            <div className="locked-summary-val mt-1">
+            <div className="mt-1 text-[0.85rem] font-semibold text-text-primary sm:text-[0.95rem]">
               {formatVietnameseDateTime(eventData.finalDateTime, i18n.language)}
             </div>
           </div>
@@ -121,58 +123,58 @@ export function EventLockedBanner({
             className="w-full py-2 px-3 rounded-full bg-surface-container hover:bg-primary-container text-primary text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-center no-underline"
           >
             <CalendarPlus className="w-3.5 h-3.5" />
-            <span>{i18n.language === 'en' ? 'Add to Google Calendar' : 'Thêm vào Lịch'}</span>
+            <span>{t('event_detail.add_calendar')}</span>
           </a>
         </div>
 
         {/* Quán Quân 2: Địa Điểm */}
-        <div className="locked-summary-box flex flex-col justify-between gap-2.5">
+        <div className="rounded-[14px] border border-glass bg-white px-3 py-2 shadow-sm sm:px-4 sm:py-3 flex flex-col justify-between gap-2.5">
           <div>
-            <div className="locked-summary-label flex items-center justify-between">
+            <div className="mb-1 text-xs uppercase text-text-secondary flex items-center justify-between">
               <span className="flex items-center gap-1.5 font-bold">
-                <MapPin className="w-4 h-4 text-secondary shrink-0" />
+                <MapPin className="w-4 h-4 text-text-secondary shrink-0" />
                 {t('event_detail.option_types.location')}
               </span>
               <span className="text-[10px] font-bold bg-surface-container text-primary px-2 py-0.5 rounded-full flex items-center gap-1">
                 <Trophy className="w-3 h-3 text-gold-text" />
-                {i18n.language === 'en' ? 'Selected' : 'Chiến thắng'}
+                {t('event_detail.winner_place')}
               </span>
             </div>
-            <div className="locked-summary-val mt-1">{eventData.finalLocation}</div>
+            <div className="mt-1 text-[0.85rem] font-semibold text-text-primary sm:text-[0.95rem]">
+              {eventData.finalLocation}
+            </div>
           </div>
           <a
             href={getGoogleMapsUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-2 px-3 rounded-full bg-surface-container hover:bg-primary-container text-secondary text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-center no-underline"
+            className="w-full py-2 px-3 rounded-full bg-surface-container hover:bg-primary-container text-text-secondary text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-center no-underline"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            <span>
-              {i18n.language === 'en' ? 'Open in Google Maps' : 'Mở Google Maps chỉ đường'}
-            </span>
+            <span>{t('event_detail.open_maps')}</span>
           </a>
         </div>
 
         {/* Quán Quân 3: Bia */}
-        <div className="locked-summary-box flex flex-col justify-between gap-2.5">
+        <div className="rounded-[14px] border border-glass bg-white px-3 py-2 shadow-sm sm:px-4 sm:py-3 flex flex-col justify-between gap-2.5">
           <div>
-            <div className="locked-summary-label flex items-center justify-between">
+            <div className="mb-1 text-xs uppercase text-text-secondary flex items-center justify-between">
               <span className="flex items-center gap-1.5 font-bold">
                 <Beer className="w-4 h-4 text-gold-text shrink-0" />
                 {t('event_detail.option_types.beer')}
               </span>
               <span className="text-[10px] font-bold bg-surface-container text-primary px-2 py-0.5 rounded-full flex items-center gap-1">
                 <Trophy className="w-3 h-3 text-gold-text" />
-                {i18n.language === 'en' ? 'Chosen' : 'Đại diện'}
+                {t('event_detail.winner_beer')}
               </span>
             </div>
-            <div className="locked-summary-val mt-1">{eventData.finalBeerStyle}</div>
+            <div className="mt-1 text-[0.85rem] font-semibold text-text-primary sm:text-[0.95rem]">
+              {eventData.finalBeerStyle}
+            </div>
           </div>
           <div className="text-xs text-primary font-medium py-1.5 px-3 rounded-full bg-surface-container flex items-center justify-center gap-1">
             <Flame className="w-3.5 h-3.5 text-primary shrink-0" />
-            <span>
-              {i18n.language === 'en' ? 'Ready to clink glasses!' : 'Lên tháp mát lạnh thả ga!'}
-            </span>
+            <span>{t('event_detail.ready_cheers')}</span>
           </div>
         </div>
       </div>
@@ -185,9 +187,7 @@ export function EventLockedBanner({
           onClick={onCopySummary}
           icon={<Copy className="w-4 h-4" />}
         >
-          {i18n.language === 'en'
-            ? 'Copy Summary for Zalo / Telegram'
-            : 'Sao Chép Tóm Tắt Gửi Zalo / Telegram'}
+          {t('event_detail.copy_summary_btn')}
         </Button>
         <Button
           variant="primary"
@@ -195,7 +195,7 @@ export function EventLockedBanner({
           onClick={onOpenBillSplitter}
           icon={<Receipt className="w-4 h-4" />}
         >
-          {i18n.language === 'en' ? 'Split Bill & VietQR' : 'Chia Tiền & Quét VietQR'}
+          {t('event_detail.split_bill_btn')}
         </Button>
         <Button
           variant="secondary"
@@ -203,7 +203,7 @@ export function EventLockedBanner({
           onClick={onCopyLink}
           icon={<Share2 className="w-4 h-4" />}
         >
-          {i18n.language === 'en' ? 'Copy Room Link' : 'Sao Chép Link'}
+          {t('event_detail.copy_link_btn')}
         </Button>
         {Boolean(currentUser && currentUser.id === eventData.creatorId) && (
           <Button

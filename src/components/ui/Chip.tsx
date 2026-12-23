@@ -15,7 +15,7 @@ export const Chip: React.FC<ChipProps> = ({
   ...props
 }) => {
   const baseClasses =
-    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 select-none cursor-pointer';
+    'inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 select-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-text';
 
   const selectedClasses = selected
     ? 'bg-gold text-white shadow-sm font-bold'

@@ -3,25 +3,26 @@ import { useTranslation } from 'react-i18next';
 import { MessageSquare, Sparkles, Send } from 'lucide-react';
 import { EventComment } from '../../types';
 import { formatVietnameseDateTime } from '../../utils/date';
-
-const AVATAR_COLORS = [
-  '#ef4444',
-  '#f97316',
-  '#f59e0b',
-  '#10b981',
-  '#06b6d4',
-  '#3b82f6',
-  '#6366f1',
-  '#8b5cf6',
-  '#ec4899',
-];
+import { Button, Card, Chip } from '../ui';
+import { Avatar } from './Avatar';
 
 interface EventCommentFeedProps {
   comments: EventComment[];
   onAddComment: (text: string) => void;
+  // Thứ tự hiển thị trên điện thoại (xem EventDetail)
+  className?: string;
 }
 
-export function EventCommentFeed({ comments, onAddComment }: EventCommentFeedProps) {
+interface QuickChat {
+  text: string;
+  label: string;
+}
+
+export function EventCommentFeed({
+  comments,
+  onAddComment,
+  className = '',
+}: EventCommentFeedProps) {
   const { t, i18n } = useTranslation();
   const [commentText, setCommentText] = useState('');
   const commentsEndRef = useRef<HTMLDivElement | null>(null);
@@ -29,57 +30,12 @@ export function EventCommentFeed({ comments, onAddComment }: EventCommentFeedPro
 
   useEffect(() => {
     if (comments.length > prevCommentsLengthRef.current) {
-      if (commentsEndRef.current) {
-        commentsEndRef.current.scrollIntoView({ behavior: 'smooth' });
-      }
+      commentsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
     prevCommentsLengthRef.current = comments.length;
   }, [comments.length]);
 
-  const getAvatarColor = (name: string) => {
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-      hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const idx = Math.abs(hash) % AVATAR_COLORS.length;
-    return AVATAR_COLORS[idx];
-  };
-
-  const getInitial = (name: string) => {
-    if (!name) return '?';
-    return name
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .charAt(0)
-      .toUpperCase();
-  };
-
-  const getQuickChats = () => {
-    if (i18n.language === 'en') {
-      return [
-        { text: '🍺 Bottoms up, partners!', label: '🍺 Bottoms up!' },
-        { text: '💸 First round is on me! 😂', label: '💸 First round!' },
-        { text: '🐔 Whoever backs out is a chicken!', label: '🐔 Back out is chicken!' },
-        { text: '⏰ Be on time, late penalty is 1 drink!', label: '⏰ Penalty for late!' },
-        { text: "🤤 Craving goat hotpot, let's go!", label: '🤤 Craving goat!' },
-        { text: "🚗 Don't drink and drive, book a Grab! 🚕", label: '🚗 Grab back home!' },
-        { text: "💸 Let's split the bill equally! 🤝", label: '💸 Split bill!' },
-        { text: '🦐 Just eating snacks, no alcohol! 🍗', label: '🦐 Just snacks!' },
-        { text: '🎤 Second round at Karaoke! 🎶', label: '🎤 Karaoke!' },
-      ];
-    }
-    return [
-      { text: '🍺 Kèo này tới bến luôn nha anh em!', label: '🍺 Tới bến luôn!' },
-      { text: '💸 Kèo này mình mời... ly đầu tiên nhé! 😉', label: '💸 Mời ly đầu!' },
-      { text: '🐶 Đứa nào bàn lùi hoặc bùng làm cún nhé!', label: '🐶 Bùng làm cún!' },
-      { text: '⏰ Đi đúng giờ nha, trễ phạt 1 ly!', label: '⏰ Phạt trễ giờ!' },
-      { text: '🤤 Thèm lẩu quá, triển quán dê thôi!', label: '🤤 Thèm lẩu dê!' },
-      { text: '🚗 Uống không lái, bắt Grab nha! 🚕', label: '🚗 Uống không lái!' },
-      { text: '💸 Campuchia chia tiền đều nhé anh em! 🤝', label: '💸 Campuchia chia tiền!' },
-      { text: '🦐 Cho xin một slot phá mồi thôi nha! 🍗', label: '🦐 Chỉ phá mồi!' },
-      { text: '🎤 Làm tí tăng hai Karaoke hát hò tưng bừng đê! 🎶', label: '🎤 Tăng hai Karaoke!' },
-    ];
-  };
+  const quickChats = t('event_detail.quick_chats', { returnObjects: true }) as QuickChat[];
 
   const handleSendComment = (e: FormEvent) => {
     e.preventDefault();
@@ -88,87 +44,75 @@ export function EventCommentFeed({ comments, onAddComment }: EventCommentFeedPro
     setCommentText('');
   };
 
-  const handleQuickChat = (text: string) => {
-    onAddComment(text);
-  };
-
   return (
-    <div className="card-pub">
-      <h4 className="section-card-title flex items-center gap-2">
-        <MessageSquare className="w-4 h-4 text-primary shrink-0" />
+    <Card className={`!p-4 sm:!p-7 ${className}`}>
+      <h3 className="mb-3 flex items-center gap-2 text-base font-bold text-text-primary sm:mb-4 sm:text-[1.15rem]">
+        <MessageSquare aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
         <span>{t('event_detail.comments_title', { count: comments.length })}</span>
-      </h4>
+      </h3>
 
       {/* Danh sách bình luận */}
-      <div className="comments-stream">
+      <ul className="mb-4 flex max-h-[420px] flex-col gap-3 overflow-y-auto pr-1">
         {comments.map((c) => (
-          <div key={c.id} className="comment-bubble">
-            <div
-              className="comment-avatar"
-              style={{
-                backgroundColor: getAvatarColor(c.userNickname || c.userName),
-              }}
-            >
-              {getInitial(c.userNickname || c.userName)}
-            </div>
-            <div className="comment-content">
-              <div className="comment-header">
-                <span className="comment-author">
+          <li key={c.id} className="flex items-start gap-2.5">
+            <Avatar name={c.userNickname || c.userName} size="md" />
+            <div className="min-w-0 flex-1 rounded-2xl border border-glass bg-white px-3.5 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs">
+                <span className="flex items-center gap-1.5 font-bold text-text-primary">
                   {c.userNickname || c.userName}
                   {c.userRole === 'creator' && (
-                    <span className="comment-host-badge">
-                      {i18n.language === 'en' ? 'Host' : 'Chủ kèo'}
+                    <span className="rounded-full bg-primary-container px-2 py-0.5 text-[0.65rem] font-bold text-primary">
+                      {t('event_detail.host_badge')}
                     </span>
                   )}
                 </span>
-                <span className="comment-time">
+                <span className="text-text-muted">
                   {formatVietnameseDateTime(c.createdAt, i18n.language)}
                 </span>
               </div>
-              <div className="comment-text">{c.content}</div>
+              <p className="mt-0.5 break-words text-sm text-text-primary">{c.content}</p>
             </div>
-          </div>
+          </li>
         ))}
         {comments.length === 0 && (
-          <div className="empty-state-text py-8 px-4 text-center">
+          <li className="px-4 py-8 text-center text-sm text-text-muted">
             {t('event_detail.no_comments')}
-          </div>
+          </li>
         )}
-        <div ref={commentsEndRef} />
-      </div>
+      </ul>
+      <div ref={commentsEndRef} />
 
-      {/* Chat nhanh / Bàn lùi tags */}
-      <div className="quick-chats-container">
-        <div className="quick-chats-title flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-          <span>
-            {i18n.language === 'en' ? 'Quick message suggestion:' : 'Gõ nhanh lời gạ gẫm:'}
-          </span>
-        </div>
-        <div className="quick-chats-grid">
-          {getQuickChats().map((qc, idx) => (
-            <button key={idx} className="quick-chat-tag" onClick={() => handleQuickChat(qc.text)}>
+      {/* Chat nhanh */}
+      <div className="mb-4">
+        <p className="mb-2 flex items-center gap-1.5 text-[0.7rem] font-semibold uppercase text-text-muted sm:text-xs">
+          <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-amber" />
+          <span>{t('event_detail.quick_title')}</span>
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {quickChats.map((qc) => (
+            <Chip key={qc.label} onClick={() => onAddComment(qc.text)}>
               {qc.label}
-            </button>
+            </Chip>
           ))}
         </div>
       </div>
 
       {/* Form gửi bình luận */}
-      <form onSubmit={handleSendComment} className="comment-form">
+      <form onSubmit={handleSendComment} className="flex flex-col gap-2 sm:flex-row">
         <input
           type="text"
+          aria-label={t('event_detail.comment_label')}
+          className="min-w-0 flex-1 rounded-full border border-input bg-white px-4 py-3 text-base text-text-primary placeholder:text-text-muted outline-none transition-colors focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/25"
           placeholder={t('event_detail.comment_placeholder')}
           value={commentText}
           onChange={(e) => setCommentText(e.target.value)}
           maxLength={200}
           required
         />
-        <button type="submit" className="btn-send flex items-center gap-1.5">
-          <Send className="w-3.5 h-3.5" />
-          <span>{t('event_detail.comment_submit')}</span>
-        </button>
+        <Button type="submit" leftIcon={<Send aria-hidden="true" className="h-3.5 w-3.5" />}>
+          {t('event_detail.comment_submit')}
+        </Button>
       </form>
-    </div>
+    </Card>
   );
 }

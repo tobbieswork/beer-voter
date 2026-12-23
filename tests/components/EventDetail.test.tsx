@@ -144,6 +144,6 @@ describe('EventDetail Characterization Tests', () => {
 
     // Click Bill Splitter button
     fireEvent.click(billSplitterBtn);
-    expect(screen.getByText(/Chia Tiền Sòng Nhậu/i)).toBeInTheDocument();
+    expect(screen.getByText(/Chia Tiền Sòng Nhậu|Split the Bill/i)).toBeInTheDocument();
   });
 });

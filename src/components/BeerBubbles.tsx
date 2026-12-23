@@ -29,7 +29,7 @@ export default function BeerBubbles() {
   });
 
   return (
-    <div className="fixed inset-0 -z-20 overflow-hidden bg-gradient-to-b from-[#fff8f6] via-[#fff1eb] to-[#f8e4dc]">
+    <div className="fixed inset-0 -z-20 overflow-hidden bg-gradient-to-b from-bg-primary via-bg-secondary to-bg-card-hover">
       <div className="absolute inset-x-0 bottom-0 -z-10 h-full w-full pointer-events-none">
         {bubbles.map((bubble) => (
           <div

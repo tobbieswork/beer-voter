@@ -21,7 +21,7 @@ async function enterPin(dialog: Locator, pin: string) {
 }
 
 const optionRow = (page: Page, text: string) =>
-  page.locator('.option-item').filter({ hasText: text });
+  page.getByRole('listitem').filter({ hasText: text });
 
 // Bỏ qua lỗi tải tài nguyên Google (không có mạng hoặc client ID trong test).
 const IGNORED = [/accounts\.google\.com|gsi|Failed to load resource/i];
@@ -155,8 +155,22 @@ test.describe('F2 Tạo kèo', () => {
     await dialog.getByRole('button', { name: /^Bia hơi Hà Nội mát lạnh/ }).click();
     await dialog.getByRole('button', { name: /Tạo Tiệc & Chia Sẻ/ }).click();
 
-    await expect(page).toHaveURL(/\/events\/[0-9a-f-]{36}/);
+    // Sau khi tạo: bảng chia sẻ một lần (link + QR); đóng thì bỏ ?created=1
+    await expect(page).toHaveURL(/\/events\/[0-9a-f-]{36}\?created=1$/);
+    const share = page.getByRole('dialog', { name: /Kèo đã tạo/ });
+    await expect(share).toBeVisible();
+    await expect(share.getByRole('img', { name: /Mã QR/ })).toBeVisible();
+    await expect(share.getByText(/\/events\/[0-9a-f-]{36}$/)).toBeVisible();
+    expect(await seriousA11yViolations(page)).toEqual([]);
+    await share.getByRole('button', { name: 'Vào kèo' }).click();
+    await expect(share).toHaveCount(0);
+    await expect(page).toHaveURL(/\/events\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
+
+    // Tải lại thì không hiện lại bảng chia sẻ
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(relevant(errors)).toEqual([]);
   });
 
@@ -198,7 +212,9 @@ test.describe('F3 Mở link / vào kèo', () => {
     await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
-    await optionRow(page, 'Quán Hỏi Sau').locator('.vote-button').click();
+    await optionRow(page, 'Quán Hỏi Sau')
+      .getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ })
+      .click();
     const join = page.getByRole('dialog', { name: /Vào Sòng Nhậu/ });
     await expect(join).toBeVisible();
     await join.getByRole('button', { name: 'Tạo Tài Khoản Khách Mới' }).click();
@@ -209,14 +225,16 @@ test.describe('F3 Mở link / vào kèo', () => {
     await join.getByRole('button', { name: /XÁC NHẬN ĐĂNG KÝ/ }).click();
 
     // Không cần bấm lại: vote vừa bấm được thực hiện sau khi đăng ký
-    await expect(optionRow(page, 'Quán Hỏi Sau').locator('.vote-count')).toHaveText('1');
+    await expect(
+      optionRow(page, 'Quán Hỏi Sau').getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ })
+    ).toHaveText('1');
   });
 
   test('D3: bình luận khi chưa đăng nhập được gửi sau khi đăng ký', async ({ page, request }) => {
     const host = await registerGuest(request, 'Chủ F3c');
     const ev = await createEvent(request, host);
     await page.goto(`/events/${ev.id}`);
-    await page.getByRole('textbox', { name: 'Viết bình luận của bạn...' }).fill('Tới liền!');
+    await page.getByRole('textbox', { name: 'Bình luận' }).fill('Tới liền!');
     await page.getByRole('button', { name: 'Gửi' }).click();
 
     const join = page.getByRole('dialog', { name: /Vào Sòng Nhậu/ });
@@ -236,7 +254,9 @@ test.describe('F3 Mở link / vào kèo', () => {
     const guest = await registerGuest(request, 'Khách F3d');
     const ev = await createEvent(request, host, { places: ['Quán Rời Đi'] });
     await page.goto(`/events/${ev.id}`);
-    await optionRow(page, 'Quán Rời Đi').locator('.vote-button').click();
+    await optionRow(page, 'Quán Rời Đi')
+      .getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ })
+      .click();
     await expect(page.getByRole('dialog', { name: /Vào Sòng Nhậu/ })).toBeVisible();
 
     // Người dùng bỏ đi bằng nút Back của trình duyệt, sau đó đăng nhập ở thiết bị này
@@ -245,7 +265,9 @@ test.describe('F3 Mở link / vào kèo', () => {
     await page.goto(`/events/${ev.id}`);
     await expect(page.getByRole('heading', { level: 2, name: ev.title })).toBeVisible();
     await page.waitForTimeout(800);
-    await expect(optionRow(page, 'Quán Rời Đi').locator('.vote-count')).toHaveText('0');
+    await expect(
+      optionRow(page, 'Quán Rời Đi').getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ })
+    ).toHaveText('0');
   });
 
   test('K-16: quay về từ đăng nhập Google thì về lại đúng kèo đang xem', async ({
@@ -256,7 +278,9 @@ test.describe('F3 Mở link / vào kèo', () => {
     const ev = await createEvent(request, host, { places: ['Quán K16'] });
     await page.goto(`/events/${ev.id}`);
     // Mở đăng nhập bằng thao tác vote (nút Đăng Nhập trên điện thoại nằm trong menu)
-    await optionRow(page, 'Quán K16').locator('.vote-button').click();
+    await optionRow(page, 'Quán K16')
+      .getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ })
+      .click();
     await expect(page.getByRole('dialog', { name: /Vào Sòng Nhậu/ })).toBeVisible();
 
     // Google redirect đưa trình duyệt về "/?googleLogin=true" (server/routes/auth.ts)
@@ -269,7 +293,9 @@ test.describe('F3 Mở link / vào kèo', () => {
     const host = await registerGuest(request, 'Chủ F3b');
     const ev = await createEvent(request, host, { places: ['Quán Huỷ'] });
     await page.goto(`/events/${ev.id}`);
-    await optionRow(page, 'Quán Huỷ').locator('.vote-button').click();
+    await optionRow(page, 'Quán Huỷ')
+      .getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ })
+      .click();
     const join = page.getByRole('dialog', { name: /Vào Sòng Nhậu/ });
     await join
       .getByRole('button', { name: /Đóng|Close/ })
@@ -286,8 +312,10 @@ test.describe('F3 Mở link / vào kèo', () => {
     await signInAs(page, guest);
 
     await page.goto(`/events/${ev.id}`);
-    const pinDialog = page.getByRole('dialog').filter({ hasText: 'Nhập mã PIN' });
+    // Bước PIN nằm ngay trên trang (không phải hộp thoại)
+    const pinDialog = page.locator('main').filter({ hasText: 'Nhập mã PIN' });
     await expect(pinDialog).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 
     // Nhập đủ 6 số là tự gửi, không cần bấm "Xác nhận PIN"
     await enterPin(pinDialog, '111111');
@@ -329,11 +357,23 @@ test.describe('F4 Vote, đề xuất, bình luận', () => {
     const watcher = await watcherCtx.newPage();
     await signInAs(watcher, host);
     await watcher.goto(`/events/${ev.id}`);
-    await expect(optionRow(watcher, 'Quán Test Realtime').locator('.vote-count')).toHaveText('0');
+    await expect(
+      optionRow(watcher, 'Quán Test Realtime').getByRole('button', {
+        name: /Bình chọn|Bỏ bình chọn/,
+      })
+    ).toHaveText('0');
 
-    await optionRow(page, 'Quán Test Realtime').locator('.vote-button').click();
-    await expect(optionRow(page, 'Quán Test Realtime').locator('.vote-count')).toHaveText('1');
-    await expect(optionRow(watcher, 'Quán Test Realtime').locator('.vote-count')).toHaveText('1');
+    await optionRow(page, 'Quán Test Realtime')
+      .getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ })
+      .click();
+    await expect(
+      optionRow(page, 'Quán Test Realtime').getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ })
+    ).toHaveText('1');
+    await expect(
+      optionRow(watcher, 'Quán Test Realtime').getByRole('button', {
+        name: /Bình chọn|Bỏ bình chọn/,
+      })
+    ).toHaveText('1');
     await watcherCtx.close();
   });
 
@@ -347,15 +387,21 @@ test.describe('F4 Vote, đề xuất, bình luận', () => {
 
     // Khách chưa đăng nhập chỉ xem
     await page.goto(`/events/${ev.id}`);
-    await expect(optionRow(page, 'Quán Ẩn Danh').locator('.vote-count')).toHaveText('0');
+    await expect(
+      optionRow(page, 'Quán Ẩn Danh').getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ })
+    ).toHaveText('0');
 
     const voterCtx = await browser.newContext();
     const voter = await voterCtx.newPage();
     await signInAs(voter, host);
     await voter.goto(`/events/${ev.id}`);
-    await optionRow(voter, 'Quán Ẩn Danh').locator('.vote-button').click();
+    await optionRow(voter, 'Quán Ẩn Danh')
+      .getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ })
+      .click();
 
-    await expect(optionRow(page, 'Quán Ẩn Danh').locator('.vote-count')).toHaveText('1');
+    await expect(
+      optionRow(page, 'Quán Ẩn Danh').getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ })
+    ).toHaveText('1');
     await voterCtx.close();
   });
 
@@ -374,7 +420,7 @@ test.describe('F4 Vote, đề xuất, bình luận', () => {
     await expect(optionRow(page, 'Quán Mới Toanh')).toBeVisible();
 
     // Không chờ: client tự giãn cách thao tác (K-12)
-    await page.getByRole('textbox', { name: 'Viết bình luận của bạn...' }).fill('Chốt luôn!');
+    await page.getByRole('textbox', { name: 'Bình luận' }).fill('Chốt luôn!');
     await page.getByRole('button', { name: 'Gửi' }).click();
     await expect(page.getByText('Chốt luôn!')).toBeVisible();
     await expect(page.getByRole('heading', { name: /Bàn Luận \(1\)/ })).toBeVisible();
@@ -394,7 +440,9 @@ test.describe('F5 Chốt kèo', () => {
     await dialog.getByRole('button', { name: /Xác Nhận Chốt Luôn/ }).click();
 
     await expect(page.getByText(/KÈO NÂNG LY ĐÃ CHỐT/)).toBeVisible();
-    await expect(page.locator('.vote-button').first()).toBeDisabled();
+    await expect(
+      page.getByRole('button', { name: /Bình chọn|Bỏ bình chọn/ }).first()
+    ).toBeDisabled();
   });
 
   test('chủ kèo xoá kèo qua hộp xác nhận; mặc định focus nút an toàn', async ({

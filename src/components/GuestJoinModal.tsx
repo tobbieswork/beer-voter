@@ -36,7 +36,7 @@ export default function GuestJoinModal({
   onGoogleSuccess,
   usedNicknames = [],
 }: GuestJoinModalProps) {
-  const { i18n } = useTranslation();
+  const { t } = useTranslation();
   const [mode, setMode] = useState<'choose' | 'guest' | 'guest-login'>('choose');
   const [error, setError] = useState('');
   const [googleError, setGoogleError] = useState('');
@@ -45,11 +45,7 @@ export default function GuestJoinModal({
 
   const handleGoogleCredential = async (response: CredentialResponse) => {
     if (!response.credential) {
-      setGoogleError(
-        i18n.language === 'en'
-          ? 'No profile details received from Google. Try again!'
-          : 'Không nhận được thông tin từ Google. Thử lại nhé!'
-      );
+      setGoogleError(t('guest_modal.google_no_profile'));
       return;
     }
     setIsVerifying(true);
@@ -85,11 +81,7 @@ export default function GuestJoinModal({
           credential: response.credential,
         });
       } catch {
-        setGoogleError(
-          i18n.language === 'en'
-            ? 'Failed to verify Google login. Please join as guest!'
-            : 'Xác thực Google thất bại. Vui lòng tham gia với tư cách khách!'
-        );
+        setGoogleError(t('guest_modal.google_verify_failed'));
       }
     } finally {
       setIsVerifying(false);
@@ -113,12 +105,7 @@ export default function GuestJoinModal({
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(
-          data.message ||
-            (i18n.language === 'en'
-              ? 'Guest account registration failed!'
-              : 'Đăng ký tài khoản Khách thất bại!')
-        );
+        throw new Error(data.message || t('guest_modal.register_failed'));
       }
 
       onSubmit({
@@ -129,12 +116,7 @@ export default function GuestJoinModal({
         token: data.token,
       });
     } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : i18n.language === 'en'
-            ? 'Failed to register guest account. Try again!'
-            : 'Không thể đăng ký Khách mới. Thử lại nhé!';
+      const msg = err instanceof Error ? err.message : t('guest_modal.register_failed_generic');
       setError(msg);
     } finally {
       setIsSubmitting(false);
@@ -153,10 +135,7 @@ export default function GuestJoinModal({
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(
-          data.message ||
-            (i18n.language === 'en' ? 'Guest login failed!' : 'Đăng nhập Khách cũ thất bại!')
-        );
+        throw new Error(data.message || t('guest_modal.login_failed'));
       }
 
       onSubmit({
@@ -167,12 +146,7 @@ export default function GuestJoinModal({
         token: data.token,
       });
     } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : i18n.language === 'en'
-            ? 'Incorrect username or password!'
-            : 'Sai tên đăng nhập hoặc mật khẩu!';
+      const msg = err instanceof Error ? err.message : t('guest_modal.login_failed_generic');
       setError(msg);
     } finally {
       setIsSubmitting(false);
@@ -183,7 +157,7 @@ export default function GuestJoinModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={i18n.language === 'en' ? 'Welcome to BeerVote!' : 'Vào Sòng Nhậu BeerVote!'}
+      title={t('guest_modal.welcome')}
       maxWidth="max-w-[460px]"
     >
       <div className="flex justify-center mb-3">
