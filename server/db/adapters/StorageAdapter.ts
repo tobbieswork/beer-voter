@@ -1,5 +1,9 @@
 import { DBEvent, DBOption, DBVote, DBComment, DBUser } from '../types.js';
 
+// Dữ liệu gửi cho người xem không được chứa email của người tham gia
+export type PublicVote = Omit<DBVote, 'userEmail'>;
+export type PublicComment = Omit<DBComment, 'userEmail'>;
+
 export interface EventDetailPayload extends Omit<
   DBEvent,
   'creatorToken' | 'partyPinHash' | 'partyPin'
@@ -7,8 +11,8 @@ export interface EventDetailPayload extends Omit<
   hasPin: boolean;
   partyPin?: string;
   options: DBOption[];
-  votes: DBVote[];
-  comments: DBComment[];
+  votes: PublicVote[];
+  comments: PublicComment[];
 }
 
 export interface DashboardEventPayload extends Omit<

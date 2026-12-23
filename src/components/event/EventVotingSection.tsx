@@ -136,7 +136,7 @@ export function EventVotingSection({
                       title={
                         `${v.userNickname || v.userName}` +
                         (v.userRealName
-                          ? ` (${v.userRealName} - ${v.userUsername || v.userEmail || 'Guest'})`
+                          ? ` (${v.userRealName} - ${v.userUsername || 'Guest'})`
                           : '')
                       }
                     />

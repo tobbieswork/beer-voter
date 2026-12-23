@@ -576,7 +576,11 @@ export function getEventDetail(db: DatabaseSchema, eventId: string): EventDetail
   return {
     ...sanitizeEvent(event),
     options: db.options.filter((o) => o.eventId === eventId),
-    votes: db.votes.filter((v) => v.eventId === eventId),
-    comments: db.comments.filter((c) => c.eventId === eventId),
+    votes: db.votes
+      .filter((v) => v.eventId === eventId)
+      .map(({ userEmail: _email, ...publicVote }) => publicVote),
+    comments: db.comments
+      .filter((c) => c.eventId === eventId)
+      .map(({ userEmail: _email, ...publicComment }) => publicComment),
   };
 }
