@@ -27,6 +27,7 @@ import {
 import { buildOptionPayload, buildCommentPayload } from './utils/payloads';
 import { useWebSocket } from './hooks/useWebSocket';
 import { useEventLoader } from './hooks/useEventLoader';
+import { useEventList } from './hooks/useEventList';
 import { useToast } from './components/ui/toastContext';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { EmptyState } from './components/ui';
@@ -222,18 +223,13 @@ function AppContent() {
   const handleVoteWithIdentity = (eventId: string, optionId: string) =>
     requireIdentity({ type: 'VOTE', eventId, optionId });
 
-  // 2. Gọi API lấy dữ liệu ban đầu
-  const fetchEvents = useCallback(async () => {
-    try {
-      const response = await fetch('/api/events');
-      if (response.ok) {
-        const data = await response.json();
-        setEvents(data);
-      }
-    } catch (error) {
-      console.error('Không thể gọi API lấy danh sách kèo:', error);
-    }
-  }, []);
+  // 2. Danh sách kèo cho Lounge / Kèo Của Tôi, kèm trạng thái loading / ready / error
+  const { status: eventListStatus, reload: fetchEvents } = useEventList({
+    active: !currentEventId,
+    userId: currentUser?.id ?? null,
+    hasData: events.length > 0,
+    onLoaded: setEvents,
+  });
 
   // Gửi JOIN_EVENT khi đã biết người dùng là chủ kèo (đăng nhập ở thiết bị khác)
   const handleEventLoaded = useCallback(
@@ -287,29 +283,12 @@ function AppContent() {
     }
   }, [currentEventId, currentUser, wsRef]);
 
-  // Vào Lounge / Kèo Của Tôi: tải danh sách và vào phòng dashboard
+  // Vào Lounge / Kèo Của Tôi: vào phòng dashboard của WebSocket
   useEffect(() => {
     if (currentEventId) return;
-    let isCancelled = false;
-    const loadEvents = async () => {
-      try {
-        const response = await fetch('/api/events');
-        if (isCancelled) return;
-        if (response.ok) {
-          const data = await response.json();
-          setEvents(data);
-        }
-      } catch (error) {
-        console.error('Không thể gọi API lấy danh sách kèo:', error);
-      }
-    };
-    loadEvents();
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'JOIN_DASHBOARD' }));
     }
-    return () => {
-      isCancelled = true;
-    };
   }, [currentEventId, currentUser, wsRef]);
 
   // Bấm "Tạo kèo": có danh tính thì sang /new, chưa có thì hỏi trước rồi sang /new
@@ -444,6 +423,8 @@ function AppContent() {
                 <Dashboard
                   events={events}
                   view="lounge"
+                  loadStatus={eventListStatus}
+                  onRetry={fetchEvents}
                   onSelectEvent={navigateToEvent}
                   onCreateEventClick={handleCreateEventClick}
                   currentUser={currentUser}
@@ -457,6 +438,8 @@ function AppContent() {
               <Dashboard
                 events={events}
                 view="my-events"
+                loadStatus={eventListStatus}
+                onRetry={fetchEvents}
                 onSelectEvent={navigateToEvent}
                 onCreateEventClick={handleCreateEventClick}
                 currentUser={currentUser}

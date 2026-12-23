@@ -50,7 +50,10 @@
     "votes_short": "{{count}} vote",
     "chats_short": "{{count}} chat",
     "vote_now": "Vào Vote Ngay",
-    "view_schedule": "Xem Lịch"
+    "view_schedule": "Xem Lịch",
+    "loading_label": "Đang tải danh sách kèo",
+    "load_error_title": "Không tải được danh sách kèo",
+    "load_error_message": "Kiểm tra kết nối mạng rồi thử lại."
   },
   "event_detail": {
     "back": "⬅ Quay Lại",
@@ -448,7 +451,8 @@
     "link_hint": "Có mã phòng trong tay? Vào thẳng kèo của bạn bè.",
     "error_empty": "Nhập mã phòng để vào kèo.",
     "error_short": "Nhập ít nhất 4 ký tự của mã phòng.",
-    "error_not_found": "Không tìm thấy kèo với mã này. Kiểm tra lại mã và thử lần nữa."
+    "error_not_found": "Không tìm thấy kèo với mã này. Kiểm tra lại mã và thử lần nữa.",
+    "offline_hint": "Đang mất kết nối. Hãy kết nối lại rồi bấm Vào."
   },
   "not_found": {
     "title": "Không tìm thấy trang",

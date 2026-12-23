@@ -51,3 +51,45 @@ test.describe('Trang kèo: offline', () => {
     await expect(page.getByText('Thao tác của bạn sẽ được gửi')).toBeHidden();
   });
 });
+
+for (const path of ['/', '/mine']) {
+  test.describe(`Danh sách kèo ${path}: loading, lỗi, offline`, () => {
+    test('đang tải hiện Skeleton, rồi hiện nội dung', async ({ page }) => {
+      await page.route('**/api/events', async (route) => {
+        await new Promise((r) => setTimeout(r, 600));
+        await route.continue();
+      });
+      await page.goto(path);
+      await expect(
+        page.getByRole('status', { name: 'Đang tải danh sách kèo' }).first()
+      ).toBeVisible();
+      await expect(page.getByRole('status', { name: 'Đang tải danh sách kèo' })).toHaveCount(0);
+    });
+
+    test('lỗi server hiện thông báo tại chỗ, Thử lại tải được', async ({ page }) => {
+      let fail = true;
+      await page.route('**/api/events', (route) => {
+        if (fail) return route.fulfill({ status: 500, body: '{}' });
+        return route.continue();
+      });
+      await page.goto(path);
+      await expect(
+        page.getByRole('heading', { name: 'Không tải được danh sách kèo' })
+      ).toBeVisible();
+      fail = false;
+      await page.getByRole('button', { name: 'Thử lại' }).click();
+      await expect(
+        page.getByRole('heading', { name: 'Không tải được danh sách kèo' })
+      ).toBeHidden();
+    });
+
+    test('mất mạng hiện Banner', async ({ page, context }) => {
+      await page.goto(path);
+      await expect(page.getByRole('search').or(page.getByRole('searchbox'))).toBeVisible();
+      await context.setOffline(true);
+      await expect(page.getByText('Mất kết nối. Đang kết nối lại…')).toBeVisible();
+      await context.setOffline(false);
+      await expect(page.getByText('Mất kết nối. Đang kết nối lại…')).toBeHidden();
+    });
+  });
+}
