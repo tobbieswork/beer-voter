@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
 import { renderWithProviders as render } from '../test-utils';
 import React from 'react';
 import EventDetail from '../../src/components/EventDetail';
@@ -145,5 +145,28 @@ describe('EventDetail Characterization Tests', () => {
     // Click Bill Splitter button
     fireEvent.click(billSplitterBtn);
     expect(screen.getByText(/Chia Tiền Sòng Nhậu|Split the Bill/i)).toBeInTheDocument();
+  });
+
+  it('copy link và copy summary ghi URL /events/<id>, không dùng ?eventId=', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const lockedEvent: EventData = {
+      ...mockActiveEvent,
+      status: 'locked',
+      finalDateTime: '2026-10-15T19:30',
+      finalLocation: 'Quán Ốc Đêm 77',
+      finalBeerStyle: 'Bia Sài Gòn Special',
+    };
+    render(<EventDetail {...defaultProps} eventData={lockedEvent} />);
+    const expectedUrl = `${window.location.origin}/events/event_1`;
+
+    fireEvent.click(screen.getByRole('button', { name: /Copy Room Link|Sao Chép Link/i }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expectedUrl));
+
+    fireEvent.click(screen.getByRole('button', { name: /Copy Summary|Sao Chép Tóm Tắt/i }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
+    const summary = String(writeText.mock.calls[1][0]);
+    expect(summary).toContain(expectedUrl);
+    expect(summary).not.toContain('eventId=');
   });
 });
