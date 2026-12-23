@@ -27,7 +27,8 @@ Checks at the last commit: lint 0 errors, `tsc` clean, Prettier clean, 94 unit t
 
 | Task               | Note                                                                                                                                           |
 | :----------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| M3                 | Screen migration: 35 raw `<button>`, 139 `i18n.language` ternaries, 22 hex colours, 5 inline styles, `window.confirm` in the account-sync flow |
+| Pre-M3 fixes       | Security, route & repo hygiene handoff in [`review-findings.md`](./review-findings.md) (`S-3`–`S-6`, `K-17`, `K-18`, `H-1`–`H-3`, `A-1`–`A-2`) |
+| M3                 | Screen migration: 33 raw `<button>`, 134 `i18n.language` ternaries, 22 hex colours, 5 inline styles                                            |
 | M4                 | State matrix (loading / empty / error / offline banners per screen)                                                                            |
 | M5                 | `App.css` 2063 → ≤ 300 lines, visual snapshots, final docs                                                                                     |
 | Primitive showcase | No standalone showcase page; primitives are verified by unit tests and in use on real screens                                                  |
