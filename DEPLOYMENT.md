@@ -13,7 +13,7 @@ BeerVote runs as one container on **Cloud Run**. The container serves the built 
 | Database       | Supabase (`users`, `events`, `options`, `votes`, `comments`)    |
 | Instances      | 0 to 1 (see [Scaling](#scaling-and-redis))                      |
 
-The older Compute Engine VM and Firebase App Hosting setups are retired. `firebase.json` and `src/firebase.ts` are leftovers and are not used by the deploy.
+The older Compute Engine VM and Firebase App Hosting setups are retired. The leftover `firebase.json` and `src/firebase.ts` were deleted.
 
 ---
 
