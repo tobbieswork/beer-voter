@@ -50,6 +50,7 @@ beforeAll(async () => {
   store = await import('../../server/db/store');
   handlers = await import('../../server/websocket/handlers');
   wsServer = await import('../../server/websocket/server');
+  await store.initDB();
 });
 
 describe('verifyAuthToken', () => {

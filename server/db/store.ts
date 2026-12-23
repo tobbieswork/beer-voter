@@ -26,6 +26,19 @@ export let cacheDB: DatabaseSchema = {
 };
 let _isLoaded = false;
 
+// Promise báo DB đã nạp xong; reject nếu initDB lỗi (để /api trả 503 thay vì treo mãi)
+let _resolveReady: () => void = () => {};
+let _rejectReady: (err: unknown) => void = () => {};
+const _readyPromise = new Promise<void>((resolve, reject) => {
+  _resolveReady = resolve;
+  _rejectReady = reject;
+});
+// Tránh unhandledRejection khi chưa ai chờ
+_readyPromise.catch(() => {});
+
+export const isDBReady = (): boolean => _isLoaded;
+export const waitForDB = (): Promise<void> => (_isLoaded ? Promise.resolve() : _readyPromise);
+
 // Nơi dữ liệu thực sự được lưu, để /api/ping báo ra (tránh lặng lẽ chạy bằng file cục bộ)
 export type StorageMode = 'loading' | 'supabase' | 'local' | 'local-fallback';
 let _storageMode: StorageMode = 'loading';
@@ -279,7 +292,17 @@ function saveLocalDB(): void {
 
 // ================= HÀM KHỞI TẠO VÀ DI CƯ =================
 
-export async function initDB() {
+export async function initDB(): Promise<void> {
+  try {
+    await loadDB();
+    _resolveReady();
+  } catch (err) {
+    _rejectReady(err);
+    throw err;
+  }
+}
+
+async function loadDB(): Promise<void> {
   if (supabase) {
     console.log('🌐 Đang tải dữ liệu quan hệ từ Supabase Cloud DB...');
     try {

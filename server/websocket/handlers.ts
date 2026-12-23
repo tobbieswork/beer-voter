@@ -2,6 +2,7 @@ import { WebSocket } from 'ws';
 import { randomUUID } from 'crypto';
 import {
   readDB,
+  waitForDB,
   isPinAuthorized,
   insertVote,
   deleteVote,
@@ -63,6 +64,14 @@ function verifyUserAndEvent(action: WSAction, event: DBEvent | undefined): AuthR
 export async function handleWebSocketMessage(ws: WebSocket, action: WSAction): Promise<void> {
   const clientInfo = clients.get(ws);
   if (!clientInfo) return;
+
+  // Chờ DB nạp xong; nếu khởi tạo lỗi thì bỏ qua tin nhắn
+  try {
+    await waitForDB();
+  } catch {
+    console.warn('DB chưa sẵn sàng, bỏ qua tin nhắn WebSocket:', action.type);
+    return;
+  }
 
   switch (action.type) {
     case 'JOIN_EVENT': {

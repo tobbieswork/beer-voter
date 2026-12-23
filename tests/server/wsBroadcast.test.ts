@@ -50,6 +50,7 @@ const settle = () => new Promise((r) => setTimeout(r, 80));
 
 beforeAll(async () => {
   wsServer = await import('../../server/websocket/server');
+  await (await import('../../server/db/store')).initDB();
   server = http.createServer();
   wsServer.initWebSocketServer(server);
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
